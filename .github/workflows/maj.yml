@@ -1,0 +1,53 @@
+name: Mise à jour des résultats et du site
+
+on:
+  schedule:
+    - cron: "45 22 * * *"   # vers 23h45 (heure de Paris en hiver) : après les matchs du soir
+    - cron: "15 6 * * *"    # vers 7h15 : rattrapage des scores saisis tard
+  workflow_dispatch:         # bouton "Mettre à jour maintenant" (page admin ou onglet Actions)
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: maj-site
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Récupérer les résultats FFVolley
+        run: node scripts/maj-resultats.mjs
+
+      - name: Enregistrer les nouveaux résultats
+        run: |
+          if [ -n "$(git status --porcelain data/resultats.json)" ]; then
+            git config user.name "robot-resultats"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/resultats.json
+            git commit -m "Résultats mis à jour"
+            git push
+          else
+            echo "Pas de changement."
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploiement
+        uses: actions/deploy-pages@v4
