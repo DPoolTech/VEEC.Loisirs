@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-05T22:00:00.000Z",
+  "majLe": "2026-12-05T22:23:06.729Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -10,7 +10,7 @@
           "points": 9,
           "joues": 3,
           "gagnes": 3,
-          "perdus": 0
+          "perdus": 1
         },
         {
           "rang": 2,
@@ -18,7 +18,7 @@
           "points": 6,
           "joues": 2,
           "gagnes": 2,
-          "perdus": 0
+          "perdus": 1
         },
         {
           "rang": 3,
@@ -65,15 +65,15 @@
           "equipe": "COULOMMIERS 5",
           "points": 0,
           "joues": 3,
-          "gagnes": 0,
-          "perdus": 3
+          "gagnes": 3,
+          "perdus": 1
         },
         {
           "rang": 9,
           "equipe": "MEAUX 2",
           "points": 0,
           "joues": 2,
-          "gagnes": 0,
+          "gagnes": 2,
           "perdus": 2
         },
         {
@@ -81,7 +81,7 @@
           "equipe": "MITRY 3",
           "points": 0,
           "joues": 3,
-          "gagnes": 0,
+          "gagnes": 3,
           "perdus": 3
         }
       ],
@@ -96,7 +96,7 @@
           "setsDom": 0,
           "setsExt": 3,
           "detail": "17:25, 11:25, 14:25",
-          "gymnase": null,
+          "gymnase": "042-075",
           "joue": true
         },
         {
@@ -109,7 +109,7 @@
           "setsDom": 3,
           "setsExt": 0,
           "detail": "25:13, 25:14, 25:16",
-          "gymnase": null,
+          "gymnase": "075-043",
           "joue": true
         },
         {
@@ -122,7 +122,7 @@
           "setsDom": 3,
           "setsExt": 0,
           "detail": "25:21, 25:21, 25:20",
-          "gymnase": null,
+          "gymnase": "075-062",
           "joue": true
         },
         {
