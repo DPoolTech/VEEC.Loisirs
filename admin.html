@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin – VEEC Volley Loisirs</title>
+<style>
+  :root { --bleu: #1f3f99; --jaune: #f5c400; --rouge: #c4204a; --fond: #f4f5f9; --trait: #e3e6ef; --doux: #5d6378; --vert: #1e8e4e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: #1b1e2b; }
+  header { background: #000; color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid var(--jaune); }
+  header h1 { font-size: 18px; margin: 0; }
+  header a { color: #fff; font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
+  section { background: #fff; border: 1px solid var(--trait); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 17px; margin: 0 0 12px; color: var(--bleu); }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  label.case { display: flex; gap: 8px; align-items: center; font-weight: 500; font-size: 14px; }
+  input[type=text], input[type=password], input[type=url], input[type=date], textarea { width: 100%; padding: 10px 11px; border: 1.5px solid var(--trait); border-radius: 9px; font: inherit; font-size: 15px; }
+  textarea { min-height: 90px; resize: vertical; }
+  .aide { font-size: 12px; color: var(--doux); margin-top: 3px; }
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 560px) { .grille { grid-template-columns: 1fr; } .item { flex-direction: column; } .item .btns { flex-wrap: wrap; } }
+  button { font: inherit; font-weight: 600; font-size: 14px; border-radius: 9px; padding: 9px 14px; border: 0; cursor: pointer; background: var(--bleu); color: #fff; }
+  button.second { background: #e8ecf8; color: var(--bleu); }
+  button.danger { background: #fbe7ec; color: var(--rouge); }
+  button:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .item { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--trait); }
+  .item:first-child { border-top: 0; }
+  .item .txt { min-width: 0; }
+  .item b { display: block; }
+  .item small { color: var(--doux); overflow-wrap: anywhere; }
+  .item .btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .item .btns button { padding: 6px 10px; font-size: 13px; }
+  .epingle { background: var(--jaune); color: #3a2f00; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-left: 6px; }
+  .off { opacity: .5; }
+  .pastille { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+  .nu { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--trait); padding: 0; cursor: pointer; }
+  #statut { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #1b1e2b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; max-width: 92%; z-index: 9; }
+  #statut.ok { background: var(--vert); } #statut.err { background: var(--rouge); }
+  .modif { color: var(--rouge); font-size: 13px; font-weight: 600; margin-left: 8px; display: none; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--bleu); }
+</style>
+</head>
+<body>
+<header><h1>⚙️ Admin VEEC Loisirs</h1><a href="./">← Voir le site</a></header>
+<main>
+
+<section id="sec-connexion">
+  <h2>Connexion GitHub</h2>
+  <div class="grille">
+    <div><label for="owner">Compte GitHub</label><input id="owner" type="text" placeholder="ex. monpseudo" autocapitalize="off"></div>
+    <div><label for="repo">Dépôt</label><input id="repo" type="text" placeholder="ex. veec-loisirs" autocapitalize="off"></div>
+  </div>
+  <label for="jeton">Jeton d'accès (fine-grained token)</label>
+  <input id="jeton" type="password" placeholder="github_pat_…" autocomplete="off">
+  <div class="aide">Gardé uniquement sur cet appareil. Droits nécessaires sur ce dépôt : <i>Contents</i> et <i>Actions</i> en lecture/écriture.</div>
+  <div class="actions"><button id="connecter">Se connecter</button><button class="second" id="oublier">Oublier ce jeton</button></div>
+</section>
+
+<div id="espace" hidden>
+<section>
+  <h2>Équipes suivies <span class="modif" id="modif-equipes">● non enregistré</span></h2>
+  <div id="liste-equipes"></div>
+  <details style="margin-top:12px" id="form-eq">
+    <summary id="titre-form-eq">➕ Ajouter une équipe</summary>
+    <label for="eq-url">Lien de la poule sur le site FFVolley</label>
+    <input id="eq-url" type="url" placeholder="https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=…&codent=…&poule=…">
+    <div class="aide">Ouvre la poule de l'équipe sur le site de la FFVolley et copie l'adresse.</div>
+    <div class="grille">
+      <div><label for="eq-ffvb">Nom exact sur le site FFVolley</label><input id="eq-ffvb" type="text" placeholder="VAL D'EUROPE 3"></div>
+      <div><label for="eq-nom">Nom affiché sur notre site</label><input id="eq-nom" type="text" placeholder="Val d'Europe 3"></div>
+    </div>
+    <div class="grille">
+      <div><label for="eq-surnom">Surnom de l'équipe (facultatif)</label><input id="eq-surnom" type="text" placeholder="ex. Les Smashers"></div>
+      <div><label for="eq-capitaine">Capitaine (facultatif)</label><input id="eq-capitaine" type="text" placeholder="ex. Julien"></div>
+    </div>
+    <div class="grille">
+      <div><label for="eq-compet">Compétition (facultatif)</label><input id="eq-compet" type="text" placeholder="Compet'Lib - Loisir 2 - Poule B"></div>
+      <div><label for="eq-couleur">Couleur de l'équipe</label>
+        <div style="display:flex;gap:8px;align-items:center"><input id="eq-couleur" type="color" value="#2f6bff" style="width:56px;height:42px;border:0;background:none;padding:0">
+        <span id="nuancier" style="display:flex;gap:6px;flex-wrap:wrap"></span></div></div>
+    </div>
+    <div class="actions"><button id="ajouter-equipe">Ajouter l'équipe</button><button class="second" id="annuler-equipe" hidden>Annuler</button></div>
+  </details>
+  <div class="actions"><button id="enregistrer-equipes">💾 Enregistrer les équipes</button></div>
+</section>
+
+<section>
+  <h2>Actus <span class="modif" id="modif-news">● non enregistré</span></h2>
+  <div id="liste-news"></div>
+  <details style="margin-top:12px" id="form-news">
+    <summary id="titre-form-news">➕ Nouvelle actu</summary>
+    <label for="n-titre">Titre</label><input id="n-titre" type="text">
+    <label for="n-texte">Texte</label><textarea id="n-texte" placeholder="Les liens (https://…) seront cliquables."></textarea>
+    <div class="grille">
+      <div><label for="n-date">Date</label><input id="n-date" type="date"></div>
+      <div><label class="case" style="margin-top:34px"><input id="n-epingle" type="checkbox"> 📌 Épingler en haut</label></div>
+    </div>
+    <div class="actions"><button id="valider-news">Ajouter l'actu</button><button class="second" id="annuler-news" hidden>Annuler</button></div>
+  </details>
+  <div class="actions"><button id="enregistrer-news">💾 Enregistrer les actus</button></div>
+</section>
+
+<section>
+  <h2>Résultats</h2>
+  <p style="margin:0 0 4px;font-size:14px">Les résultats se mettent à jour tout seuls chaque soir et chaque matin. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
+  <div class="actions"><button id="maj">🔄 Mettre à jour les résultats maintenant</button></div>
+</section>
+</div>
+</main>
+<div id="statut"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CFG_CLE = "veec-admin";
+let cfg = JSON.parse(localStorage.getItem(CFG_CLE) || "{}");
+let equipes = [], news = [], sha = {}, edition = null;
+
+["owner", "repo", "jeton"].forEach(k => $(k).value = cfg[k] || "");
+
+function statut(msg, type = "", duree = 3500) {
+  const s = $("statut"); s.textContent = msg; s.className = type; s.style.display = "block";
+  clearTimeout(s._t); if (duree) s._t = setTimeout(() => s.style.display = "none", duree);
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const b64enc = str => { const o = new TextEncoder().encode(str); let b = ""; o.forEach(x => b += String.fromCharCode(x)); return btoa(b); };
+const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function gh(chemin, options = {}) {
+  const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${chemin}`, {
+    ...options,
+    headers: { Authorization: `Bearer ${cfg.jeton}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(options.headers || {}) },
+  });
+  if (!r.ok) {
+    const msg = { 401: "jeton refusé", 403: "droits insuffisants", 404: "dépôt ou fichier introuvable", 409: "conflit (rechargez la page)", 422: "requête refusée" }[r.status] || `erreur ${r.status}`;
+    throw new Error(msg);
+  }
+  return r.status === 204 ? null : r.json();
+}
+async function lireJson(fichier) {
+  const d = await gh(`/contents/${fichier}?ref=main&t=${Date.now()}`);
+  sha[fichier] = d.sha;
+  return JSON.parse(b64dec(d.content));
+}
+async function ecrireJson(fichier, donnees, message) {
+  const d = await gh(`/contents/${fichier}`, { method: "PUT", body: JSON.stringify({
+    message, branch: "main", sha: sha[fichier], content: b64enc(JSON.stringify(donnees, null, 2) + "\n") }) });
+  sha[fichier] = d.content.sha;
+}
+
+$("connecter").onclick = async () => {
+  cfg = { owner: $("owner").value.trim(), repo: $("repo").value.trim(), jeton: $("jeton").value.trim() };
+  if (!cfg.owner || !cfg.repo || !cfg.jeton) return statut("Remplis les trois champs.", "err");
+  try {
+    statut("Connexion…", "", 0);
+    [equipes, news] = await Promise.all([lireJson("data/equipes.json"), lireJson("data/news.json")]);
+    localStorage.setItem(CFG_CLE, JSON.stringify(cfg));
+    $("espace").hidden = false;
+    afficherEquipes(); afficherNews(); resetFormEq(); statut("Connecté ✔", "ok");
+  } catch (e) { statut("Connexion impossible : " + e.message, "err", 6000); }
+};
+$("oublier").onclick = () => { localStorage.removeItem(CFG_CLE); $("jeton").value = ""; $("espace").hidden = true; statut("Jeton effacé de cet appareil."); };
+
+// ---------- Équipes ----------
+function afficherEquipes() {
+  $("liste-equipes").innerHTML = equipes.length ? equipes.map((e, i) => `
+    <div class="item ${e.actif === false ? "off" : ""}">
+      <div class="txt"><b><span class="pastille" style="background:${esc(e.couleur || "#2f6bff")}"></span>${esc(e.nom)}${e.surnom ? ` <i style="font-weight:500">« ${esc(e.surnom)} »</i>` : ""}</b><small>${esc(e.nomFFVB)} · poule ${esc(e.poule)} · ${esc(e.saison)}${e.capitaine ? " · cap. " + esc(e.capitaine) : ""}${e.actif === false ? " · masquée" : ""}</small></div>
+      <div class="btns">
+        <button class="second" data-eq-edit="${i}">Modifier</button>
+        <button class="second" data-eq-actif="${i}">${e.actif === false ? "Afficher" : "Masquer"}</button>
+        <button class="danger" data-eq-suppr="${i}">Supprimer</button>
+      </div>
+    </div>`).join("") : "<p style='color:var(--doux)'>Aucune équipe.</p>";
+}
+const modifie = (quoi, oui = true) => $("modif-" + quoi).style.display = oui ? "inline" : "none";
+
+$("eq-url").addEventListener("change", () => {
+  try {
+    const u = new URL($("eq-url").value.trim());
+    const poule = u.searchParams.get("poule");
+    if (poule && !$("eq-compet").value) $("eq-compet").placeholder = `Poule ${poule}`;
+  } catch {}
+});
+$("eq-ffvb").addEventListener("input", () => {
+  const v = $("eq-ffvb").value;
+  if (!$("eq-nom").dataset.touche) $("eq-nom").value = v.toLowerCase().replace(/(^|\s|-)(\p{L})/gu, (m, a, l) => a + l.toUpperCase()).replace(/D'(\p{L})/gu, (m, l) => "d'" + l.toUpperCase());
+});
+$("eq-nom").addEventListener("input", () => $("eq-nom").dataset.touche = "1");
+
+const PALETTE = ["#2f6bff", "#f5c400", "#e0234e", "#35c77a", "#a259ff", "#ff8a1f", "#14b8c4", "#ff5fa2"];
+$("nuancier").innerHTML = PALETTE.map(c => `<button type="button" class="nu" style="background:${c}" data-c="${c}" title="${c}"></button>`).join("");
+$("nuancier").onclick = e => { if (e.target.dataset.c) $("eq-couleur").value = e.target.dataset.c; };
+let editionEq = null;
+function couleurLibre() { return PALETTE.find(c => !equipes.some(e => (e.couleur || "").toLowerCase() === c)) || PALETTE[equipes.length % PALETTE.length]; }
+function resetFormEq() {
+  editionEq = null; ["eq-url", "eq-ffvb", "eq-nom", "eq-compet", "eq-surnom", "eq-capitaine"].forEach(k => $(k).value = "");
+  delete $("eq-nom").dataset.touche; $("eq-couleur").value = couleurLibre();
+  $("ajouter-equipe").textContent = "Ajouter l'équipe"; $("titre-form-eq").textContent = "➕ Ajouter une équipe"; $("annuler-equipe").hidden = true;
+}
+$("annuler-equipe").onclick = () => { resetFormEq(); $("form-eq").open = false; };
+$("ajouter-equipe").onclick = () => {
+  let u;
+  try { u = new URL($("eq-url").value.trim()); } catch { return statut("Le lien de la poule n'est pas valide.", "err"); }
+  const saison = u.searchParams.get("saison"), codent = u.searchParams.get("codent"), poule = u.searchParams.get("poule");
+  if (!saison || !codent || !poule) return statut("Le lien doit contenir saison, codent et poule.", "err", 5000);
+  const nomFFVB = $("eq-ffvb").value.trim().toUpperCase(), nom = $("eq-nom").value.trim() || nomFFVB;
+  if (!nomFFVB) return statut("Indique le nom exact de l'équipe sur le site FFVolley.", "err");
+  const champs = { nom, nomFFVB, surnom: $("eq-surnom").value.trim(), capitaine: $("eq-capitaine").value.trim(),
+    competition: $("eq-compet").value.trim() || `Poule ${poule}`, codent, poule, saison, couleur: $("eq-couleur").value };
+  if (editionEq !== null) {
+    equipes[editionEq] = { ...equipes[editionEq], ...champs };
+    statut("Équipe modifiée — pense à enregistrer.");
+  } else {
+    let id = nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    while (equipes.some(e => e.id === id)) id += "-b";
+    equipes.push({ id, ...champs, actif: true });
+    statut("Équipe ajoutée — pense à enregistrer.");
+  }
+  resetFormEq(); $("form-eq").open = false; afficherEquipes(); modifie("equipes");
+};
+$("liste-equipes").onclick = e => {
+  const a = e.target.dataset.eqActif, s = e.target.dataset.eqSuppr, ed = e.target.dataset.eqEdit;
+  if (ed !== undefined) {
+    const q = equipes[ed]; editionEq = +ed;
+    $("eq-url").value = `https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=${q.saison}&codent=${q.codent}&poule=${q.poule}`;
+    $("eq-ffvb").value = q.nomFFVB; $("eq-nom").value = q.nom; $("eq-nom").dataset.touche = "1";
+    $("eq-surnom").value = q.surnom || ""; $("eq-capitaine").value = q.capitaine || ""; $("eq-compet").value = q.competition || "";
+    $("eq-couleur").value = /^#[0-9a-f]{6}$/i.test(q.couleur || "") ? q.couleur : "#2f6bff";
+    $("ajouter-equipe").textContent = "Valider la modification"; $("titre-form-eq").textContent = "✏️ Modifier " + q.nom; $("annuler-equipe").hidden = false;
+    $("form-eq").open = true; $("form-eq").scrollIntoView({ behavior: "smooth" });
+  }
+  if (a !== undefined) { equipes[a].actif = equipes[a].actif === false; afficherEquipes(); modifie("equipes"); }
+  if (s !== undefined && confirm(`Supprimer ${equipes[s].nom} ?`)) { equipes.splice(s, 1); afficherEquipes(); modifie("equipes"); }
+};
+$("enregistrer-equipes").onclick = async () => {
+  try { statut("Enregistrement…", "", 0); await ecrireJson("data/equipes.json", equipes, "Mise à jour des équipes suivies");
+        modifie("equipes", false); statut("Équipes enregistrées ✔ Les résultats se mettent à jour dans 1 à 2 minutes.", "ok", 6000); }
+  catch (e) { statut("Échec : " + e.message, "err", 6000); }
+};
+
+// ---------- Actus ----------
+function afficherNews() {
+  const triees = news.map((n, i) => ({ n, i })).sort((a, b) => (b.n.epingle - a.n.epingle) || String(b.n.date).localeCompare(String(a.n.date)));
+  $("liste-news").innerHTML = triees.length ? triees.map(({ n, i }) => `
+    <div class="item">
+      <div class="txt"><b>${esc(n.titre)}${n.epingle ? '<span class="epingle">📌 épinglée</span>' : ""}</b><small>${esc(n.date || "")} · ${esc((n.texte || "").slice(0, 90))}${(n.texte || "").length > 90 ? "…" : ""}</small></div>
+      <div class="btns">
+        <button class="second" data-n-epingle="${i}" title="Épingler / désépingler">${n.epingle ? "Désépingler" : "📌"}</button>
+        <button class="second" data-n-edit="${i}">Modifier</button>
+        <button class="danger" data-n-suppr="${i}">✕</button>
+      </div>
+    </div>`).join("") : "<p style='color:var(--doux)'>Aucune actu.</p>";
+}
+function resetFormNews() {
+  edition = null; $("n-titre").value = ""; $("n-texte").value = ""; $("n-epingle").checked = false;
+  $("n-date").value = new Date().toISOString().slice(0, 10);
+  $("valider-news").textContent = "Ajouter l'actu"; $("titre-form-news").textContent = "➕ Nouvelle actu"; $("annuler-news").hidden = true;
+}
+resetFormNews();
+$("valider-news").onclick = () => {
+  const titre = $("n-titre").value.trim();
+  if (!titre) return statut("Il faut au moins un titre.", "err");
+  const item = { id: edition !== null ? news[edition].id : "n" + Date.now().toString(36), titre, texte: $("n-texte").value.trim(), date: $("n-date").value, epingle: $("n-epingle").checked };
+  if (edition !== null) news[edition] = item; else news.push(item);
+  resetFormNews(); $("form-news").open = false; afficherNews(); modifie("news"); statut("Actu prête — pense à enregistrer.");
+};
+$("annuler-news").onclick = () => { resetFormNews(); $("form-news").open = false; };
+$("liste-news").onclick = e => {
+  const d = e.target.dataset;
+  if (d.nEpingle !== undefined) { news[d.nEpingle].epingle = !news[d.nEpingle].epingle; afficherNews(); modifie("news"); }
+  if (d.nSuppr !== undefined && confirm("Supprimer cette actu ?")) { news.splice(d.nSuppr, 1); afficherNews(); modifie("news"); }
+  if (d.nEdit !== undefined) {
+    const n = news[d.nEdit]; edition = +d.nEdit;
+    $("n-titre").value = n.titre; $("n-texte").value = n.texte || ""; $("n-date").value = n.date || ""; $("n-epingle").checked = !!n.epingle;
+    $("valider-news").textContent = "Valider la modification"; $("titre-form-news").textContent = "✏️ Modifier l'actu"; $("annuler-news").hidden = false;
+    $("form-news").open = true; $("form-news").scrollIntoView({ behavior: "smooth" });
+  }
+};
+$("enregistrer-news").onclick = async () => {
+  try { statut("Enregistrement…", "", 0); await ecrireJson("data/news.json", news, "Mise à jour des actus");
+        modifie("news", false); statut("Actus enregistrées ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
+  catch (e) { statut("Échec : " + e.message, "err", 6000); }
+};
+
+// ---------- Mise à jour manuelle ----------
+$("maj").onclick = async () => {
+  try { $("maj").disabled = true; await gh("/actions/workflows/maj.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
+        statut("Mise à jour lancée ✔ Résultat visible sur le site d'ici 1 à 2 minutes.", "ok", 6000); }
+  catch (e) { statut("Échec : " + e.message, "err", 6000); }
+  finally { setTimeout(() => $("maj").disabled = false, 30000); }
+};
+window.addEventListener("beforeunload", e => { if ([...document.querySelectorAll(".modif")].some(m => m.style.display === "inline")) e.preventDefault(); });
+
+if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
+</script>
+</body>
+</html>

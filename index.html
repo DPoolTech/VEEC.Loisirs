@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEEC Volley Loisirs</title>
+<meta name="description" content="Actus, agenda, résultats et classements des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball.">
+<meta property="og:title" content="VEEC Volley Loisirs">
+<meta property="og:description" content="Prochains matchs, résultats et classements de nos équipes loisirs.">
+<meta property="og:image" content="img/bandeau.jpg">
+<meta name="theme-color" content="#000000">
+<style>
+  :root {
+    --bleu: #2f6bff; --bleu-fonce: #1a3fb0; --jaune: #f5c400; --rouge: #e0234e;
+    --fond: #08090c; --carte: #13151b; --carte2: #1b1e27; --texte: #f3f4f8; --doux: #9aa1b5; --trait: #262a35;
+    --vert: #35c77a; --vert-fond: rgba(53,199,122,.14); --rouge-fond: rgba(224,35,78,.16);
+    --rayon: 14px; --eq: var(--bleu);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fond); color: var(--texte); line-height: 1.45; overflow-x: clip;
+         background-image: radial-gradient(ellipse 900px 400px at 50% -80px, rgba(47,107,255,.10), transparent 70%); background-repeat: no-repeat; }
+  header { background: #000; position: relative; }
+  header a { display: block; max-width: 1100px; margin: 0 auto; }
+  header img { width: 100%; height: auto; display: block; }
+  header::after { content: ""; display: block; height: 4px; background: linear-gradient(90deg, var(--bleu-fonce) 0 30%, var(--jaune) 30% 70%, var(--bleu-fonce) 70%); }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(0,0,0,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--trait); }
+  nav .onglets { display: flex; max-width: 900px; margin: 0 auto; overflow-x: auto; }
+  nav button { flex: 1; min-width: 88px; background: none; border: 0; color: #a9afc2; font-family: inherit; font-weight: 700; font-size: 15px; padding: 15px 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; letter-spacing: .01em; }
+  nav button[aria-selected="true"] { color: #fff; border-bottom-color: var(--jaune); }
+  nav button:focus-visible, .puce:focus-visible, .whatsapp:focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
+  main { max-width: 900px; margin: 0 auto; padding: 18px 14px 60px; }
+  .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .puce { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .puce i { width: 10px; height: 10px; border-radius: 50%; background: var(--eq); }
+  .puce[aria-pressed="true"] { background: var(--eq); border-color: var(--eq); color: #fff; }
+  .puce[aria-pressed="true"] i { background: #fff; }
+  .whatsapp { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: #25d366; color: #04260f; border: 0; border-radius: 999px; padding: 8px 15px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .whatsapp svg { width: 18px; height: 18px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--jaune); margin: 24px 2px 10px; }
+  h2:first-child { margin-top: 4px; }
+  .carte { background: var(--carte); border-radius: var(--rayon); padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--trait); }
+  .carte.eqc { border-left: 5px solid var(--eq); }
+  .news.epinglee { border: 1.5px solid var(--jaune); background: linear-gradient(180deg, rgba(245,196,0,.10), var(--carte) 70%); }
+  .news h3 { margin: 0 0 4px; font-size: 17px; }
+  .news .meta { font-size: 13px; color: var(--doux); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+  .news .epingle { background: var(--jaune); color: #2b2300; font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px; }
+  .news p { margin: 0; white-space: pre-line; color: #d9dce6; }
+  .news a { color: var(--jaune); }
+  .match { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; }
+  .jour { text-align: center; background: var(--carte2); border-radius: 10px; padding: 6px 0; line-height: 1.1; }
+  .jour b { display: block; font-size: 22px; color: #fff; }
+  .jour small { font-size: 11px; text-transform: uppercase; color: var(--doux); font-weight: 700; }
+  .equipes .ligne { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; color: #c9cdd9; }
+  .nous { color: #fff; font-weight: 800; }
+  .surnom { color: var(--jaune); font-weight: 600; font-size: .86em; font-style: italic; }
+  .equipes .infos { font-size: 13px; color: var(--doux); margin-top: 3px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 5px; padding: 1px 6px; margin-right: 4px; vertical-align: 1px; }
+  .tag.dom { background: rgba(47,107,255,.22); color: #9db8ff; }
+  .tag.ext { background: rgba(255,255,255,.10); color: #d0d4df; }
+  .score { text-align: right; }
+  .score .res { display: inline-block; min-width: 64px; text-align: center; font-weight: 900; font-size: 18px; border-radius: 10px; padding: 6px 8px; }
+  .res.v { background: var(--vert-fond); color: var(--vert); }
+  .res.d { background: var(--rouge-fond); color: #ff5c80; }
+  .score .sets { font-size: 12px; color: var(--doux); margin-top: 4px; }
+  .ics { font-size: 12px; color: var(--jaune); text-decoration: none; font-weight: 700; white-space: nowrap; }
+  .prochain { box-shadow: 0 0 0 1px rgba(245,196,0,.5), 0 8px 30px -12px rgba(245,196,0,.35); }
+  .nos-eq { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+  .nos-eq .carte { margin: 0; }
+  .nos-eq b { display: block; font-size: 16px; }
+  .nos-eq small { display: block; color: var(--doux); font-size: 13px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 6px; text-align: center; }
+  th { font-size: 12px; color: var(--doux); font-weight: 600; border-bottom: 1px solid var(--trait); }
+  td.eq, th.eq { text-align: left; }
+  td { color: #c9cdd9; }
+  tr.nous td { background: color-mix(in srgb, var(--eq) 28%, transparent); color: #fff; font-weight: 800; }
+  tbody tr + tr td { border-top: 1px solid var(--trait); }
+  .entete-eq { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .entete-eq h3 { margin: 0; font-size: 17px; }
+  .entete-eq a { font-size: 12px; color: var(--doux); }
+  .sous { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
+  .vide { text-align: center; color: var(--doux); padding: 26px 10px; }
+  .alerte { background: rgba(245,160,0,.12); border: 1px solid rgba(245,160,0,.5); color: #ffcf7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+  footer { text-align: center; font-size: 12px; color: var(--doux); padding: 0 14px 30px; }
+  footer a { color: var(--doux); }
+  @media (max-width: 520px) {
+    .match { grid-template-columns: 50px 1fr; }
+    .score { grid-column: 2; text-align: left; display: flex; align-items: center; gap: 10px; }
+    .score .sets { margin: 0; }
+    .whatsapp { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header><a href="./"><img src="img/bandeau.jpg" srcset="img/bandeau-800.jpg 800w, img/bandeau.jpg 1600w" sizes="(max-width: 1100px) 100vw, 1100px" alt="Val d'Europe Esbly Coupvray Volley-Ball Loisirs" width="1600" height="538"></a></header>
+<nav><div class="onglets" role="tablist">
+  <button role="tab" data-vue="actus" aria-selected="true">Actus</button>
+  <button role="tab" data-vue="agenda" aria-selected="false">Agenda</button>
+  <button role="tab" data-vue="resultats" aria-selected="false">Résultats</button>
+  <button role="tab" data-vue="classement" aria-selected="false">Classement</button>
+</div></nav>
+<main>
+  <div class="barre" id="barre"></div>
+  <div id="contenu"><p class="vide">Chargement…</p></div>
+</main>
+<footer id="pied"></footer>
+
+<script>
+const ICONE_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
+const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+let D = { equipes: [], news: [], resultats: { equipes: {} } };
+const PALETTE = ["#2f6bff", "#f5c400", "#e0234e", "#35c77a", "#a259ff", "#ff8a1f", "#14b8c4", "#ff5fa2"];
+let vue = (location.hash.slice(1) || "actus");
+let filtre = "toutes";
+
+async function charger(nom) {
+  const r = await fetch(`data/${nom}.json?v=${Date.now()}`);
+  if (!r.ok) throw new Error(nom);
+  return r.json();
+}
+
+async function init() {
+  try {
+    const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
+    D = { equipes, news, resultats };
+  } catch (e) {
+    if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
+    else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
+  }
+  D.equipes = D.equipes.filter(e => e.actif !== false)
+    .map((e, i) => ({ ...e, couleur: /^#[0-9a-f]{6}$/i.test(e.couleur || "") ? e.couleur : PALETTE[i % PALETTE.length] }));
+  if (!["actus", "agenda", "resultats", "classement"].includes(vue)) vue = "actus";
+  afficher();
+}
+
+// ---------- utilitaires ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
+function joli(nom) {
+  return String(nom || "").toLowerCase().split(" ").map(m => {
+    if (/\d/.test(m) && /[a-z]/.test(m)) return m.toUpperCase();
+    if (/^d'./.test(m)) return "d'" + m[2].toUpperCase() + m.slice(3);
+    if (/^(l'|l’)./.test(m)) return "L'" + m[2].toUpperCase() + m.slice(3);
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  }).join(" ").replace(/-(\p{L})/gu, (_, l) => "-" + l.toUpperCase());
+}
+const dateObj = m => new Date(`${m.date}T${m.heure || "20:00"}:00`);
+const aujourdhui = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const dateCourte = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+const varEq = eq => `--eq:${esc(eq.couleur)}`;
+const nomEq = eq => `<span class="nous">${esc(eq.nom)}</span>${eq.surnom ? ` <span class="surnom">${esc(eq.surnom)}</span>` : ""}`;
+const nomEqTexte = eq => eq.nom + (eq.surnom ? ` (${eq.surnom})` : "");
+function lienner(txt) {
+  return esc(txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function tousLesMatchs() {
+  const liste = [];
+  for (const eq of D.equipes) {
+    if (filtre !== "toutes" && filtre !== eq.id) continue;
+    const r = D.resultats.equipes?.[eq.id];
+    for (const m of r?.matchs || []) {
+      const dom = norm(m.domicile) === norm(eq.nomFFVB);
+      const nos = dom ? m.setsDom : m.setsExt, leurs = dom ? m.setsExt : m.setsDom;
+      liste.push({ ...m, eq, dom, adversaire: dom ? m.exterieur : m.domicile, nos, leurs,
+                   victoire: m.joue ? nos > leurs : null, quand: dateObj(m) });
+    }
+  }
+  return liste;
+}
+
+// ---------- rendu ----------
+function afficher() {
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.vue === vue));
+  const barre = document.getElementById("barre");
+  const puces = vue === "actus" ? "" :
+    (D.equipes.length > 1 ? [`<button class="puce" data-f="toutes" aria-pressed="${filtre === "toutes"}">Toutes</button>`]
+      .concat(D.equipes.map(e => `<button class="puce" style="${varEq(e)}" data-f="${esc(e.id)}" aria-pressed="${filtre === e.id}"><i></i>${esc(e.surnom || e.nom)}</button>`)).join("") : "");
+  barre.innerHTML = puces + `<button class="whatsapp" id="partager">${ICONE_WA} Partager sur WhatsApp</button>`;
+  const c = document.getElementById("contenu");
+  c.innerHTML = { actus: vueActus, agenda: vueAgenda, resultats: vueResultats, classement: vueClassement }[vue]();
+  const maj = D.resultats.majLe ? new Date(D.resultats.majLe) : null;
+  document.getElementById("pied").innerHTML =
+    (maj ? `Résultats mis à jour le ${maj.toLocaleDateString("fr-FR")} à ${maj.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ` : "") +
+    `Source : <a href="https://www.ffvbbeach.org/ffvbapp/resu/vbspo_home.php?saison=2026/2027&codent=PTIDF77" target="_blank" rel="noopener">FFVolley – Comité 77</a>`;
+}
+
+function vueActus() {
+  const news = [...(D.news || [])].sort((a, b) => (b.epingle - a.epingle) || String(b.date).localeCompare(String(a.date)));
+  const prochains = tousLesMatchs().filter(m => !m.joue && m.quand >= aujourdhui()).sort((a, b) => a.quand - b.quand);
+  const derniers = tousLesMatchs().filter(m => m.joue).sort((a, b) => b.quand - a.quand);
+  let h = "";
+  if (prochains[0]) h += `<h2>Prochain match</h2>` + carteMatch(prochains[0], true);
+  if (derniers[0]) h += `<h2>Dernier résultat</h2>` + carteMatch(derniers[0]);
+  h += `<h2>Actus</h2>`;
+  const fin = `<h2>Nos équipes</h2><div class="nos-eq">` + D.equipes.map(eq => {
+    const r = D.resultats.equipes?.[eq.id], c = (r?.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
+    return `<div class="carte eqc" style="${varEq(eq)}"><b>${nomEq(eq)}</b>
+      <small>${esc(eq.competition || eq.poule)}</small>
+      ${eq.capitaine ? `<small>Capitaine : <span style="color:#fff">${esc(eq.capitaine)}</span></small>` : ""}
+      ${c ? `<small>${c.rang}${c.rang === 1 ? "er" : "e"} · ${c.points} pts · ${c.gagnes} V / ${c.perdus} D</small>` : ""}</div>`;
+  }).join("") + `</div>`;
+  h += news.length ? news.map(n => `
+    <article class="carte news ${n.epingle ? "epinglee" : ""}">
+      <div class="meta">${n.epingle ? '<span class="epingle">📌 Épinglé</span>' : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
+      <h3>${esc(n.titre)}</h3>
+      <p>${lienner(n.texte)}</p>
+    </article>`).join("") : `<p class="vide">Pas encore d'actu.</p>`;
+  return h + (D.equipes.length ? fin : "");
+}
+
+function carteMatch(m, prochain = false) {
+  const d = m.quand;
+  const nous = nomEq(m.eq), eux = esc(joli(m.adversaire));
+  const ligne = m.dom ? `${nous} – ${eux}` : `${eux} – ${nous}`;
+  const lieu = m.dom ? '<span class="tag dom">DOM</span>' : '<span class="tag ext">EXT</span>';
+  const infos = [m.heure, m.gymnase ? joli(m.gymnase) : null, m.journee ? `J${m.journee}` : null].filter(Boolean).map(esc).join(" · ");
+  let droite = "";
+  if (m.joue) {
+    droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${esc(m.detail)}</div>` : ""}</div>`;
+  } else {
+    droite = `<div class="score"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a></div>`;
+  }
+  return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)}">
+    <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
+    <div class="equipes"><div class="ligne">${ligne}</div><div class="infos">${lieu}${infos}</div></div>
+    ${droite}</div>`;
+}
+
+function alertes() {
+  return D.equipes.filter(e => (filtre === "toutes" || filtre === e.id) && D.resultats.equipes?.[e.id]?.erreur)
+    .map(e => `<div class="alerte">⚠ ${esc(nomEqTexte(e))} : dernière mise à jour impossible, données possiblement anciennes.</div>`).join("");
+}
+
+function vueAgenda() {
+  const l = tousLesMatchs().filter(m => !m.joue && m.quand >= aujourdhui()).sort((a, b) => a.quand - b.quand);
+  if (!l.length) return alertes() + `<p class="vide">Aucun match à venir.</p>`;
+  let h = alertes(), moisCourant = "";
+  l.forEach((m, i) => {
+    const cle = m.quand.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    if (cle !== moisCourant) { h += `<h2>${esc(cle)}</h2>`; moisCourant = cle; }
+    h += carteMatch(m, i === 0);
+  });
+  return h;
+}
+
+function vueResultats() {
+  const l = tousLesMatchs().filter(m => m.joue).sort((a, b) => b.quand - a.quand);
+  if (!l.length) return alertes() + `<p class="vide">Pas encore de résultat cette saison.</p>`;
+  const v = l.filter(m => m.victoire).length;
+  return alertes() + `<h2>${l.length} match${l.length > 1 ? "s" : ""} joué${l.length > 1 ? "s" : ""} · ${v} victoire${v > 1 ? "s" : ""} · ${l.length - v} défaite${l.length - v > 1 ? "s" : ""}</h2>` + l.map(m => carteMatch(m)).join("");
+}
+
+function vueClassement() {
+  const eqs = D.equipes.filter(e => filtre === "toutes" || filtre === e.id);
+  return alertes() + eqs.map(eq => {
+    const r = D.resultats.equipes?.[eq.id];
+    const cl = r?.classement || [];
+    const lignes = cl.map(c => `<tr class="${norm(c.equipe) === norm(eq.nomFFVB) ? "nous" : ""}">
+      <td>${c.rang}</td><td class="eq">${esc(joli(c.equipe))}</td><td><b>${c.points}</b></td><td>${c.joues}</td><td>${c.gagnes}</td><td>${c.perdus}</td></tr>`).join("");
+    return `<div class="carte eqc" style="${varEq(eq)}">
+      <div class="entete-eq"><h3>${nomEq(eq)}</h3>${r?.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">voir sur FFVolley ↗</a>` : ""}</div>
+      <p class="sous">${esc(eq.competition || eq.poule)}${eq.capitaine ? ` · Capitaine : ${esc(eq.capitaine)}` : ""}</p>
+      ${cl.length ? `<table><thead><tr><th>#</th><th class="eq">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>P</th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="vide">Classement non disponible.</p>`}
+    </div>`;
+  }).join("") || `<p class="vide">Aucune équipe.</p>`;
+}
+
+// ---------- partage WhatsApp ----------
+function messageWhatsApp() {
+  const tous = tousLesMatchs();
+  const lignes = ["🏐 *VEEC Volley Loisirs*"];
+  const recents = [];
+  for (const eq of D.equipes) {
+    if (filtre !== "toutes" && filtre !== eq.id) continue;
+    const m = tous.filter(x => x.eq.id === eq.id && x.joue).sort((a, b) => b.quand - a.quand)[0];
+    if (m) recents.push(m);
+  }
+  if (recents.length) {
+    lignes.push("", "*Derniers résultats*");
+    for (const m of recents) lignes.push(`${m.victoire ? "✅" : "❌"} ${nomEqTexte(m.eq)} ${m.nos}-${m.leurs} ${joli(m.adversaire)} (${dateCourte(m.quand)})`);
+  }
+  const prochains = [];
+  for (const eq of D.equipes) {
+    if (filtre !== "toutes" && filtre !== eq.id) continue;
+    const m = tous.filter(x => x.eq.id === eq.id && !x.joue && x.quand >= aujourdhui()).sort((a, b) => a.quand - b.quand)[0];
+    if (m) prochains.push(m);
+  }
+  if (prochains.length) {
+    lignes.push("", "*Prochains matchs*");
+    for (const m of prochains.sort((a, b) => a.quand - b.quand))
+      lignes.push(`📅 ${dateCourte(m.quand)} ${m.heure || ""} – ${nomEqTexte(m.eq)} vs ${joli(m.adversaire)} (${m.dom ? "à domicile" : "à l'extérieur"}${m.gymnase ? ", " + joli(m.gymnase) : ""})`);
+  }
+  const epinglees = (D.news || []).filter(n => n.epingle);
+  if (epinglees.length) { lignes.push("", "*À ne pas manquer*"); epinglees.forEach(n => lignes.push(`📌 ${n.titre}`)); }
+  if (location.protocol.startsWith("http")) lignes.push("", `👉 ${location.origin}${location.pathname}`);
+  return lignes.join("\n");
+}
+
+// ---------- fichier calendrier (.ics) ----------
+function telechargerIcs(idEq, code) {
+  const m = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code) ||
+            (() => { const f = filtre; filtre = "toutes"; const r = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code); filtre = f; return r; })();
+  if (!m) return;
+  const p = n => String(n).padStart(2, "0");
+  const fmt = d => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const fin = new Date(m.quand.getTime() + 2 * 3600e3);
+  const titre = `🏐 ${m.dom ? m.eq.nom + " – " + joli(m.adversaire) : joli(m.adversaire) + " – " + m.eq.nom}`;
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VEEC Loisirs//FR", "BEGIN:VEVENT",
+    `UID:${m.code}-${m.eq.id}@veec-loisirs`, `DTSTAMP:${fmt(new Date())}`,
+    `DTSTART;TZID=Europe/Paris:${fmt(m.quand)}`, `DTEND;TZID=Europe/Paris:${fmt(fin)}`,
+    `SUMMARY:${titre}`, m.gymnase ? `LOCATION:${joli(m.gymnase)}` : null,
+    `DESCRIPTION:${m.eq.competition || ""} – match ${m.code}`, "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = `match-${m.code}.ics`;
+  a.click();
+}
+
+// ---------- événements ----------
+document.addEventListener("click", e => {
+  const onglet = e.target.closest("nav button");
+  if (onglet) { vue = onglet.dataset.vue; history.replaceState(null, "", "#" + vue); afficher(); window.scrollTo({ top: 0 }); return; }
+  const puce = e.target.closest(".puce");
+  if (puce) { filtre = puce.dataset.f; afficher(); return; }
+  if (e.target.closest("#partager")) { window.open("https://wa.me/?text=" + encodeURIComponent(messageWhatsApp()), "_blank"); return; }
+  const ics = e.target.closest("[data-ics]");
+  if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
+});
+
+window.addEventListener("hashchange", () => {
+  const v = location.hash.slice(1);
+  if (["actus", "agenda", "resultats", "classement"].includes(v) && v !== vue) { vue = v; afficher(); }
+});
+
+init();
+</script>
+</body>
+</html>

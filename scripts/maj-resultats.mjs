@@ -1,0 +1,209 @@
+// Récupère les classements et matchs des équipes loisirs depuis le site FFVolley
+// et écrit data/resultats.json. Aucune dépendance : Node 20+ suffit.
+//
+// Usage : node scripts/maj-resultats.mjs
+//         node scripts/maj-resultats.mjs --fichier page.html --poule L43 --equipe "VAL D'EUROPE 4"   (test hors-ligne)
+
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const URL_BASE = "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php";
+
+// ---------- Téléchargement ----------
+
+export function urlPoule({ saison, codent, poule }) {
+  const p = new URLSearchParams({ saison, codent, poule });
+  return `${URL_BASE}?${p.toString().replace(/%2F/g, "/")}`;
+}
+
+async function telecharger(url) {
+  const rep = await fetch(url, {
+    headers: { "User-Agent": "VEEC-Loisirs-resultats/1.0 (site du club, 2 passages par jour)" },
+  });
+  if (!rep.ok) throw new Error(`HTTP ${rep.status} pour ${url}`);
+  const octets = new Uint8Array(await rep.arrayBuffer());
+  return decoder(octets, rep.headers.get("content-type") || "");
+}
+
+function decoder(octets, contentType) {
+  let charset = (contentType.match(/charset=([\w-]+)/i) || [])[1];
+  if (!charset) {
+    const debut = new TextDecoder("latin1").decode(octets.slice(0, 3000));
+    charset = (debut.match(/charset=["']?([\w-]+)/i) || [])[1];
+  }
+  charset = (charset || "utf-8").toLowerCase();
+  try {
+    const txt = new TextDecoder(charset).decode(octets);
+    if (charset.includes("utf") && txt.includes("�")) return new TextDecoder("windows-1252").decode(octets);
+    return txt;
+  } catch {
+    return new TextDecoder("windows-1252").decode(octets);
+  }
+}
+
+// ---------- Analyse ----------
+// Le site peut présenter les données en tableau ou en liste : on ne dépend pas de la structure.
+// On transforme la page en une suite de "morceaux de texte" dans l'ordre, puis on reconnaît les motifs.
+
+const ENTITES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", eacute: "é", egrave: "è", ecirc: "ê", agrave: "à", ccedil: "ç", ocirc: "ô", icirc: "î", ucirc: "û", uuml: "ü", euml: "ë", iuml: "ï", Eacute: "É" };
+
+function decoderEntites(s) {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITES[n] ?? m);
+}
+
+export function morceaux(html) {
+  const sansScripts = html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, " ");
+  return sansScripts
+    .split(/<[^>]*>/)
+    .map((t) => decoderEntites(t).replace(/\s+/g, " ").trim())
+    .filter((t) => t && !["-", "|", "/", ":"].includes(t));
+}
+
+const RE_DATE = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/;
+const RE_HEURE = /^(\d{1,2})[:hH](\d{2})$/;
+const RE_DETAIL = /^\d{1,2}:\d{1,2}(\s*,\s*\d{1,2}:\d{1,2})*$/;
+const RE_TOTAL = /^\d{2,3}:\d{2,3}$/;
+const RE_NB = /^-?\d+(?:[.,]\d+)?$/;
+
+function dateIso(t) {
+  const m = t.match(RE_DATE);
+  if (!m) return null;
+  const an = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+  return `${an}-${m[2]}-${m[1]}`;
+}
+
+export function analyserPoule(html, poule) {
+  const t = morceaux(html);
+  const reCode = new RegExp(`^${poule}\\d{3}$`, "i");
+  const premierMatch = t.findIndex((x) => reCode.test(x));
+
+  // Classement : rang, équipe, puis au moins 4 nombres (Pts, Joués, Gagnés, Perdus...)
+  const classement = [];
+  const zone = premierMatch === -1 ? t : t.slice(0, premierMatch);
+  for (let i = 0; i < zone.length - 5; i++) {
+    const rang = zone[i].match(/^(\d{1,2})\.?$/);
+    if (!rang) continue;
+    const equipe = zone[i + 1];
+    if (!equipe || RE_NB.test(equipe) || equipe.length < 3) continue;
+    const nombres = [];
+    let j = i + 2;
+    const rangSuivant = String(+rang[1] + 1);
+    while (j < zone.length && RE_NB.test(zone[j])) {
+      // un nombre suivi d'un nom d'équipe = rang de la ligne suivante : on s'arrête
+      const suivant = zone[j + 1];
+      if (nombres.length >= 4 && zone[j] === rangSuivant && suivant && !RE_NB.test(suivant) && suivant.length >= 3) break;
+      nombres.push(Number(zone[j++].replace(",", ".")));
+    }
+    if (nombres.length < 4) continue;
+    if (+rang[1] !== classement.length + 1) continue; // rangs consécutifs uniquement
+    const [points, joues, gagnes, perdus] = nombres;
+    classement.push({ rang: +rang[1], equipe, points, joues, gagnes, perdus });
+    i = j - 1;
+  }
+
+  // Matchs
+  const matchs = [];
+  let journee = null;
+  for (let i = 0; i < t.length; i++) {
+    const jm = t[i].match(/^journ[ée]e\s*n?°?\s*(\d+)/i);
+    if (jm) { journee = +jm[1]; continue; }
+    if (!reCode.test(t[i])) continue;
+
+    let fin = i + 1;
+    while (fin < t.length && !reCode.test(t[fin]) && !/^journ[ée]e/i.test(t[fin])) fin++;
+    const bloc = t.slice(i + 1, fin);
+
+    const m = { code: t[i].toUpperCase(), journee, date: null, heure: null, domicile: null, exterieur: null,
+                setsDom: null, setsExt: null, detail: null, gymnase: null, joue: false };
+    let k = 0;
+    if (bloc[k] && RE_DATE.test(bloc[k])) m.date = dateIso(bloc[k++]);
+    if (bloc[k] && RE_HEURE.test(bloc[k])) { const h = bloc[k++].match(RE_HEURE); m.heure = `${h[1].padStart(2, "0")}:${h[2]}`; }
+    m.domicile = bloc[k++] || null;
+    m.exterieur = bloc[k++] || null;
+    const reste = bloc.slice(k);
+    const scores = [];
+    const autres = [];
+    for (const x of reste) {
+      if (/^[0-3]$/.test(x) && scores.length < 2 && !m.detail) scores.push(+x);
+      else if (RE_DETAIL.test(x) && !m.detail && (x.includes(",") || scores.length === 2)) m.detail = x.replace(/\s*,\s*/g, ", ");
+      else if (RE_TOTAL.test(x) || RE_NB.test(x) || /^x+$/i.test(x)) continue;
+      else autres.push(x);
+    }
+    if (scores.length === 2 && (scores[0] === 3 || scores[1] === 3 || m.detail)) {
+      [m.setsDom, m.setsExt] = scores;
+      m.joue = true;
+    }
+    // Le gymnase est le premier texte libre restant (on ignore les noms d'arbitres "NOM PRENOM/")
+    m.gymnase = autres.find((x) => !x.endsWith("/") && !/^(feuille|fdme|forfait)/i.test(x)) || null;
+    if (/forfait/i.test(reste.join(" "))) m.forfait = true;
+    matchs.push(m);
+    i = fin - 1;
+  }
+  return { classement, matchs };
+}
+
+// ---------- Programme principal ----------
+
+function normaliser(s) {
+  return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const opt = (n) => { const i = args.indexOf(`--${n}`); return i === -1 ? null : args[i + 1]; };
+
+  if (opt("fichier")) {
+    const html = await readFile(opt("fichier"), "utf8");
+    const res = analyserPoule(html, opt("poule") || "L43");
+    if (opt("equipe")) res.matchs = res.matchs.filter((m) => [m.domicile, m.exterieur].map(normaliser).includes(normaliser(opt("equipe"))));
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+
+  const equipes = JSON.parse(await readFile(path.join(RACINE, "data/equipes.json"), "utf8"));
+  const cheminSortie = path.join(RACINE, "data/resultats.json");
+  let ancien = {};
+  try { ancien = JSON.parse(await readFile(cheminSortie, "utf8")); } catch {}
+
+  const sortie = { majLe: new Date().toISOString(), equipes: {} };
+  const cache = new Map();
+  let erreurs = 0;
+
+  for (const eq of equipes.filter((e) => e.actif !== false)) {
+    const url = urlPoule(eq);
+    try {
+      if (!cache.has(url)) {
+        cache.set(url, analyserPoule(await telecharger(url), eq.poule));
+        await new Promise((r) => setTimeout(r, 1500)); // politesse envers le site fédéral
+      }
+      const { classement, matchs } = cache.get(url);
+      const nom = normaliser(eq.nomFFVB);
+      const mesMatchs = matchs.filter((m) => normaliser(m.domicile) === nom || normaliser(m.exterieur) === nom);
+      if (!classement.length && !mesMatchs.length) throw new Error("page lue mais aucune donnée reconnue (structure du site changée ?)");
+      if (!mesMatchs.length) console.warn(`⚠ ${eq.nom} : aucun match trouvé pour "${eq.nomFFVB}" — vérifier le nom exact.`);
+      sortie.equipes[eq.id] = { url, classement, matchs: mesMatchs, erreur: null };
+      console.log(`✔ ${eq.nom} : ${classement.length} équipes au classement, ${mesMatchs.length} matchs`);
+    } catch (e) {
+      erreurs++;
+      console.error(`✖ ${eq.nom} : ${e.message}`);
+      // On garde les dernières données connues plutôt que de vider la page
+      sortie.equipes[eq.id] = { ...(ancien.equipes?.[eq.id] || { classement: [], matchs: [] }), url, erreur: e.message };
+    }
+  }
+
+  // N'écrire que si le contenu a changé (évite un commit toutes les nuits pour rien)
+  const sansDate = (o) => JSON.stringify({ ...o, majLe: undefined });
+  if (sansDate(sortie) === sansDate(ancien)) { console.log("Aucun changement."); return; }
+  await writeFile(cheminSortie, JSON.stringify(sortie, null, 2) + "\n");
+  console.log(`data/resultats.json mis à jour (${erreurs} erreur(s)).`);
+  if (erreurs && erreurs === Object.keys(sortie.equipes).length) process.exitCode = 1;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();
