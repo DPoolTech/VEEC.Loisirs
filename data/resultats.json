@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-05T22:23:06.729Z",
+  "majLe": "2026-12-06T07:09:49.139Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -201,6 +201,211 @@
           "setsExt": null,
           "detail": null,
           "gymnase": "DAVID DOUILLET",
+          "joue": false
+        }
+      ],
+      "erreur": null
+    },
+    "val-d-europe-3": {
+      "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
+      "classement": [
+        {
+          "rang": 1,
+          "equipe": "MITRY 2",
+          "points": 9,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 1
+        },
+        {
+          "rang": 2,
+          "equipe": "NOISIEL LUZARDINS",
+          "points": 6,
+          "joues": 2,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 3,
+          "equipe": "COULOMMIERS 2",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 4,
+          "equipe": "VAL D'EUROPE 3",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 5,
+          "equipe": "VAL D'EUROPE 4",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 6,
+          "equipe": "AN77 6 - QUINCY",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 7,
+          "equipe": "LA FERTE 3",
+          "points": 3,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 8,
+          "equipe": "COULOMMIERS 5",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 1
+        },
+        {
+          "rang": 9,
+          "equipe": "MEAUX 2",
+          "points": 0,
+          "joues": 2,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
+          "rang": 10,
+          "equipe": "MITRY 3",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 3
+        }
+      ],
+      "matchs": [
+        {
+          "code": "L43002",
+          "journee": 1,
+          "date": "2026-10-15",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:13, 25:20, 30:28",
+          "gymnase": "080-061",
+          "joue": true
+        },
+        {
+          "code": "L43009",
+          "journee": 2,
+          "date": "2026-11-18",
+          "heure": "21:00",
+          "domicile": "MITRY 2",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": 3,
+          "setsExt": 1,
+          "detail": "25:15, 25:15, 21:25, 25:16",
+          "gymnase": "096-071",
+          "joue": true
+        },
+        {
+          "code": "L43013",
+          "journee": 3,
+          "date": "2026-11-26",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "VAL D'EUROPE 4",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:21, 25:21, 25:20",
+          "gymnase": "075-062",
+          "joue": true
+        },
+        {
+          "code": "L43018",
+          "journee": 4,
+          "date": "2026-12-09",
+          "heure": "20:30",
+          "domicile": "NOISIEL LUZARDINS",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "GYMNASE DU COSEC",
+          "joue": false
+        },
+        {
+          "code": "L43024",
+          "journee": 5,
+          "date": "2027-01-07",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "COULOMMIERS 2",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L43027",
+          "journee": 6,
+          "date": "2027-01-19",
+          "heure": "21:00",
+          "domicile": "MEAUX 2",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "GYMNASE GEORGES TALLIS",
+          "joue": false
+        },
+        {
+          "code": "L43035",
+          "journee": 7,
+          "date": "2027-02-04",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "MITRY 3",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L43036",
+          "journee": 8,
+          "date": "2027-03-04",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L43045",
+          "journee": 9,
+          "date": "2027-03-16",
+          "heure": "21:00",
+          "domicile": "AN77 6 - QUINCY",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "MUNICIPAL",
           "joue": false
         }
       ],
