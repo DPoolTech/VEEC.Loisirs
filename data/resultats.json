@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-06T08:30:12.484Z",
+  "majLe": "2026-12-06T08:39:24.311Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -479,7 +479,190 @@
           "perdus": 1
         }
       ],
-      "matchs": [],
+      "matchs": [
+        {
+          "code": "L41A004",
+          "journee": 1,
+          "date": "2026-10-14",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "AN77 4 - QUINCY",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:8, 25:18, 25:19",
+          "gymnase": "075-045",
+          "joue": true
+        },
+        {
+          "code": "L41A005",
+          "journee": 2,
+          "date": "2026-11-09",
+          "heure": "21:00",
+          "domicile": "AN77 2 - DAMMARTIN",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": 2,
+          "setsExt": 3,
+          "detail": "25:21, 25:17, 11:25, 21:25, 11:15",
+          "gymnase": "093-103",
+          "joue": true
+        },
+        {
+          "code": "L41A012",
+          "journee": 3,
+          "date": "2026-11-25",
+          "heure": "21:00",
+          "domicile": "LA FERTE 1",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": 3,
+          "setsExt": 2,
+          "detail": "26:28, 18:25, 25:15, 25:19, 15:12",
+          "gymnase": "109-099",
+          "joue": true
+        },
+        {
+          "code": "L41A014",
+          "journee": 4,
+          "date": "2026-12-09",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "AN77 1 - QUINCY",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "HALLE DES SPORTS",
+          "joue": false
+        },
+        {
+          "code": "L41A019",
+          "journee": 5,
+          "date": "2027-01-07",
+          "heure": "21:00",
+          "domicile": "COULOMMIERS 1",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "VOITURET",
+          "joue": false
+        },
+        {
+          "code": "L41A023",
+          "journee": 6,
+          "date": "2027-01-20",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "AN77 3 - QUINCY",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "HALLE DES SPORTS",
+          "joue": false
+        },
+        {
+          "code": "L41A026",
+          "journee": 7,
+          "date": "2027-02-02",
+          "heure": "21:00",
+          "domicile": "LA FERTE 2",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "GYMNASE DES PICHERETTES",
+          "joue": false
+        },
+        {
+          "code": "L41R032",
+          "journee": 8,
+          "date": "2027-03-02",
+          "heure": "21:00",
+          "domicile": "AN77 4 - QUINCY",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "MUNICIPAL",
+          "joue": false
+        },
+        {
+          "code": "L41R033",
+          "journee": 9,
+          "date": "2027-03-17",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "AN77 2 - DAMMARTIN",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "HALLE DES SPORTS",
+          "joue": false
+        },
+        {
+          "code": "L41R040",
+          "journee": 10,
+          "date": "2027-03-31",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "LA FERTE 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "HALLE DES SPORTS",
+          "joue": false
+        },
+        {
+          "code": "L41R042",
+          "journee": 11,
+          "date": "2027-04-27",
+          "heure": "21:00",
+          "domicile": "AN77 1 - QUINCY",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "MUNICIPAL",
+          "joue": false
+        },
+        {
+          "code": "L41R047",
+          "journee": 12,
+          "date": "2027-05-12",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "COULOMMIERS 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "HALLE DES SPORTS",
+          "joue": false
+        },
+        {
+          "code": "L41R051",
+          "journee": 13,
+          "date": "2027-05-25",
+          "heure": "21:00",
+          "domicile": "AN77 3 - QUINCY",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "MUNICIPAL",
+          "joue": false
+        },
+        {
+          "code": "L41R054",
+          "journee": 14,
+          "date": "2027-06-09",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "LA FERTE 2",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "HALLE DES SPORTS",
+          "joue": false
+        }
+      ],
       "erreur": null
     },
     "val-d-europe-2": {
@@ -1029,19 +1212,6 @@
           "setsExt": null,
           "detail": null,
           "gymnase": "DAVID DOUILLET",
-          "joue": false
-        },
-        {
-          "code": "L63025",
-          "journee": 7,
-          "date": "2027-02-04",
-          "heure": "21:00",
-          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
-          "exterieur": "xxxxx",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": null,
           "joue": false
         }
       ],
