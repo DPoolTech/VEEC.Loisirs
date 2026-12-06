@@ -143,6 +143,10 @@ const $ = id => document.getElementById(id);
 const CFG_CLE = "veec-admin";
 let cfg = JSON.parse(localStorage.getItem(CFG_CLE) || "{}");
 let equipes = [], news = [], sha = {}, edition = null;
+// Ordre d'affichage : championnat 4x4 (poules L4…) puis 6x6 (poules L6…), puis nom officiel (1, 2, … 10)
+const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
+const ordreEq = (a, b) => (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
+
 
 ["owner", "repo", "jeton"].forEach(k => $(k).value = cfg[k] || "");
 
@@ -191,7 +195,8 @@ $("oublier").onclick = () => { localStorage.removeItem(CFG_CLE); $("jeton").valu
 
 // ---------- Équipes ----------
 function afficherEquipes() {
-  $("liste-equipes").innerHTML = equipes.length ? equipes.map((e, i) => `
+  const ordre = equipes.map((e, i) => ({ e, i })).sort((a, b) => ordreEq(a.e, b.e));
+  $("liste-equipes").innerHTML = equipes.length ? ordre.map(({ e, i }) => `
     <div class="item ${e.actif === false ? "off" : ""}">
       <div class="txt"><b><span class="pastille" style="background:${esc(e.couleur || "#2f6bff")}"></span>${esc(e.nom)}${e.surnom ? ` <i style="font-weight:500">« ${esc(e.surnom)} »</i>` : ""}</b><small>${esc(e.nomFFVB)} · poule ${esc(e.poule)} · ${esc(e.saison)}${e.capitaine ? " · cap. " + esc(e.capitaine) : ""}${e.actif === false ? " · masquée" : ""}</small></div>
       <div class="btns">
@@ -243,6 +248,7 @@ $("ajouter-equipe").onclick = () => {
     let id = nom.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     while (equipes.some(e => e.id === id)) id += "-b";
     equipes.push({ id, ...champs, actif: true });
+    equipes.sort(ordreEq);
     statut("Équipe ajoutée — pense à enregistrer.");
   }
   resetFormEq(); $("form-eq").open = false; afficherEquipes(); modifie("equipes");
@@ -344,7 +350,7 @@ const SEP = "━━━━━━━━━━━━━━";
 function construireMessage(resultats) {
   const depuis = new Date($("wa-depuis").value + "T00:00"), jusqua = new Date($("wa-jusqua").value + "T23:59");
   const auj = new Date(); auj.setHours(0, 0, 0, 0);
-  const eqs = equipes.filter(e => e.actif !== false);
+  const eqs = equipes.filter(e => e.actif !== false).sort(ordreEq);
   const tous = [];
   for (const eq of eqs) {
     const r = resultats.equipes?.[eq.id] || {};
@@ -362,9 +368,8 @@ function construireMessage(resultats) {
   let res;
   if (modeDernier) {
     const codes = new Set(eqs.map(eq => tous.filter(m => m.eq.id === eq.id && m.joue).sort((a, b) => b.quand - a.quand)[0]?.code).filter(Boolean));
-    res = tous.filter(m => m.joue && codes.has(m.code));
-  } else res = tous.filter(m => m.joue && m.quand >= depuis);
-  res.sort((a, b) => a.quand - b.quand);
+    res = tous.filter(m => m.joue && codes.has(m.code)).sort((a, b) => eqs.indexOf(a.eq) - eqs.indexOf(b.eq));
+  } else res = tous.filter(m => m.joue && m.quand >= depuis).sort((a, b) => a.quand - b.quand);
   if (res.length) {
     L.push("", SEP, modeDernier ? "🏆 *DERNIERS RÉSULTATS*" : "🏆 *RÉSULTATS*", SEP);
     const estDerby = m => eqs.some(e => e.id !== m.eq.id && norm(e.nomFFVB) === norm(m.dom ? m.exterieur : m.domicile));

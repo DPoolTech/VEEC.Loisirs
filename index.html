@@ -141,6 +141,9 @@ const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août"
 
 let D = { equipes: [], news: [], resultats: { equipes: {} } };
 const PALETTE = ["#2f6bff", "#f5c400", "#e0234e", "#35c77a", "#a259ff", "#ff8a1f", "#14b8c4", "#ff5fa2"];
+// Ordre d'affichage : championnat 4x4 (poules L4…) puis 6x6 (poules L6…), puis nom officiel (1, 2, … 10)
+const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
+const ordreEq = (a, b) => (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
 let vue = (location.hash.slice(1) || "actus");
 let filtre = "toutes";
 
@@ -159,7 +162,8 @@ async function init() {
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
   }
   D.equipes = D.equipes.filter(e => e.actif !== false)
-    .map((e, i) => ({ ...e, couleur: /^#[0-9a-f]{6}$/i.test(e.couleur || "") ? e.couleur : PALETTE[i % PALETTE.length] }));
+    .map((e, i) => ({ ...e, couleur: /^#[0-9a-f]{6}$/i.test(e.couleur || "") ? e.couleur : PALETTE[i % PALETTE.length] }))
+    .sort(ordreEq);
   if (!["actus", "agenda", "resultats", "classement"].includes(vue)) vue = "actus";
   afficher();
 }
@@ -235,7 +239,7 @@ function vueActus() {
     const dernier = mesM.filter(m => m.joue).sort((a, b) => b.quand - a.quand)[0];
     const prochain = mesM.filter(m => !m.joue && m.quand >= auj).sort((a, b) => a.quand - b.quand)[0];
     return { eq, c, dernier, prochain };
-  }).sort((a, b) => (a.prochain?.quand ?? Infinity) - (b.prochain?.quand ?? Infinity));
+  });
   const jc = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
   const tuile = ({ eq, c, dernier, prochain }) => `
     <button class="tuile" style="${varEq(eq)}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
