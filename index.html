@@ -29,7 +29,7 @@
   nav button { flex: 1; min-width: 88px; background: none; border: 0; color: #a9afc2; font-family: inherit; font-weight: 700; font-size: 15px; padding: 15px 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; letter-spacing: .01em; }
   nav button[aria-selected="true"] { color: #fff; border-bottom-color: var(--jaune); }
   nav button:focus-visible, .puce:focus-visible, .tuile:focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
-  main { max-width: 900px; margin: 0 auto; padding: 18px 14px 60px; }
+  main { max-width: 900px; margin: 0 auto; padding: 18px 14px 20px; }
   .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
   .puce { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
   .puce i { width: 10px; height: 10px; border-radius: 50%; background: var(--eq); }
@@ -97,6 +97,14 @@
   .sous { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
   .vide { text-align: center; color: var(--doux); padding: 26px 10px; }
   .alerte { background: rgba(245,160,0,.12); border: 1px solid rgba(245,160,0,.5); color: #ffcf7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+  .liens-club { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
+  .lien-club { display: flex; align-items: center; gap: 12px; background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; color: var(--texte); text-decoration: none; transition: border-color .15s, transform .15s; }
+  .lien-club:hover, .lien-club:focus-visible { border-color: var(--jaune); transform: translateY(-1px); outline: none; }
+  .lien-club .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; background: rgba(245,196,0,.14); }
+  .lien-club.site .ico { background: rgba(47,107,255,.2); }
+  .lien-club b { display: block; font-size: 15px; }
+  .lien-club small { display: block; color: var(--doux); font-size: 12.5px; }
+  .lien-club .fl { margin-left: auto; color: var(--doux); }
   footer { text-align: center; font-size: 12px; color: var(--doux); padding: 0 14px 30px; }
   footer a { color: var(--doux); }
   @media (max-width: 520px) {
@@ -119,6 +127,12 @@
   <div class="barre" id="barre"></div>
   <div id="contenu"><p class="vide">Chargement…</p></div>
 </main>
+<div class="liens-club">
+  <a class="lien-club" href="https://www.helloasso.com/associations/fraternelle-sportive-val-d-europe-esbly-coupvray-volley-ball/boutiques/boutique-volley-val-d-europe" target="_blank" rel="noopener">
+    <span class="ico">🛍️</span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl">↗</span></a>
+  <a class="lien-club site" href="https://valdeurope-volley.fr/" target="_blank" rel="noopener">
+    <span class="ico">🏐</span><span><b>Site officiel du club</b><small>valdeurope-volley.fr</small></span><span class="fl">↗</span></a>
+</div>
 <footer id="pied"></footer>
 
 <script>
