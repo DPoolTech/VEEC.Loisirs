@@ -82,7 +82,7 @@
   .tableau { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
   .tuile { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--carte); border: 1px solid var(--trait); border-left: 5px solid var(--eq); border-radius: var(--rayon); padding: 12px 14px; transition: border-color .15s, transform .15s; }
   /* rappel discret de la couleur de l'équipe dans le fond des blocs */
-  .carte.eqc, .tuile { background: linear-gradient(90deg, color-mix(in srgb, var(--eq) 24%, var(--carte)), color-mix(in srgb, var(--eq) 5%, var(--carte)) 70%); }
+  .carte.eqc, .tuile { background: linear-gradient(90deg, color-mix(in srgb, var(--eq) 15%, var(--carte)), color-mix(in srgb, var(--eq) 3%, var(--carte)) 70%); }
   .tuile:hover { border-color: color-mix(in srgb, var(--eq) 60%, var(--trait)); border-left-color: var(--eq); transform: translateY(-1px); }
   .tuile .haut { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .tuile .haut b { font-size: 16px; color: #fff; overflow-wrap: anywhere; }
