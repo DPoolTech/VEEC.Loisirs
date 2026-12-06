@@ -248,7 +248,9 @@ async function main() {
       const mesMatchs = matchs.filter((m) => !m.exempt && (normaliser(m.domicile) === nom || normaliser(m.exterieur) === nom));
       if (!classement.length && !mesMatchs.length) throw new Error("page lue mais aucune donnée reconnue (structure du site changée ?)");
       if (!mesMatchs.length) console.warn(`⚠ ${eq.nom} : aucun match trouvé pour "${eq.nomFFVB}" — vérifier le nom exact.`);
-      sortie.equipes[eq.id] = { url, classement, matchs: mesMatchs, erreur: null };
+      // matchs joués de toute la poule (forme des adversaires sur le site), en version compacte
+      const matchsPoule = matchs.filter((m) => m.joue && !m.exempt).map(({ code, date, domicile, exterieur, setsDom, setsExt }) => ({ code, date, domicile, exterieur, setsDom, setsExt }));
+      sortie.equipes[eq.id] = { url, classement, matchs: mesMatchs, matchsPoule, erreur: null };
       console.log(`✔ ${eq.nom} : ${classement.length} équipes au classement, ${mesMatchs.length} matchs`);
     } catch (e) {
       erreurs++;

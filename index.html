@@ -23,12 +23,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&display=swap">
 <style>
   :root {
     --bleu: #2f6bff; --bleu-fonce: #1a3fb0; --jaune: #f5c400; --rouge: #e0234e;
     --fond: #08090c; --carte: #13151b; --carte2: #1b1e27; --texte: #f3f4f8; --doux: #9aa1b5; --trait: #262a35;
     --vert: #35c77a; --vert-fond: rgba(53,199,122,.14); --rouge-fond: rgba(224,35,78,.16);
-    --rayon: 14px; --eq: var(--bleu);
+    --rayon: 14px; --eq: var(--bleu); --sport: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   }
   * { box-sizing: border-box; min-width: 0; }
   html { color-scheme: dark; }
@@ -141,7 +144,7 @@
   .liens-club { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 46px; gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
   .lien-club { display: flex; align-items: center; gap: 12px; background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; color: var(--texte); text-decoration: none; transition: border-color .15s, transform .15s; }
   .lien-club:hover, .lien-club:focus-visible { border-color: var(--jaune); transform: translateY(-1px); outline: none; }
-  .lien-club .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; background: rgba(245,196,0,.14); }
+  .lien-club .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: rgba(245,196,0,.14); }
   .lien-club.site .ico { background: rgba(47,107,255,.2); }
   .lien-club b { display: block; font-size: 15px; }
   .lien-club small { display: block; color: var(--doux); font-size: 12.5px; }
@@ -183,12 +186,70 @@
     .score { grid-column: 2; text-align: left; display: flex; align-items: center; gap: 10px; }
     .score .sets { margin: 0; }
   }
+  /* ---------- touche « sport » : police condensée pour titres, noms et scores ---------- */
+  h2, nav button, .tuile .haut b, .entete-eq h3, .jour b, .res, .pastil, .tuile .rang strong, .jour-match .titre, .news h3, .fiche h3, .serie, .compte { font-family: var(--sport); }
+  h2 { font-size: 17px; letter-spacing: .1em; font-weight: 800; }
+  nav button { font-size: 18px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+  .tuile .haut b { font-size: 21px; font-weight: 800; letter-spacing: .01em; }
+  .entete-eq h3 { font-size: 22px; font-weight: 800; }
+  .news h3 { font-size: 22px; font-weight: 800; letter-spacing: .01em; }
+  .equipes .ligne { font-size: 15.5px; }
+  .jour b { font-size: 30px; font-weight: 800; line-height: .95; }
+  .score .res { font-size: 26px; font-weight: 800; min-width: 78px; padding: 4px 10px; letter-spacing: .02em; }
+  .tuile .pastil { font-size: 16px; font-weight: 800; padding: 1px 8px; letter-spacing: .02em; }
+  .tuile .rang strong { font-size: 18px; }
+  .tuile .rang.cuivre strong { font-size: 20px; } .tuile .rang.argent strong { font-size: 23px; } .tuile .rang.or strong { font-size: 26px; }
+  .surnom { font-family: var(--sport); font-size: .95em; font-weight: 700; letter-spacing: .01em; }
+  .ico-svg { width: 1.05em; height: 1.05em; vertical-align: -.17em; flex: none; }
+  /* mini logo dans la barre quand le bandeau sort de l'écran */
+  nav .mini-logo { flex: none; display: grid; place-items: center; width: 0; overflow: hidden; opacity: 0; transition: width .25s, opacity .25s, margin .25s; }
+  nav .mini-logo img { width: 30px; height: 30px; }
+  nav.compacte .mini-logo { width: 44px; opacity: 1; margin-left: 6px; }
+  @media (max-width: 560px) {
+    nav button { flex: 1 1 auto; font-size: 17px; letter-spacing: 0; text-transform: none; min-width: 0; padding: 15px 5px 12px; }
+    nav.compacte .mini-logo { width: 36px; margin-left: 4px; }
+    nav .mini-logo img { width: 26px; height: 26px; }
+  }
+  /* médailles du classement */
+  .medaille { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-family: var(--sport); font-weight: 800; font-size: 15px; color: #1d1600; }
+  .medaille.m1 { background: radial-gradient(circle at 35% 30%, #fff3a8, #f5c400 55%, #a77f00); box-shadow: 0 0 10px rgba(245,196,0,.5); }
+  .medaille.m2 { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d0dc 55%, #7e8796); }
+  .medaille.m3 { background: radial-gradient(circle at 35% 30%, #ffd2ad, #d98a4e 55%, #8a4d22); }
+  /* badge de série et compte à rebours */
+  .serie { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; letter-spacing: .03em; color: #ffb35c; background: rgba(255,138,31,.14); border: 1px solid rgba(255,138,31,.35); border-radius: 999px; padding: 1px 9px 1px 6px; margin: -2px 0 7px; }
+  .serie .ico-svg { color: #ff8a1f; }
+  .compte { flex: none; font-size: 13.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--doux); }
+  .compte.chaud { color: var(--jaune); }
+  .tuile .row { grid-template-columns: 74px auto 1fr auto; }
+  /* animations discrètes */
+  @keyframes monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .tuile, .carte.match, .carte.news { animation: monte .38s ease-out both; animation-delay: calc(var(--i, 0) * 45ms); }
+  @keyframes lueur { 0%, 100% { box-shadow: 0 0 0 0 rgba(53,199,122,0); } 50% { box-shadow: 0 0 14px 2px rgba(53,199,122,.55); } }
+  .pastil.v.recente, .res.v.recente { animation: lueur 1.6s ease-in-out 3; }
+  /* liens d'action des matchs à venir */
+  .actions-match { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+  @media (max-width: 520px) { .actions-match { flex-direction: row; gap: 16px; } }
+  .ics { display: inline-flex; align-items: center; gap: 5px; }
+  /* fiche adversaire */
+  .fiche .ligne-adv { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; }
+  .fiche .rang-grand { font-family: var(--sport); font-weight: 800; font-size: 40px; line-height: 1; color: #fff; }
+  .fiche .rang-grand small { font-size: 18px; color: var(--doux); margin-left: 2px; }
+  .fiche .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1; }
+  .fiche .chiffres div { background: var(--carte2); border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .fiche .chiffres b { display: block; font-family: var(--sport); font-size: 22px; font-weight: 800; color: #fff; }
+  .fiche .chiffres span { font-size: 11px; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+  .fiche .bloc { background: var(--carte2); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .fiche .bloc h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--doux); }
+  .fiche .bloc .l { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 3px 0; color: #e4e6ee; }
+  .fiche .bloc .l em { font-style: normal; color: var(--doux); white-space: nowrap; }
+  .fiche .vide-adv { color: var(--doux); font-size: 14px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <header><a href="./"><img src="img/bandeau.jpg" srcset="img/bandeau-800.jpg 800w, img/bandeau.jpg 1600w" sizes="(max-width: 1100px) 100vw, 1100px" alt="Val d'Europe Esbly Coupvray Volley-Ball Loisirs" width="1600" height="538"></a></header>
-<nav><div class="onglets" role="tablist">
+<nav id="nav"><div class="onglets" role="tablist">
+  <a class="mini-logo" href="#" aria-label="Haut de page" tabindex="-1"><img src="img/icon-192.png" alt="" width="30" height="30"></a>
   <button role="tab" data-vue="actus" aria-selected="true">Actus</button>
   <button role="tab" data-vue="agenda" aria-selected="false">Agenda</button>
   <button role="tab" data-vue="resultats" aria-selected="false">Résultats</button>
@@ -201,15 +262,25 @@
 </main>
 <div class="liens-club">
   <a class="lien-club" href="https://www.helloasso.com/associations/fraternelle-sportive-val-d-europe-esbly-coupvray-volley-ball/boutiques/boutique-volley-val-d-europe" target="_blank" rel="noopener">
-    <span class="ico">🛍️</span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl">↗</span></a>
+    <span class="ico" style="color:var(--jaune)"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
   <a class="lien-club site" href="https://valdeurope-volley.fr/" target="_blank" rel="noopener">
-    <span class="ico">🏐</span><span><b>Site officiel du club</b><small>valdeurope-volley.fr</small></span><span class="fl">↗</span></a>
+    <span class="ico" style="color:#9db8ff"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M21 12c-4-1-7 0-9 3M7.5 19.8C9 16 12 14 16.5 13.8M3.2 10.5C7 9.5 10 10.5 12 12M7 4.5c3 2 4.5 4.5 5 7.5"/></svg></span><span><b>Site officiel du club</b><small>valdeurope-volley.fr</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
   <a class="cadenas" href="admin.html" title="Espace admin" aria-label="Espace admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg></a>
 </div>
 <footer id="pied"></footer>
 <div class="voile" id="voile" hidden><div class="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" id="fiche"></div></div>
 
 <script>
+const ICO = {
+  cal: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  cloche: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  loupe: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  pin: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3.5 20.5 9l-2.1.6-3.6 3.6.4 4.6-1.6 1.6-3.9-3.9L5 20.6 3.4 19l5.5-5.7L5 9.4l1.6-1.6 4.6.4 3.6-3.6.2-1.1Z"/></svg>',
+  sac: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
+  ballon: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M21 12c-4-1-7 0-9 3M7.5 19.8C9 16 12 14 16.5 13.8M3.2 10.5C7 9.5 10 10.5 12 12M7 4.5c3 2 4.5 4.5 5 7.5"/></svg>',
+  fleche: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg>',
+  feu: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.5c.4 3.1-1.3 4.6-2.9 6.2C8.2 10.2 7 11.8 7 14.4a5 5 0 0 0 10 0c0-1.9-.8-3.3-1.7-4.4-.2 1.3-.8 2.2-1.8 2.7.4-3.6-.4-7-0.9-10.2Z"/></svg>',
+};
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
@@ -276,6 +347,14 @@ function lienner(txt) {
     .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, (_, o) => `<a class="vers-onglet" href="#${o === "Résultats" ? "resultats" : o.toLowerCase()}">${o}</a>`);
 }
 
+// victoire des 3 derniers jours (petite lueur verte)
+const recente = m => m.joue && (Date.now() - m.quand.getTime()) < 3 * 864e5;
+// « Ce soir », « Demain », « Dans 3 j »
+function compteARebours(m) {
+  const j = Math.round((new Date(m.quand).setHours(0, 0, 0, 0) - aujourdhui()) / 864e5);
+  const t = j <= 0 ? (m.quand.getHours() >= 18 ? "Ce soir" : "Aujourd'hui") : j === 1 ? "Demain" : `Dans ${j} j`;
+  return `<span class="compte ${j <= 1 ? "chaud" : ""}">${t}</span>`;
+}
 function tousLesMatchs() {
   const liste = [];
   for (const eq of D.equipes) {
@@ -298,10 +377,11 @@ function afficher() {
   const puces = vue === "actus" ? "" :
     (D.equipes.length > 1 ? [`<button class="puce" data-f="toutes" aria-pressed="${filtre === "toutes"}">Toutes</button>`]
       .concat(D.equipes.map(e => `<button class="puce" style="${varEq(e)}" data-f="${esc(e.id)}" aria-pressed="${filtre === e.id}">${e.coupe ? TROPHEE : "<i></i>"}${esc(e.surnom || e.nom)}</button>`)).join("") : "");
-  const abo = vue === "agenda" ? `<button class="abo" id="abonner">🔔 S'abonner au calendrier</button>` : "";
+  const abo = vue === "agenda" ? `<button class="abo" id="abonner">${ICO.cloche} S'abonner au calendrier</button>` : "";
   barre.innerHTML = puces + abo;
   barre.hidden = !puces && !abo;
   document.getElementById("jour-match").innerHTML = bandeauJourMatch();
+  carteMatch.n = 0;
   const c = document.getElementById("contenu");
   c.innerHTML = { actus: vueActus, agenda: vueAgenda, resultats: vueResultats, classement: vueClassement }[vue]();
   const maj = D.resultats.majLe ? new Date(D.resultats.majLe) : null;
@@ -315,7 +395,7 @@ function vueActus() {
   const epinglees = news.filter(n => n.epingle), autres = news.filter(n => !n.epingle);
   const carteNews = n => `
     <article class="carte news ${n.epingle ? "epinglee" : ""}">
-      <div class="meta">${n.epingle ? '<span class="epingle">📌 Épinglé</span>' : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
+      <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
       <h3>${esc(n.titre)}</h3>
       ${n.image ? `<a class="photo" href="${esc(n.image)}" target="_blank" rel="noopener"><img src="${esc(n.image)}" alt="" loading="lazy"></a>` : ""}
       ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
@@ -327,18 +407,20 @@ function vueActus() {
     const mesM = tous.filter(m => m.eq.id === eq.id);
     const dernier = mesM.filter(m => m.joue).sort((a, b) => b.quand - a.quand)[0];
     const prochain = mesM.filter(m => !m.joue && m.quand >= auj).sort((a, b) => a.quand - b.quand)[0];
-    return { eq, c, dernier, prochain };
+    let serie = 0; for (const m of mesM.filter(x => x.joue).sort((a, b) => b.quand - a.quand)) { if (m.victoire) serie++; else break; }
+    return { eq, c, dernier, prochain, serie };
   });
   const jc = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
-  const tuile = ({ eq, c, dernier, prochain }) => `
-    <button class="tuile ${eq.coupe ? "est-coupe" : ""}" style="${varEq(eq)}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
+  const tuile = ({ eq, c, dernier, prochain, serie }, i) => `
+    <button class="tuile ${eq.coupe ? "est-coupe" : ""}" style="${varEq(eq)};--i:${i}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
       <div class="haut"><b>${nomEq(eq)}</b>${c ? `<span class="rang ${["", "or", "argent", "cuivre"][c.rang] || ""}"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong> · ${c.points} pts</span>` : ""}</div>
       ${eq.capitaine ? `<div class="cap">Capitaine : ${esc(eq.capitaine)}</div>` : ""}
+      ${serie >= 2 ? `<span class="serie">${ICO.feu} ${serie} victoires d'affilée</span>` : ""}
       <div class="row"><span class="lbl">Dernier</span>${dernier
-        ? `<span class="pastil ${dernier.victoire ? "v" : "d"}">${dernier.victoire ? "V" : "D"} ${dernier.nos}-${dernier.leurs}</span><span class="txt">${esc(joli(dernier.adversaire))} <em>· ${jc(dernier.quand)}</em></span>`
+        ? `<span class="pastil ${dernier.victoire ? "v" : "d"}${dernier.victoire && recente(dernier) ? " recente" : ""}">${dernier.victoire ? "V" : "D"} ${dernier.nos}-${dernier.leurs}</span><span class="txt">${esc(joli(dernier.adversaire))} <em>· ${jc(dernier.quand)}</em></span>`
         : `<span></span><span class="txt rien">pas encore joué</span>`}</div>
       <div class="row"><span class="lbl">Prochain</span>${prochain
-        ? `<span class="pastil ${prochain.dom ? "dom" : "ext"}">${prochain.dom ? "DOM" : "EXT"}</span><span class="txt">${jc(prochain.quand)} ${esc(prochain.heure || "")} <em>· ${esc(joli(prochain.adversaire))}</em></span>`
+        ? `<span class="pastil ${prochain.dom ? "dom" : "ext"}">${prochain.dom ? "DOM" : "EXT"}</span><span class="txt">${jc(prochain.quand)} ${esc(prochain.heure || "")} <em>· ${esc(joli(prochain.adversaire))}</em></span>${compteARebours(prochain)}`
         : `<span></span><span class="txt rien">fin de saison</span>`}</div>
     </button>`;
   // bilan des 7 derniers jours
@@ -351,8 +433,8 @@ function vueActus() {
       ${dans7.length ? `<span>Cette semaine : <b>${dans7.length} match${dans7.length > 1 ? "s" : ""}</b></span>` : ""}</div>` : "";
   let h = epinglees.map(carteNews).join("");
   const tChamp = tuiles.filter(t => !t.eq.coupe), tCoupe = tuiles.filter(t => t.eq.coupe);
-  if (tChamp.length) h += `<h2>Nos équipes</h2>${bilan}<div class="tableau">${tChamp.map(tuile).join("")}</div>`;
-  if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map(tuile).join("")}</div>`;
+  if (tChamp.length) h += `<h2>Nos équipes</h2>${bilan}<div class="tableau">${tChamp.map((t, i) => tuile(t, i)).join("")}</div>`;
+  if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map((t, i) => tuile(t, i + tChamp.length)).join("")}</div>`;
   h += `<h2>Actus</h2>` + (autres.length ? autres.map(carteNews).join("") : (epinglees.length ? `<p class="vide">Pas d'autre actu pour le moment.</p>` : `<p class="vide">Pas encore d'actu.</p>`));
   return h;
 }
@@ -365,11 +447,11 @@ function carteMatch(m, prochain = false) {
   const infos = [m.heure, m.gymnase ? joli(m.gymnase) : null, m.journee ? `J${m.journee}` : null].filter(Boolean).map(esc).join(" · ");
   let droite = "";
   if (m.joue) {
-    droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
+    droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}${m.victoire && recente(m) ? " recente" : ""}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
   } else {
-    droite = `<div class="score"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a></div>`;
+    droite = `<div class="score actions-match"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">${ICO.cal} Calendrier</a><a class="ics" href="#" data-adv="${esc(m.eq.id)}|${esc(m.code)}">${ICO.loupe} Adversaire</a></div>`;
   }
-  return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)}">
+  return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)};--i:${(carteMatch.n = (carteMatch.n || 0) + 1) % 12}">
     <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
     <div class="equipes"><div class="ligne">${ligne}</div><div class="infos">${lieu}${infos}</div></div>
     ${droite}</div>`;
@@ -415,10 +497,10 @@ function vueClassement() {
       const nous = norm(c.equipe) === norm(eq.nomFFVB);
       const contre = nous ? "" : joues.filter(x => x.adv === norm(c.equipe)).map(pv).join("");
       return `<tr class="${nous ? "nous" : ""}">
-      <td class="${c.rang <= 3 ? "r" + c.rang : ""}">${c.rang}</td><td class="eq">${esc(joli(c.equipe))}${contre ? ` <span class="contre">${contre}</span>` : ""}</td><td><b>${c.points}</b></td><td>${c.joues}</td><td>${c.gagnes}</td><td>${c.perdus}</td></tr>`;
+      <td class="${c.rang <= 3 ? "r" + c.rang : ""}">${c.rang <= 3 ? `<span class="medaille m${c.rang}" title="${["", "1er", "2e", "3e"][c.rang]}">${c.rang}</span>` : c.rang}</td><td class="eq">${esc(joli(c.equipe))}${contre ? ` <span class="contre">${contre}</span>` : ""}</td><td><b>${c.points}</b></td><td>${c.joues}</td><td>${c.gagnes}</td><td>${c.perdus}</td></tr>`;
     }).join("");
     return `<div class="carte eqc" style="${varEq(eq)}">
-      <div class="entete-eq"><h3>${nomEq(eq)}</h3>${forme.length ? `<span class="forme" title="Forme sur les ${forme.length} derniers matchs (le plus récent à droite)">${forme.map(pv).join("")}</span>` : ""}${r?.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">voir sur FFVolley ↗</a>` : ""}</div>
+      <div class="entete-eq"><h3>${nomEq(eq)}</h3>${forme.length ? `<span class="forme" title="Forme sur les ${forme.length} derniers matchs (le plus récent à droite)">${forme.map(pv).join("")}</span>` : ""}${r?.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">voir sur FFVolley ${ICO.fleche}</a>` : ""}</div>
       <p class="sous">${esc(eq.competition || eq.poule)}${eq.capitaine ? ` · Capitaine : ${esc(eq.capitaine)}` : ""}</p>
       ${cl.length ? `<table><thead><tr><th>#</th><th class="eq">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>P</th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="vide">Classement non disponible.</p>`}
     </div>`;
@@ -454,6 +536,9 @@ document.addEventListener("click", e => {
   const puce = e.target.closest(".puce");
   if (puce) { filtre = puce.dataset.f; afficher(); return; }
   if (e.target.closest("#abonner")) { ouvrirAbonnement(); return; }
+  const adv = e.target.closest("[data-adv]");
+  if (adv) { e.preventDefault(); const [id, code] = adv.dataset.adv.split("|"); ouvrirAdversaire(id, code); return; }
+  if (e.target.closest(".mini-logo")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const ics = e.target.closest("[data-ics]");
   if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
 });
@@ -476,6 +561,36 @@ function bandeauJourMatch() {
       <span class="tag ${m.dom ? "dom" : "ext"}">${m.dom ? "DOM" : "EXT"}</span>${!m.joue && m.gymnase ? `<span style="color:var(--doux);font-size:13px">${esc(joli(m.gymnase))}</span>` : ""}</li>`).join("")}</ul></div>`;
 }
 
+// ---------- fiche adversaire ----------
+function ouvrirAdversaire(idEq, code) {
+  const f = filtre; filtre = "toutes"; const m = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code); filtre = f;
+  if (!m) return;
+  const r = D.resultats.equipes?.[idEq] || {}, adv = norm(m.adversaire);
+  const c = (r.classement || []).find(x => norm(x.equipe) === adv);
+  // forme de l'adversaire sur toute la poule (si disponible), du plus ancien au plus récent
+  const poule = (r.matchsPoule || []).filter(x => norm(x.domicile) === adv || norm(x.exterieur) === adv)
+    .map(x => { const d = norm(x.domicile) === adv; const a = d ? x.setsDom : x.setsExt, b = d ? x.setsExt : x.setsDom;
+      return { v: a > b, score: `${a}-${b}`, contre: joli(d ? x.exterieur : x.domicile), date: x.date }; })
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const forme = poule.slice(-5);
+  const vd = x => `<span class="vd ${x.v ? "v" : "d"}" title="${x.v ? "Victoire" : "Défaite"} ${esc(x.score)} contre ${esc(x.contre)}">${x.v ? "V" : "D"}</span>`;
+  const face = (r.matchs || []).filter(x => x.joue && (norm(x.domicile) === adv || norm(x.exterieur) === adv)).map(x => {
+    const nousDom = norm(x.domicile) === norm(m.eq.nomFFVB); const a = nousDom ? x.setsDom : x.setsExt, b = nousDom ? x.setsExt : x.setsDom;
+    return `<div class="l"><span>${a > b ? '<span class="vd v">V</span>' : '<span class="vd d">D</span>'} ${esc(m.eq.nom)} <b>${a}-${b}</b></span><em>${esc(dateCourte(dateObj(x)))} · ${nousDom ? "DOM" : "EXT"}</em></div>`;
+  }).join("");
+  const derniers = poule.slice(-3).reverse().map(x => `<div class="l"><span>${vd(x)} ${esc(x.score)} contre ${esc(x.contre)}</span><em>${esc(dateCourte(new Date(x.date + "T12:00")))}</em></div>`).join("");
+  document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
+    <h3 id="fiche-titre">${esc(joli(m.adversaire))}</h3>
+    <p class="ss">Adversaire de ${esc(nomEqTexte(m.eq))} · ${esc(dateCourte(m.quand))} ${esc(m.heure || "")} · ${m.dom ? "à domicile" : "à l'extérieur"}</p>
+    ${c ? `<div class="ligne-adv"><div class="rang-grand">${c.rang <= 3 ? `<span class="medaille m${c.rang}" style="width:40px;height:40px;font-size:24px">${c.rang}</span>` : c.rang}<small>${c.rang === 1 ? "er" : "e"}</small></div>
+      <div class="chiffres"><div><b>${c.points}</b><span>pts</span></div><div><b>${c.joues}</b><span>joués</span></div><div><b>${c.gagnes}</b><span>gagnés</span></div><div><b>${c.perdus}</b><span>perdus</span></div></div></div>` : `<p class="vide-adv">Classement de l'adversaire non disponible.</p>`}
+    ${forme.length ? `<div class="bloc"><h4>Forme (5 derniers matchs)</h4><span class="forme" style="margin:0">${forme.map(vd).join("")}</span></div>` : ""}
+    ${face ? `<div class="bloc"><h4>Déjà joué contre eux</h4>${face}</div>` : `<div class="bloc"><h4>Confrontations</h4><div class="vide-adv">Première rencontre de la saison.</div></div>`}
+    ${derniers ? `<div class="bloc"><h4>Leurs derniers résultats</h4>${derniers}</div>` : ""}
+    <div class="btns"><button type="button" class="large" id="fermer-fiche">Fermer</button></div>`;
+  document.getElementById("voile").hidden = false;
+}
+
 // ---------- abonnement aux calendriers ----------
 function lienCal(id) { return location.origin + location.pathname.replace(/[^/]*$/, "") + `data/cal/${id}.ics`; }
 function remplirAbo(id) {
@@ -491,7 +606,7 @@ function remplirAbo(id) {
 function ouvrirAbonnement() {
   const choix = filtre !== "toutes" ? filtre : "toutes";
   document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
-    <h3 id="fiche-titre">🔔 S'abonner au calendrier</h3>
+    <h3 id="fiche-titre">${ICO.cloche} S'abonner au calendrier</h3>
     <p class="ss">Les matchs s'ajoutent à l'agenda de ton téléphone et se mettent à jour tout seuls (horaires, scores, nouvelles poules).</p>
     <label for="abo-choix">Calendrier</label>
     <select id="abo-choix"><option value="toutes">Toutes les équipes</option>${D.equipes.map(e => `<option value="${esc(e.id)}"${e.id === choix ? " selected" : ""}>${esc(nomEqTexte(e))}</option>`).join("")}</select>
@@ -517,6 +632,12 @@ window.addEventListener("hashchange", () => {
   const v = location.hash.slice(1);
   if (["actus", "agenda", "resultats", "classement"].includes(v) && v !== vue) { vue = v; afficher(); }
 });
+
+// mini logo dans la barre quand le bandeau n'est plus visible
+if ("IntersectionObserver" in window) {
+  const obs = new IntersectionObserver(([e]) => document.getElementById("nav").classList.toggle("compacte", !e.isIntersecting), { threshold: 0 });
+  obs.observe(document.querySelector("header"));
+}
 
 init();
 </script>

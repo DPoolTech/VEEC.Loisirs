@@ -59,6 +59,10 @@ Onglet « Partage » de `admin.html` : deux images à générer puis partager (t
 - **Résultats** (à publier le samedi) : matchs joués depuis une date (par défaut le dimanche précédent) ou dernier match de chaque équipe, avec le score de chaque set et la place au classement ;
 - **Semaine à venir** (à publier le dimanche soir) : matchs prévus entre deux dates, avec le gymnase.
 
+## Fiche adversaire
+
+Dans l'agenda, « Adversaire » ouvre sa place au classement, sa forme sur 5 matchs, vos confrontations et ses derniers résultats (le script garde pour cela les matchs joués de toute la poule).
+
 ## Calendriers à s'abonner
 
 À chaque mise à jour, le script crée `data/cal/<équipe>.ics` et `data/cal/toutes.ics` (publiés avec le site, pas enregistrés dans le dépôt). Sur le site, onglet Agenda → « 🔔 S'abonner au calendrier » (iPhone/Mac, Google Agenda, Outlook ou lien à copier).
