@@ -4,7 +4,7 @@
 // Usage : node scripts/maj-resultats.mjs
 //         node scripts/maj-resultats.mjs --fichier page.html --poule L43 --equipe "VAL D'EUROPE 4"   (test hors-ligne)
 
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, appendFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -152,6 +152,63 @@ export function analyserPoule(html, poule) {
   return { classement, matchs };
 }
 
+// ---------- Calendriers à s'abonner (data/cal/<équipe>.ics et data/cal/toutes.ics) ----------
+// Générés à chaque passage et publiés avec le site (pas besoin de les enregistrer dans le dépôt).
+
+// Heure de Paris -> date UTC (gère l'heure d'été / d'hiver)
+function parisVersUTC(date, heure) {
+  const [a, mo, j] = date.split("-").map(Number), [h, mi] = (heure || "20:00").split(":").map(Number);
+  const naif = Date.UTC(a, mo - 1, j, h, mi);
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const p = Object.fromEntries(fmt.formatToParts(new Date(naif)).map((x) => [x.type, x.value]));
+  const decalage = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - naif;
+  return new Date(naif - decalage);
+}
+const icsDate = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const icsTexte = (t) => String(t ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function plier(ligne) { // lignes de 75 octets max (norme iCalendar)
+  const out = []; let l = ligne;
+  while (Buffer.byteLength(l) > 74) { let n = 74; while (Buffer.byteLength(l.slice(0, n)) > 74 || /[\uD800-\uDBFF]$/.test(l.slice(0, n))) n--; out.push(l.slice(0, n)); l = " " + l.slice(n); }
+  out.push(l); return out.join("\r\n");
+}
+function joliNom(nom) {
+  return String(nom || "").toLowerCase().split(" ").map((m, i) => {
+    if (i > 0 && ["de", "des", "du", "la", "le", "les", "et", "sur", "en", "aux"].includes(m)) return m;
+    if (/\d/.test(m) && /[a-z]/.test(m)) return m.toUpperCase();
+    if (/^d'./.test(m)) return "d'" + m[2].toUpperCase() + m.slice(3);
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  }).join(" ").replace(/-(\p{L})/gu, (_, l) => "-" + l.toUpperCase());
+}
+function evenement(eq, m) {
+  const dom = normaliser(m.domicile) === normaliser(eq.nomFFVB);
+  const adv = joliNom(dom ? m.exterieur : m.domicile);
+  const debut = parisVersUTC(m.date, m.heure), fin = new Date(debut.getTime() + 2 * 3600e3);
+  const nos = dom ? m.setsDom : m.setsExt, leurs = dom ? m.setsExt : m.setsDom;
+  const titre = m.joue
+    ? `🏐 ${eq.nom} ${nos}-${leurs} ${adv} ${nos > leurs ? "✅" : "❌"}`
+    : `🏐 ${dom ? `${eq.nom} – ${adv}` : `${adv} – ${eq.nom}`}${dom ? " (dom.)" : " (ext.)"}`;
+  const desc = [eq.competition, m.journee ? `Journée ${m.journee}` : null, `Match ${m.code}`, m.joue && m.detail ? `Sets : ${m.detail.split(",").map((x) => { const [a, b] = x.trim().split(":"); return dom ? `${a}-${b}` : `${b}-${a}`; }).join(" / ")}` : null].filter(Boolean).join("\n");
+  return ["BEGIN:VEVENT", `UID:${m.code}-${eq.id}@veec-loisirs`, `DTSTAMP:${icsDate(debut)}`, `DTSTART:${icsDate(debut)}`, `DTEND:${icsDate(fin)}`,
+    `SUMMARY:${icsTexte(titre)}`, m.gymnase ? `LOCATION:${icsTexte(joliNom(m.gymnase))}` : null, `DESCRIPTION:${icsTexte(desc)}`, "END:VEVENT"].filter(Boolean);
+}
+function calendrier(nom, evenements) {
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VEEC Volley Loisirs//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    `X-WR-CALNAME:${icsTexte(nom)}`, "X-WR-TIMEZONE:Europe/Paris", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H",
+    ...evenements, "END:VCALENDAR"].map(plier).join("\r\n") + "\r\n";
+}
+async function ecrireCalendriers(equipes, donnees) {
+  const dossier = path.join(RACINE, "data/cal");
+  await mkdir(dossier, { recursive: true });
+  const actives = equipes.filter((e) => e.actif !== false), tous = [];
+  for (const eq of actives) {
+    const evs = (donnees.equipes?.[eq.id]?.matchs || []).map((m) => evenement(eq, m));
+    await writeFile(path.join(dossier, `${eq.id}.ics`), calendrier(`🏐 ${eq.nom}${eq.surnom ? ` (${eq.surnom})` : ""}`, evs.flat()));
+    tous.push(...evs.flat());
+  }
+  await writeFile(path.join(dossier, "toutes.ics"), calendrier("🏐 VEEC Volley Loisirs", tous));
+  console.log(`Calendriers écrits dans data/cal/ (${actives.length} équipes + toutes).`);
+}
+
 // ---------- Programme principal ----------
 
 function normaliser(s) {
@@ -201,12 +258,16 @@ async function main() {
     }
   }
 
+  await ecrireCalendriers(equipes, sortie);
+
+  // Signale les erreurs à la dernière étape du workflow (qui échouera et enverra l'alerte e-mail de GitHub)
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `erreurs=${erreurs}\n`);
+
   // N'écrire que si le contenu a changé (évite un commit toutes les nuits pour rien)
   const sansDate = (o) => JSON.stringify({ ...o, majLe: undefined });
   if (sansDate(sortie) === sansDate(ancien)) { console.log("Aucun changement."); return; }
   await writeFile(cheminSortie, JSON.stringify(sortie, null, 2) + "\n");
   console.log(`data/resultats.json mis à jour (${erreurs} erreur(s)).`);
-  if (erreurs && erreurs === Object.keys(sortie.equipes).length) process.exitCode = 1;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main();

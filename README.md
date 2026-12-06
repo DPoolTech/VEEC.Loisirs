@@ -7,7 +7,7 @@ Site des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball : actus (é
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le site public (onglets Actus, Agenda, Résultats, Classement ; l'accueil montre une tuile par équipe) |
-| `admin.html` | Page d'admin : équipes (surnom, capitaine, couleur), actus épinglables, message WhatsApp, mise à jour manuelle |
+| `admin.html` | Page d'admin en onglets : équipes, actus (photos, épinglage), images WhatsApp, réglages |
 | `data/equipes.json` | Liste des équipes suivies |
 | `data/news.json` | Les actus |
 | `data/resultats.json` | Généré automatiquement (ne pas modifier à la main) |
@@ -53,11 +53,19 @@ Enregistre : le site se met à jour tout seul dans les 2 minutes. Pour la saison
 
 Dans `admin.html`, le formulaire d'actu a un champ « Photo » : elle est réduite automatiquement puis enregistrée dans `img/news/` au moment où tu cliques « Enregistrer les actus ».
 
-## Message WhatsApp
+## Images WhatsApp
 
-Le partage n'est disponible que dans `admin.html` (section « Message WhatsApp ») : choisis la période des résultats et des prochains matchs, coche les options, puis « Générer le message ». Tu peux retoucher le texte avant de le copier ou de l'envoyer. Les derbys entre deux équipes du club n'apparaissent qu'une fois.
+Onglet « Partage » de `admin.html` : deux images à générer puis partager (téléphone) ou télécharger (ordinateur) :
+- **Résultats** (à publier le samedi) : matchs joués depuis une date (par défaut le dimanche précédent) ou dernier match de chaque équipe, avec le score de chaque set et la place au classement ;
+- **Semaine à venir** (à publier le dimanche soir) : matchs prévus entre deux dates, avec le gymnase.
 
-Le bouton « 🖼️ Générer l'image » crée un visuel (bandeau, dernier résultat et prochain match de chaque équipe) à partager sur téléphone ou à télécharger.
+## Calendriers à s'abonner
+
+À chaque mise à jour, le script crée `data/cal/<équipe>.ics` et `data/cal/toutes.ics` (publiés avec le site, pas enregistrés dans le dépôt). Sur le site, onglet Agenda → « 🔔 S'abonner au calendrier » (iPhone/Mac, Google Agenda, Outlook ou lien à copier).
+
+## Alerte en cas de panne
+
+Si une équipe n'a pas pu être mise à jour, la dernière étape du workflow (« Signaler une panne ») échoue : le site est quand même publié, et GitHub t'envoie un e-mail. Réglage : GitHub → photo de profil → Settings → Notifications → System → Actions → coche « Email » et « Only notify for failed workflows ».
 
 ## Si quelque chose ne va pas
 
