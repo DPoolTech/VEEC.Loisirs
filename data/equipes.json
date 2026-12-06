@@ -70,12 +70,13 @@
     "nom": "Val d'Europe Esbly Coupvray",
     "nomFFVB": "VAL D'EUROPE ESBLY COUPVRAY",
     "surnom": "Les jeunes du 6",
-    "capitaine": "",
+    "capitaine": "Matéo",
     "competition": "COMPET'LIB - LOISIR 2 - Poule B",
     "codent": "PTIDF77",
     "poule": "L63",
     "saison": "2026/2027",
     "couleur": "#ff8a1f",
-    "actif": true
+    "actif": true,
+    "coupe": false
   }
 ]
