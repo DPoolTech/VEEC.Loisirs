@@ -78,7 +78,6 @@
   .res.d { background: var(--rouge-fond); color: #ff5c80; }
   .score .sets { font-size: 12.5px; color: var(--doux); margin-top: 5px; white-space: nowrap; }
   .score .sets b { color: #fff; font-weight: 800; }
-  .liens-match { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .ics { font-size: 12px; color: var(--jaune); text-decoration: none; font-weight: 700; white-space: nowrap; }
   .prochain { box-shadow: 0 0 0 1px rgba(245,196,0,.5), 0 8px 30px -12px rgba(245,196,0,.35); }
   .tableau { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
@@ -149,25 +148,11 @@
   .cadenas svg { width: 18px; height: 18px; fill: var(--doux); }
   .cadenas:hover, .cadenas:focus-visible { opacity: 1; outline: none; }
   @media (max-width: 600px) { .liens-club { grid-template-columns: minmax(0,1fr) 46px; } .liens-club .lien-club.site { grid-column: 1; } .cadenas { grid-row: 1 / span 2; grid-column: 2; } }
-  .voile { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
-  .voile[hidden] { display: none; }
-  .fiche { width: min(560px, 100%); background: var(--carte); border: 1px solid var(--trait); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 18px 18px 26px; box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
-  @media (min-width: 700px) { .voile { align-items: center; } .fiche { border-radius: 18px; border-bottom: 1px solid var(--trait); } }
-  .fiche .poignee { width: 42px; height: 4px; border-radius: 4px; background: var(--trait); margin: -6px auto 12px; }
-  .fiche h3 { margin: 0 0 2px; font-size: 19px; }
-  .fiche .ss { color: var(--doux); font-size: 13px; margin-bottom: 14px; }
-  .fiche .adr { font-size: 15.5px; color: #fff; white-space: pre-line; margin-bottom: 6px; }
-  .fiche .note { font-size: 14px; color: #d3d6e0; white-space: pre-line; background: var(--carte2); border-radius: 10px; padding: 10px 12px; margin: 10px 0 0; }
-  .fiche .approx { font-size: 13px; color: var(--doux); font-style: italic; }
-  .fiche .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .fiche .btns a, .fiche .btns button { flex: 1; min-width: 130px; text-align: center; text-decoration: none; font: inherit; font-weight: 700; font-size: 14px; border-radius: 10px; padding: 11px 12px; border: 1px solid var(--trait); background: var(--carte2); color: #fff; cursor: pointer; }
-  .fiche .btns a.prim { background: var(--bleu); border-color: var(--bleu); }
   footer { text-align: center; font-size: 12px; color: var(--doux); padding: 0 14px 30px; }
   footer a { color: var(--doux); }
   @media (max-width: 520px) {
     .match { grid-template-columns: 50px 1fr; }
     .score { grid-column: 2; text-align: left; display: flex; align-items: center; gap: 10px; }
-    .liens-match { flex-direction: row; gap: 16px; }
     .score .sets { margin: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -193,7 +178,6 @@
   <a class="cadenas" href="admin.html" title="Espace admin" aria-label="Espace admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg></a>
 </div>
 <footer id="pied"></footer>
-<div class="voile" id="voile" hidden><div class="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" id="fiche"></div></div>
 
 <script>
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -218,7 +202,7 @@ const nettoyerGymnases = r => { for (const e of Object.values(r?.equipes || {}))
 async function init() {
   try {
     const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
-    D = { equipes, news, resultats: nettoyerGymnases(resultats), gymnases: await charger("gymnases").catch(() => []) };
+    D = { equipes, news, resultats: nettoyerGymnases(resultats) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
@@ -346,7 +330,7 @@ function carteMatch(m, prochain = false) {
   if (m.joue) {
     droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
   } else {
-    droite = `<div class="score liens-match"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a>${m.gymnase || infosGymnase(m) ? `<a class="ics" href="#" data-gym="${esc(m.eq.id)}|${esc(m.code)}">📍 Gymnase</a>` : ""}</div>`;
+    droite = `<div class="score"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a></div>`;
   }
   return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)}">
     <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
@@ -432,47 +416,11 @@ document.addEventListener("click", e => {
   if (t) { filtre = t.dataset.equipe; vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); window.scrollTo({ top: 0 }); return; }
   const puce = e.target.closest(".puce");
   if (puce) { filtre = puce.dataset.f; afficher(); return; }
-  const gym = e.target.closest("[data-gym]");
-  if (gym) { e.preventDefault(); const [id, code] = gym.dataset.gym.split("|"); ouvrirGymnase(id, code); return; }
   const ics = e.target.closest("[data-ics]");
   if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
 });
 
-// Club d'une équipe : nom sans le numéro d'équipe (LA FERTE 2 → LA FERTE, AN77 6 - QUINCY → AN77 - QUINCY)
-const clubDe = nom => norm(nom).replace(/\s(?:[1-9]|1\d|20)(?=\s-\s|$)/, "").replace(/\s+/g, " ").trim();
-// ---------- fiche gymnase ----------
-// Adresse : gymnase précis, sinon adresse par défaut à domicile, sinon adresse du club qui reçoit
-function infosGymnase(m) {
-  const G = D.gymnases || [];
-  const chezNous = D.equipes.some(e => norm(e.nomFFVB) === norm(m.domicile));
-  return (m.gymnase && G.find(x => x.nom && norm(x.nom) === norm(m.gymnase) && x.adresse))
-    || (chezNous ? G.find(x => x.domicile && x.adresse) : G.find(x => x.club && norm(x.club) === clubDe(m.domicile) && x.adresse))
-    || (m.gymnase && G.find(x => x.nom && norm(x.nom) === norm(m.gymnase))) || null;
-}
-function ouvrirGymnase(idEq, code) {
-  const f = filtre; filtre = "toutes"; const m = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code); filtre = f;
-  if (!m) return;
-  const g = infosGymnase(m);
-  const hote = joli(clubDe(m.domicile).replace(/\s+-\s+.*$/, ""));
-  const recherche = g?.adresse ? g.adresse.replace(/\n/g, ", ") : `Gymnase ${m.gymnase ? joli(m.gymnase) : ""} ${hote}`.replace(/\s+/g, " ");
-  const q = encodeURIComponent(recherche);
-  document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
-    <h3 id="fiche-titre">📍 ${esc(m.gymnase ? joli(m.gymnase) : "Gymnase")}</h3>
-    <div class="ss">${esc(joli(m.domicile))} reçoit · ${esc(dateCourte(m.quand))} ${esc(m.heure || "")}</div>
-    ${g?.adresse ? `<div class="adr">${esc(g.adresse)}</div>` : `<div class="approx">Adresse exacte pas encore renseignée : la recherche se fera avec « ${esc(recherche)} ».</div>`}
-    ${g?.infos ? `<div class="note">${lienner(g.infos)}</div>` : ""}
-    <div class="btns">
-      <a class="prim" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>
-      <a href="https://maps.apple.com/?q=${q}" target="_blank" rel="noopener">Plans (iPhone)</a>
-      <a href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>
-      <button type="button" id="fermer-fiche">Fermer</button>
-    </div>`;
-  document.getElementById("voile").hidden = false;
-  document.getElementById("fermer-fiche").focus();
-}
-const fermerFiche = () => { document.getElementById("voile").hidden = true; };
-document.getElementById("voile").addEventListener("click", e => { if (e.target.id === "voile" || e.target.id === "fermer-fiche") fermerFiche(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") fermerFiche(); });
+
 
 window.addEventListener("hashchange", () => {
   const v = location.hash.slice(1);
