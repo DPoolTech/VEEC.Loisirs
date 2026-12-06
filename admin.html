@@ -109,10 +109,10 @@
 <section>
   <h2>📣 Message WhatsApp</h2>
   <p style="margin:0 0 6px;font-size:14px">Prépare le message avec les résultats et les prochains matchs, puis copie-le ou envoie-le directement.</p>
-  <div class="grille">
-    <div><label for="wa-depuis">Résultats joués depuis le</label><input id="wa-depuis" type="date"></div>
-    <div><label for="wa-jusqua">Prochains matchs jusqu'au</label><input id="wa-jusqua" type="date"></div>
-  </div>
+  <label>Résultats à afficher</label>
+  <label class="case"><input type="radio" name="wa-mode" value="dernier" checked> Le dernier match joué de chaque équipe</label>
+  <label class="case"><input type="radio" name="wa-mode" value="periode"> Tous les matchs joués depuis le… <input id="wa-depuis" type="date" style="width:auto;padding:6px 8px;font-size:14px"></label>
+  <label for="wa-jusqua">Prochains matchs jusqu'au</label><input id="wa-jusqua" type="date">
   <label class="case"><input id="wa-classement" type="checkbox" checked> Afficher le classement de chaque équipe</label>
   <label class="case"><input id="wa-sets" type="checkbox" checked> Afficher le détail des sets</label>
   <label class="case"><input id="wa-epingle" type="checkbox" checked> Rappeler les actus épinglées</label>
@@ -339,7 +339,7 @@ const jourCourt = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOI
 const heureH = h => (h || "").replace(":", "h");
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const SEP = "━━━━━━━━━━━━━━";
-(() => { const a = new Date(); $("wa-depuis").value = isoLocal(new Date(a.getTime() - 7 * 864e5)); $("wa-jusqua").value = isoLocal(new Date(a.getTime() + 14 * 864e5)); })();
+(() => { const a = new Date(); $("wa-depuis").onfocus = () => document.querySelector('input[name="wa-mode"][value="periode"]').checked = true; $("wa-depuis").value = isoLocal(new Date(a.getTime() - 7 * 864e5)); $("wa-jusqua").value = isoLocal(new Date(a.getTime() + 14 * 864e5)); })();
 
 function construireMessage(resultats) {
   const depuis = new Date($("wa-depuis").value + "T00:00"), jusqua = new Date($("wa-jusqua").value + "T23:59");
@@ -358,9 +358,15 @@ function construireMessage(resultats) {
   const nomEq = eq => `*${eq.nom}*${eq.surnom ? ` · _${eq.surnom}_` : ""}`;
   const L = [`🏐 *VEEC VOLLEY LOISIRS* 🏐`, `_Le point du ${jourLong(new Date())}_`];
 
-  const res = tous.filter(m => m.joue && m.quand >= depuis && m.quand <= new Date()).sort((a, b) => a.quand - b.quand);
+  const modeDernier = document.querySelector('input[name="wa-mode"]:checked').value === "dernier";
+  let res;
+  if (modeDernier) {
+    const codes = new Set(eqs.map(eq => tous.filter(m => m.eq.id === eq.id && m.joue).sort((a, b) => b.quand - a.quand)[0]?.code).filter(Boolean));
+    res = tous.filter(m => m.joue && codes.has(m.code));
+  } else res = tous.filter(m => m.joue && m.quand >= depuis);
+  res.sort((a, b) => a.quand - b.quand);
   if (res.length) {
-    L.push("", SEP, "🏆 *RÉSULTATS*", SEP);
+    L.push("", SEP, modeDernier ? "🏆 *DERNIERS RÉSULTATS*" : "🏆 *RÉSULTATS*", SEP);
     const estDerby = m => eqs.some(e => e.id !== m.eq.id && norm(e.nomFFVB) === norm(m.dom ? m.exterieur : m.domicile));
     const vus = new Set();
     for (const m of res) {
@@ -397,7 +403,7 @@ function construireMessage(resultats) {
     }
     L.push("", "_🏠 à domicile · 🚗 à l'extérieur_");
   }
-  if (!res.length && !aVenir.length) L.push("", "Pas de match sur la période choisie.");
+  if (!res.length) L.splice(2, 0, "", modeDernier ? "_Aucun match joué pour l'instant._" : "_Aucun match joué depuis le " + jourLong(depuis) + "._");
 
   const ep = news.filter(n => n.epingle);
   if ($("wa-epingle").checked && ep.length) {
