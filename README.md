@@ -7,9 +7,10 @@ Site des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball : actus (é
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le site public (onglets Actus, Agenda, Résultats, Classement ; l'accueil montre une tuile par équipe) |
-| `admin.html` | Page d'admin en onglets : équipes, actus (photos, épinglage), images WhatsApp, réglages |
+| `admin.html` | Page d'admin en onglets : équipes, actus (photos, épinglage), événements, images WhatsApp, réglages |
 | `data/equipes.json` | Liste des équipes suivies |
 | `data/news.json` | Les actus |
+| `data/evenements.json` | Les événements loisirs (créé par l'admin) |
 | `data/resultats.json` | Généré automatiquement (ne pas modifier à la main) |
 | `scripts/maj-resultats.mjs` | Script qui lit les pages des poules FFVolley |
 | `.github/workflows/maj.yml` | Mise à jour automatique chaque soir (~23h45) et chaque matin (~7h15) + publication du site |
@@ -58,6 +59,10 @@ Dans `admin.html`, le formulaire d'actu a un champ « Photo » : elle est rédui
 Onglet « Partage » de `admin.html` : deux images à générer puis partager (téléphone) ou télécharger (ordinateur) :
 - **Résultats** (à publier le samedi) : matchs joués depuis une date (par défaut le dimanche précédent) ou dernier match de chaque équipe, avec le score de chaque set et la place au classement ;
 - **Semaine à venir** (à publier le dimanche soir) : matchs prévus entre deux dates, avec le gymnase.
+
+## Événements loisirs
+
+Onglet « Événements » de `admin.html` : soirées, tournois internes, entraînements communs… pour toutes les équipes ou certaines seulement. Enregistrés dans `data/evenements.json`, ils apparaissent dans l'agenda, sur l'accueil (30 jours à venir), dans le bandeau du jour J, sur l'image « Semaine à venir » et dans les calendriers abonnés.
 
 ## Fiche adversaire
 

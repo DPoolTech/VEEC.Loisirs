@@ -141,18 +141,18 @@
   .sous { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
   .vide { text-align: center; color: var(--doux); padding: 26px 10px; }
   .alerte { background: rgba(245,160,0,.12); border: 1px solid rgba(245,160,0,.5); color: #ffcf7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
-  .liens-club { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 46px; gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
+  .liens-club { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) 46px; gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
   .lien-club { display: flex; align-items: center; gap: 12px; background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; color: var(--texte); text-decoration: none; transition: border-color .15s, transform .15s; }
   .lien-club:hover, .lien-club:focus-visible { border-color: var(--jaune); transform: translateY(-1px); outline: none; }
   .lien-club .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: rgba(245,196,0,.14); }
-  .lien-club.site .ico { background: rgba(47,107,255,.2); }
   .lien-club b { display: block; font-size: 15px; }
   .lien-club small { display: block; color: var(--doux); font-size: 12.5px; }
   .lien-club .fl { margin-left: auto; color: var(--doux); }
   .cadenas { display: grid; place-items: center; width: 46px; height: 46px; align-self: center; border: 1px solid var(--trait); border-radius: 12px; background: transparent; opacity: .45; transition: opacity .15s; }
   .cadenas svg { width: 18px; height: 18px; fill: var(--doux); }
   .cadenas:hover, .cadenas:focus-visible { opacity: 1; outline: none; }
-  @media (max-width: 600px) { .liens-club { grid-template-columns: minmax(0,1fr) 46px; } .liens-club .lien-club.site { grid-column: 1; } .cadenas { grid-row: 1 / span 2; grid-column: 2; } }
+  .lien-club.site .ico { background: rgba(47,107,255,.2); } .lien-club.ffvb .ico { background: rgba(224,35,78,.16); }
+  @media (max-width: 760px) { .liens-club { grid-template-columns: minmax(0,1fr) 46px; } .liens-club .lien-club { grid-column: 1; } .cadenas { grid-row: 1 / span 3; grid-column: 2; } }
   .jour-match { position: relative; overflow: hidden; border-radius: var(--rayon); padding: 12px 14px 12px 16px; margin-bottom: 14px; border: 1.5px solid rgba(245,196,0,.55);
                 background: linear-gradient(100deg, rgba(245,196,0,.20), rgba(47,107,255,.10) 70%), var(--carte); }
   .jour-match .titre { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--jaune); margin-bottom: 6px; }
@@ -243,6 +243,12 @@
   .fiche .bloc .l { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 3px 0; color: #e4e6ee; }
   .fiche .bloc .l em { font-style: normal; color: var(--doux); white-space: nowrap; }
   .fiche .vide-adv { color: var(--doux); font-size: 14px; }
+  .carte.evt { border: 1px solid rgba(245,196,0,.35); border-left: 5px solid var(--jaune); background: linear-gradient(90deg, rgba(245,196,0,.13), rgba(245,196,0,.03) 70%), var(--carte); grid-template-columns: 58px 1fr; }
+  .carte.evt .etiquette { display: inline-flex; align-items: center; gap: 5px; font-family: var(--sport); font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--jaune); margin-bottom: 2px; }
+  .carte.evt .ligne .nous { font-family: var(--sport); font-size: 20px; }
+  .carte.evt .evt-texte { margin: 6px 0 0; font-size: 14px; color: #d3d6e0; white-space: pre-line; }
+  .carte.evt .evt-texte b { color: #fff; } .carte.evt .evt-texte a { color: var(--jaune); }
+  @media (max-width: 520px) { .carte.evt { grid-template-columns: 50px 1fr; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -261,10 +267,12 @@
   <div id="contenu"><p class="vide">Chargement…</p></div>
 </main>
 <div class="liens-club">
-  <a class="lien-club" href="https://www.helloasso.com/associations/fraternelle-sportive-val-d-europe-esbly-coupvray-volley-ball/boutiques/boutique-volley-val-d-europe" target="_blank" rel="noopener">
-    <span class="ico" style="color:var(--jaune)"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
   <a class="lien-club site" href="https://valdeurope-volley.fr/" target="_blank" rel="noopener">
     <span class="ico" style="color:#9db8ff"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M21 12c-4-1-7 0-9 3M7.5 19.8C9 16 12 14 16.5 13.8M3.2 10.5C7 9.5 10 10.5 12 12M7 4.5c3 2 4.5 4.5 5 7.5"/></svg></span><span><b>Site officiel du club</b><small>valdeurope-volley.fr</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
+  <a class="lien-club" href="https://www.helloasso.com/associations/fraternelle-sportive-val-d-europe-esbly-coupvray-volley-ball/boutiques/boutique-volley-val-d-europe" target="_blank" rel="noopener">
+    <span class="ico" style="color:var(--jaune)"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
+  <a class="lien-club ffvb" href="https://www.ffvolley.org/" target="_blank" rel="noopener">
+    <span class="ico" style="color:#ff6b8a"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>FFVolley</b><small>Fédération française de volley</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
   <a class="cadenas" href="admin.html" title="Espace admin" aria-label="Espace admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg></a>
 </div>
 <footer id="pied"></footer>
@@ -279,6 +287,7 @@ const ICO = {
   sac: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
   ballon: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M21 12c-4-1-7 0-9 3M7.5 19.8C9 16 12 14 16.5 13.8M3.2 10.5C7 9.5 10 10.5 12 12M7 4.5c3 2 4.5 4.5 5 7.5"/></svg>',
   fleche: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg>',
+  etoile: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 2.8Z"/></svg>',
   feu: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.5c.4 3.1-1.3 4.6-2.9 6.2C8.2 10.2 7 11.8 7 14.4a5 5 0 0 0 10 0c0-1.9-.8-3.3-1.7-4.4-.2 1.3-.8 2.2-1.8 2.7.4-3.6-.4-7-0.9-10.2Z"/></svg>',
 };
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -303,7 +312,7 @@ const nettoyerGymnases = r => { for (const e of Object.values(r?.equipes || {}))
 async function init() {
   try {
     const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
-    D = { equipes, news, resultats: nettoyerGymnases(resultats) };
+    D = { equipes, news, resultats: nettoyerGymnases(resultats), evenements: await charger("evenements").catch(() => []) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
@@ -432,6 +441,9 @@ function vueActus() {
       ${recents.length ? `<span>7 derniers jours : <b>${v} V</b> · <b>${recents.length - v} D</b></span>` : ""}
       ${dans7.length ? `<span>Cette semaine : <b>${dans7.length} match${dans7.length > 1 ? "s" : ""}</b></span>` : ""}</div>` : "";
   let h = epinglees.map(carteNews).join("");
+  const fSave = filtre; filtre = "toutes";
+  const evts = evenementsAVenir(auj, new Date(auj.getTime() + 31 * 864e5)); filtre = fSave;
+  if (evts.length) h += `<h2>Événements loisirs</h2>` + evts.slice(0, 4).map(carteEvenement).join("");
   const tChamp = tuiles.filter(t => !t.eq.coupe), tCoupe = tuiles.filter(t => t.eq.coupe);
   if (tChamp.length) h += `<h2>Nos équipes</h2>${bilan}<div class="tableau">${tChamp.map((t, i) => tuile(t, i)).join("")}</div>`;
   if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map((t, i) => tuile(t, i + tChamp.length)).join("")}</div>`;
@@ -462,14 +474,31 @@ function alertes() {
     .map(e => `<div class="alerte">⚠ ${esc(nomEqTexte(e))} : dernière mise à jour impossible, données possiblement anciennes.</div>`).join("");
 }
 
+// Événements loisirs (admin) : visibles si « toutes les équipes » ou si l'équipe filtrée est concernée
+function evenementsAVenir(depuis = aujourdhui(), jusqua = null) {
+  return (D.evenements || []).map(v => ({ ...v, evt: true, quand: new Date(`${v.date}T${v.heure || "00:00"}:00`) }))
+    .filter(v => new Date(v.date + "T23:59") >= depuis && (!jusqua || v.quand < jusqua))
+    .filter(v => filtre === "toutes" || !v.equipes?.length || v.equipes.includes(filtre))
+    .sort((a, b) => a.quand - b.quand);
+}
+const nomsEquipes = v => !v.equipes?.length ? "Toutes les équipes loisirs" : v.equipes.map(id => D.equipes.find(e => e.id === id)?.nom || id).join(", ");
+function carteEvenement(v, i = 0) {
+  const d = v.quand;
+  return `<div class="carte match evt" style="--i:${i}">
+    <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
+    <div class="equipes"><div class="etiquette">${ICO.etoile} Événement loisirs</div><div class="ligne"><span class="nous">${esc(v.titre)}</span></div>
+      <div class="infos">${[v.heure ? v.heure.replace(":", "h") : null, v.lieu, nomsEquipes(v)].filter(Boolean).map(esc).join(" · ")}</div>
+      ${v.texte ? `<p class="evt-texte">${lienner(v.texte)}</p>` : ""}</div></div>`;
+}
 function vueAgenda() {
-  const l = tousLesMatchs().filter(m => !m.joue && m.quand >= aujourdhui()).sort((a, b) => a.quand - b.quand);
+  const l = [...tousLesMatchs().filter(m => !m.joue && m.quand >= aujourdhui()), ...evenementsAVenir()].sort((a, b) => a.quand - b.quand);
   if (!l.length) return alertes() + `<p class="vide">Aucun match à venir.</p>`;
-  let h = alertes(), moisCourant = "";
+  let h = alertes(), moisCourant = "", premier = true;
   l.forEach((m, i) => {
     const cle = m.quand.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     if (cle !== moisCourant) { h += `<h2>${esc(cle)}</h2>`; moisCourant = cle; }
-    h += carteMatch(m, i === 0);
+    if (m.evt) h += carteEvenement(m, i % 12);
+    else { h += carteMatch(m, premier); premier = false; }
   });
   return h;
 }
@@ -552,9 +581,12 @@ function bandeauJourMatch() {
   const vus = new Set();
   const l = tousLesMatchs().filter(m => m.quand >= auj && m.quand < demain).sort((a, b) => a.quand - b.quand)
     .filter(m => !vus.has(m.code) && vus.add(m.code));
+  const evts = evenementsAVenir(auj, demain);
   filtre = f;
-  if (!l.length) return "";
-  return `<div class="jour-match"><div class="titre"><i></i>Jour de match${l.length > 1 ? ` · ${l.length} matchs` : ""}</div><ul>${l.map(m => `
+  if (!l.length && !evts.length) return "";
+  const titre = l.length ? `Jour de match${l.length > 1 ? ` · ${l.length} matchs` : ""}` : "Aujourd'hui";
+  return `<div class="jour-match"><div class="titre"><i></i>${titre}</div><ul>${evts.map(v => `
+    <li style="--eq:var(--jaune)"><span class="pt"></span><span class="h">${esc(v.heure ? v.heure.replace(":", "h") : "")}</span><span><b>${esc(v.titre)}</b></span>${v.lieu ? `<span style="color:var(--doux);font-size:13px">${esc(v.lieu)}</span>` : ""}</li>`).join("")}${l.map(m => `
     <li style="${varEq(m.eq)}"><span class="pt"></span><span class="h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>
       <span>${m.joue ? `<b>${esc(m.eq.nom)}</b> ${m.nos}-${m.leurs} ${esc(joli(m.adversaire))} ${m.victoire ? "✅" : "❌"}`
         : `<b>${esc(m.eq.nom)}</b> vs ${esc(joli(m.adversaire))}`}</span>

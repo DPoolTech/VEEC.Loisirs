@@ -196,15 +196,35 @@ function calendrier(nom, evenements) {
     `X-WR-CALNAME:${icsTexte(nom)}`, "X-WR-TIMEZONE:Europe/Paris", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H",
     ...evenements, "END:VCALENDAR"].map(plier).join("\r\n") + "\r\n";
 }
+// Événements loisirs saisis dans l'admin (data/evenements.json)
+function evenementLoisirs(v) {
+  const lignes = ["BEGIN:VEVENT", `UID:${v.id}@veec-loisirs`];
+  if (v.heure) {
+    const debut = parisVersUTC(v.date, v.heure), fin = new Date(debut.getTime() + 2 * 3600e3);
+    lignes.push(`DTSTAMP:${icsDate(debut)}`, `DTSTART:${icsDate(debut)}`, `DTEND:${icsDate(fin)}`);
+  } else { // journée entière
+    const j = v.date.replace(/-/g, ""), lendemain = new Date(Date.UTC(...v.date.split("-").map((x, i) => +x - (i === 1 ? 1 : 0))) + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+    lignes.push(`DTSTAMP:${j}T000000Z`, `DTSTART;VALUE=DATE:${j}`, `DTEND;VALUE=DATE:${lendemain}`);
+  }
+  lignes.push(`SUMMARY:${icsTexte("⭐ " + v.titre)}`);
+  if (v.lieu) lignes.push(`LOCATION:${icsTexte(v.lieu)}`);
+  if (v.texte) lignes.push(`DESCRIPTION:${icsTexte(v.texte.replace(/\*\*|(^|\s)_|_(?=\s|$)/g, "$1"))}`);
+  lignes.push("END:VEVENT");
+  return lignes;
+}
 async function ecrireCalendriers(equipes, donnees) {
   const dossier = path.join(RACINE, "data/cal");
   await mkdir(dossier, { recursive: true });
+  let evts = [];
+  try { evts = JSON.parse(await readFile(path.join(RACINE, "data/evenements.json"), "utf8")); } catch {}
   const actives = equipes.filter((e) => e.actif !== false), tous = [];
   for (const eq of actives) {
-    const evs = (donnees.equipes?.[eq.id]?.matchs || []).map((m) => evenement(eq, m));
-    await writeFile(path.join(dossier, `${eq.id}.ics`), calendrier(`🏐 ${eq.nom}${eq.surnom ? ` (${eq.surnom})` : ""}`, evs.flat()));
-    tous.push(...evs.flat());
+    const evs = (donnees.equipes?.[eq.id]?.matchs || []).map((m) => evenement(eq, m)).flat();
+    const perso = evts.filter((v) => !v.equipes?.length || v.equipes.includes(eq.id)).map(evenementLoisirs).flat();
+    await writeFile(path.join(dossier, `${eq.id}.ics`), calendrier(`🏐 ${eq.nom}${eq.surnom ? ` (${eq.surnom})` : ""}`, [...evs, ...perso]));
+    tous.push(...evs);
   }
+  tous.push(...evts.map(evenementLoisirs).flat());
   await writeFile(path.join(dossier, "toutes.ics"), calendrier("🏐 VEEC Volley Loisirs", tous));
   console.log(`Calendriers écrits dans data/cal/ (${actives.length} équipes + toutes).`);
 }

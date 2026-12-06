@@ -92,6 +92,7 @@
 <nav class="onglets" role="tablist">
   <button data-onglet="equipes" role="tab"><span class="ic">👥</span> Équipes</button>
   <button data-onglet="actus" role="tab"><span class="ic">📰</span> Actus</button>
+  <button data-onglet="evenements" role="tab"><span class="ic">📅</span> Événements</button>
   <button data-onglet="partage" role="tab"><span class="ic">🖼️</span> Partage</button>
   <button data-onglet="reglages" role="tab"><span class="ic">⚙️</span> Réglages</button>
 </nav>
@@ -146,6 +147,28 @@
   <div class="actions"><button id="enregistrer-news">💾 Enregistrer les actus</button></div>
 </section>
 
+<section data-onglet="evenements">
+  <h2>Événements loisirs <span class="modif" id="modif-evenements">● non enregistré</span></h2>
+  <p class="intro">Les événements réservés aux équipes loisirs (soirée, tournoi interne, entraînement commun…). Ils s'affichent dans l'agenda du site, dans le bandeau du jour J, sur l'image « Semaine à venir » et dans les calendriers abonnés.</p>
+  <div id="liste-evenements"></div>
+  <details style="margin-top:12px" id="form-evt">
+    <summary id="titre-form-evt">➕ Nouvel événement</summary>
+    <label for="v-titre">Titre</label><input id="v-titre" type="text" placeholder="ex. Soirée galette des loisirs">
+    <div class="grille">
+      <div><label for="v-date">Date</label><input id="v-date" type="date"></div>
+      <div><label for="v-heure">Heure (facultatif)</label><input id="v-heure" type="time"></div>
+    </div>
+    <label for="v-lieu">Lieu (facultatif)</label><input id="v-lieu" type="text" placeholder="ex. Gymnase David Douillet">
+    <label for="v-texte">Description (facultatif)</label><textarea id="v-texte" placeholder="**gras**, _italique_ et liens https://… acceptés."></textarea>
+    <label>Pour qui ?</label>
+    <label class="case"><input id="v-toutes" type="checkbox" checked> Toutes les équipes loisirs</label>
+    <div id="v-equipes" style="display:none;margin:4px 0 0 26px"></div>
+    <div class="actions"><button id="valider-evt">Ajouter l'événement</button><button class="second" id="annuler-evt" hidden>Annuler</button></div>
+  </details>
+  <label class="case" style="margin-top:12px"><input id="v-passes" type="checkbox"> Afficher aussi les événements passés</label>
+  <div class="actions"><button id="enregistrer-evenements">💾 Enregistrer les événements</button></div>
+</section>
+
 <section data-onglet="partage">
   <h2>Images à partager sur WhatsApp</h2>
   <div class="deux">
@@ -193,7 +216,7 @@
 const $ = id => document.getElementById(id);
 const CFG_CLE = "veec-admin";
 let cfg = JSON.parse(localStorage.getItem(CFG_CLE) || "{}");
-let equipes = [], news = [], sha = {}, edition = null;
+let equipes = [], news = [], evenements = [], sha = {}, edition = null;
 // Ordre d'affichage : championnat 4x4 (poules L4…) puis 6x6 (poules L6…), puis nom officiel (1, 2, … 10)
 const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
 const ordreEq = (a, b) => (!!a.coupe - !!b.coupe) || (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
@@ -238,9 +261,10 @@ $("connecter").onclick = async () => {
     statut("Connexion…", "", 0);
     [equipes, news] = await Promise.all([lireJson("data/equipes.json"), lireJson("data/news.json")]);
     localStorage.setItem(CFG_CLE, JSON.stringify(cfg));
+    evenements = await lireJson("data/evenements.json").catch(() => { delete sha["data/evenements.json"]; return []; });
     $("espace").hidden = false; $("sec-connexion").hidden = true;
     $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil.`;
-    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages();
+    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements();
     ouvrirOnglet(localStorage.getItem("veec-admin-onglet") || "equipes");
     statut("Connecté ✔", "ok");
   } catch (e) { statut("Connexion impossible : " + e.message, "err", 6000); }
@@ -500,8 +524,9 @@ function donneesSemaine(resultats) {
   const { tous } = tousLesMatchs(resultats);
   const du = new Date($("s-du").value + "T00:00"), au = new Date($("s-au").value + "T23:59");
   const vus = new Set();
-  const lignes = tous.filter(m => !m.joue && m.quand >= du && m.quand <= au).sort((a, b) => a.quand - b.quand)
-    .filter(m => !vus.has(m.code) && vus.add(m.code));
+  const evts = evenements.map(v => ({ evt: true, ...v, quand: new Date(`${v.date}T${v.heure || "00:00"}:00`) })).filter(v => v.quand >= du && v.quand <= au);
+  const lignes = [...tous.filter(m => !m.joue && m.quand >= du && m.quand <= au).filter(m => !vus.has(m.code) && vus.add(m.code)), ...evts]
+    .sort((a, b) => a.quand - b.quand);
   const jc = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
   return { lignes: lignes.slice(0, 14), sous: `Du ${jc(du)} au ${jc(au)}` };
 }
@@ -605,6 +630,21 @@ async function dessinerVisuel(resultats, type) {
   if (prochains.length) {
     y += 46;
     for (const m of prochains) {
+      if (m.evt) {
+        carte(hPro, "#f5c400");
+        const d = m.quand, bx = P + 30, bw = 92;
+        arrondi(c, bx, y + 12, bw, 76, 12); c.fillStyle = "#1b1e27"; c.fill();
+        c.textAlign = "center"; c.fillStyle = "#9aa1b5"; c.font = `800 17px ${POLICE}`; c.fillText(JOURS_L[d.getDay()].slice(0, 3).toUpperCase(), bx + bw / 2, y + 36);
+        c.fillStyle = "#fff"; c.font = `900 34px ${POLICE}`; c.fillText(String(d.getDate()), bx + bw / 2, y + 70);
+        c.fillStyle = "#9aa1b5"; c.font = `800 15px ${POLICE}`; c.fillText(MOIS_C[d.getMonth()].toUpperCase(), bx + bw / 2, y + 88); c.textAlign = "left";
+        const x = bx + bw + 24, max = W - P - 200 - x;
+        c.fillStyle = "#f5c400"; c.font = `800 19px ${POLICE}`; c.fillText("ÉVÉNEMENT LOISIRS", x, y + 34);
+        c.fillStyle = "#fff"; c.font = `800 30px ${POLICE}`; c.fillText(ajuster(c, m.titre, max + 60), x, y + 70);
+        const sous = [m.lieu, m.equipes && m.equipes.length ? m.equipes.map(id => equipes.find(e => e.id === id)?.nom || id).join(", ") : ""].filter(Boolean).join(" · ");
+        if (sous) { c.fillStyle = "#9aa1b5"; c.font = `500 22px ${POLICE}`; c.fillText(ajuster(c, sous, max + 150), x, y + (avecGym ? 104 : 94)); }
+        if (m.heure) { c.fillStyle = "#fff"; c.font = `800 24px ${POLICE}`; c.textAlign = "center"; c.fillText(heureH(m.heure), W - P - 26 - 55, y + 46); c.textAlign = "left"; }
+        y += hPro + gap; continue;
+      }
       carte(hPro, m.eq.couleur);
       const d = m.quand, bx = P + 30, bw = 92;
       arrondi(c, bx, y + 12, bw, 76, 12); c.fillStyle = "#1b1e27"; c.fill();
@@ -625,7 +665,7 @@ async function dessinerVisuel(resultats, type) {
     }
     y -= gap;
   }
-  if (!lignes.length) { y += 110; c.fillStyle = "#9aa1b5"; c.font = `500 30px ${POLICE}`; c.fillText(estRes ? "Aucun match joué sur cette période." : "Aucun match prévu sur cette période.", P, y); }
+  if (!lignes.length) { y += 110; c.fillStyle = "#9aa1b5"; c.font = `500 30px ${POLICE}`; c.fillText(estRes ? "Aucun match joué sur cette période." : "Aucun match ni événement sur cette période.", P, y); }
 
   // pied
   const url = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
@@ -667,6 +707,60 @@ function initDatesImages() {
 }
 $("r-depuis").addEventListener("focus", () => document.querySelector('input[name="r-mode"][value="periode"]').checked = true);
 
+
+// ---------- Événements loisirs ----------
+let editionEvt = null;
+function libelleEquipes(v) {
+  if (!v.equipes || !v.equipes.length) return "Toutes les équipes";
+  return v.equipes.map(id => equipes.find(e => e.id === id)?.nom || id).join(", ");
+}
+function afficherEvenements() {
+  const auj = isoLocal(new Date()), passes = $("v-passes").checked;
+  const l = evenements.map((v, i) => ({ v, i })).filter(({ v }) => passes || (v.date || "") >= auj).sort((a, b) => (a.v.date + (a.v.heure || "")).localeCompare(b.v.date + (b.v.heure || "")));
+  $("liste-evenements").innerHTML = l.length ? l.map(({ v, i }) => `
+    <div class="item ${(v.date || "") < auj ? "off" : ""}">
+      <div class="txt" style="flex:1"><b>${esc(v.titre)}</b><small>${esc(v.date ? jourLong(new Date(v.date + "T12:00")) : "")}${v.heure ? " · " + esc(v.heure.replace(":", "h")) : ""}${v.lieu ? " · " + esc(v.lieu) : ""} · ${esc(libelleEquipes(v))}</small></div>
+      <div class="btns"><button class="second" data-v-edit="${i}">Modifier</button><button class="danger" data-v-suppr="${i}">✕</button></div>
+    </div>`).join("") : `<p style="color:var(--doux)">${passes ? "Aucun événement." : "Aucun événement à venir."}</p>`;
+}
+function remplirChoixEquipes(sel) {
+  $("v-equipes").innerHTML = [...equipes].filter(e => e.actif !== false).sort(ordreEq)
+    .map(e => `<label class="case" style="margin:4px 0"><input type="checkbox" value="${esc(e.id)}"${sel.includes(e.id) ? " checked" : ""}> ${esc(e.nom)}${e.surnom ? ` <i>« ${esc(e.surnom)} »</i>` : ""}</label>`).join("");
+}
+function resetFormEvt() {
+  editionEvt = null; ["v-titre", "v-heure", "v-lieu", "v-texte"].forEach(k => $(k).value = "");
+  $("v-date").value = isoLocal(new Date()); $("v-toutes").checked = true; $("v-equipes").style.display = "none"; remplirChoixEquipes([]);
+  $("valider-evt").textContent = "Ajouter l'événement"; $("titre-form-evt").textContent = "➕ Nouvel événement"; $("annuler-evt").hidden = true;
+}
+$("v-toutes").onchange = () => { $("v-equipes").style.display = $("v-toutes").checked ? "none" : "block"; };
+$("v-passes").onchange = afficherEvenements;
+$("annuler-evt").onclick = () => { resetFormEvt(); $("form-evt").open = false; };
+$("valider-evt").onclick = () => {
+  const titre = $("v-titre").value.trim();
+  if (!titre || !$("v-date").value) return statut("Il faut au moins un titre et une date.", "err");
+  const eqSel = $("v-toutes").checked ? [] : [...$("v-equipes").querySelectorAll("input:checked")].map(x => x.value);
+  if (!$("v-toutes").checked && !eqSel.length) return statut("Choisis au moins une équipe, ou coche « Toutes ».", "err");
+  const item = { id: editionEvt !== null ? evenements[editionEvt].id : "e" + Date.now().toString(36), titre, date: $("v-date").value,
+    heure: $("v-heure").value || "", lieu: $("v-lieu").value.trim(), texte: $("v-texte").value.trim(), equipes: eqSel };
+  if (editionEvt !== null) evenements[editionEvt] = item; else evenements.push(item);
+  resetFormEvt(); $("form-evt").open = false; afficherEvenements(); modifie("evenements"); statut("Événement prêt — pense à enregistrer.");
+};
+$("liste-evenements").onclick = e => {
+  const d = e.target.dataset;
+  if (d.vSuppr !== undefined && confirm("Supprimer cet événement ?")) { evenements.splice(d.vSuppr, 1); afficherEvenements(); modifie("evenements"); }
+  if (d.vEdit !== undefined) {
+    const v = evenements[d.vEdit]; editionEvt = +d.vEdit;
+    $("v-titre").value = v.titre; $("v-date").value = v.date || ""; $("v-heure").value = v.heure || ""; $("v-lieu").value = v.lieu || ""; $("v-texte").value = v.texte || "";
+    const toutes = !v.equipes || !v.equipes.length; $("v-toutes").checked = toutes; $("v-equipes").style.display = toutes ? "none" : "block"; remplirChoixEquipes(v.equipes || []);
+    $("valider-evt").textContent = "Valider la modification"; $("titre-form-evt").textContent = "✏️ Modifier l'événement"; $("annuler-evt").hidden = false;
+    $("form-evt").open = true; $("form-evt").scrollIntoView({ behavior: "smooth" });
+  }
+};
+$("enregistrer-evenements").onclick = async () => {
+  try { statut("Enregistrement…", "", 0); await ecrireJson("data/evenements.json", evenements, "Mise à jour des événements loisirs");
+        modifie("evenements", false); statut("Événements enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
+  catch (e) { statut("Échec : " + e.message, "err", 6000); }
+};
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
 </script>
