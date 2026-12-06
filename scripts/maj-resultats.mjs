@@ -81,7 +81,8 @@ function dateIso(t) {
 
 export function analyserPoule(html, poule) {
   const t = morceaux(html);
-  const reCode = new RegExp(`^${poule}\\d{3}$`, "i");
+  // Codes de match : poule + numéro (L43004), avec parfois une lettre aller/retour (L41A004, L41R032)
+  const reCode = new RegExp(`^${poule}[A-Z]?\\d{3}$`, "i");
   const premierMatch = t.findIndex((x) => reCode.test(x));
 
   // Classement : rang, équipe, puis au moins 4 nombres (Pts, Joués, Gagnés, Perdus...)
@@ -127,6 +128,8 @@ export function analyserPoule(html, poule) {
     if (bloc[k] && RE_HEURE.test(bloc[k])) { const h = bloc[k++].match(RE_HEURE); m.heure = `${h[1].padStart(2, "0")}:${h[2]}`; }
     m.domicile = bloc[k++] || null;
     m.exterieur = bloc[k++] || null;
+    // "xxxxx" = pas d'adversaire (équipe exempte cette journée)
+    if (/^x+$/i.test(m.domicile || "") || /^x+$/i.test(m.exterieur || "")) m.exempt = true;
     const reste = bloc.slice(k);
     const scores = [];
     const autres = [];
@@ -185,7 +188,7 @@ async function main() {
       }
       const { classement, matchs } = cache.get(url);
       const nom = normaliser(eq.nomFFVB);
-      const mesMatchs = matchs.filter((m) => normaliser(m.domicile) === nom || normaliser(m.exterieur) === nom);
+      const mesMatchs = matchs.filter((m) => !m.exempt && (normaliser(m.domicile) === nom || normaliser(m.exterieur) === nom));
       if (!classement.length && !mesMatchs.length) throw new Error("page lue mais aucune donnée reconnue (structure du site changée ?)");
       if (!mesMatchs.length) console.warn(`⚠ ${eq.nom} : aucun match trouvé pour "${eq.nomFFVB}" — vérifier le nom exact.`);
       sortie.equipes[eq.id] = { url, classement, matchs: mesMatchs, erreur: null };
