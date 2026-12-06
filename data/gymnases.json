@@ -43,5 +43,10 @@
     "nom": "DAVID DOUILLET",
     "adresse": "73 rue de Lesches, 77700 Coupvray",
     "infos": ""
+  },
+  {
+    "nom": "VOITURET",
+    "adresse": "VOITURET\n7 RUE DU LIEU\nDE VAISSEAU HEBERT\n77120 COULOMMIERS",
+    "infos": ""
   }
 ]
