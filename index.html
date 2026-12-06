@@ -170,7 +170,7 @@ const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août"
 
 let D = { equipes: [], news: [], resultats: { equipes: {} } };
 const PALETTE = ["#2f6bff", "#f5c400", "#e0234e", "#35c77a", "#a259ff", "#ff8a1f", "#14b8c4", "#ff5fa2"];
-// Ordre d'affichage : championnat 4x4 (poules L4…), 6x6 (poules L6…), puis Coupe de France ; ensuite nom officiel (1, 2, … 10)
+// Ordre d'affichage : championnat 4x4 (poules L4…), 6x6 (poules L6…), puis Coupe de Seine-et-Marne ; ensuite nom officiel (1, 2, … 10)
 const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
 const ordreEq = (a, b) => (!!a.coupe - !!b.coupe) || (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
 let vue = (location.hash.slice(1) || "actus");
@@ -214,7 +214,7 @@ const aujourdhui = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return 
 const dateCourte = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
 const varEq = eq => `--eq:${esc(eq.couleur)}`;
 const TROPHEE = '<svg class="trophee" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3.5v2.5A4.5 4.5 0 0 1 16.6 12a5.2 5.2 0 0 1-3.6 2.8V17h3.2v2H7.8v-2H11v-2.2A5.2 5.2 0 0 1 7.4 12 4.5 4.5 0 0 1 3.5 7.5V5H7V3Zm-1.5 4v.5A2.5 2.5 0 0 0 7 9.8V7H5.5Zm11.5 0v2.8a2.5 2.5 0 0 0 1.5-2.3V7H17ZM6.5 20h11v2h-11v-2Z"/></svg>';
-const badgeCoupe = eq => eq.coupe ? `<span class="coupe" title="Coupe de France loisirs">${TROPHEE}</span>` : "";
+const badgeCoupe = eq => eq.coupe ? `<span class="coupe" title="Coupe de Seine-et-Marne">${TROPHEE}</span>` : "";
 const nomEq = eq => `<span class="nous">${esc(eq.nom)}</span>${badgeCoupe(eq)}${eq.surnom ? ` <span class="surnom">${esc(eq.surnom)}</span>` : ""}`;
 const nomEqTexte = eq => (eq.coupe ? "🏆 " : "") + eq.nom + (eq.surnom ? ` (${eq.surnom})` : "");
 // Sets vus de notre équipe (notre score en premier) : [[25, 13], [22, 25], …]
@@ -298,7 +298,7 @@ function vueActus() {
   let h = epinglees.map(carteNews).join("");
   const tChamp = tuiles.filter(t => !t.eq.coupe), tCoupe = tuiles.filter(t => t.eq.coupe);
   if (tChamp.length) h += `<h2>Nos équipes</h2>${bilan}<div class="tableau">${tChamp.map(tuile).join("")}</div>`;
-  if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de France loisirs</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map(tuile).join("")}</div>`;
+  if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map(tuile).join("")}</div>`;
   h += `<h2>Actus</h2>` + (autres.length ? autres.map(carteNews).join("") : (epinglees.length ? `<p class="vide">Pas d'autre actu pour le moment.</p>` : `<p class="vide">Pas encore d'actu.</p>`));
   return h;
 }
