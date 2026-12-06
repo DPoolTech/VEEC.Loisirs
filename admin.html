@@ -93,6 +93,7 @@
         <div style="display:flex;gap:8px;align-items:center"><input id="eq-couleur" type="color" value="#2f6bff" style="width:56px;height:42px;border:0;background:none;padding:0">
         <span id="nuancier" style="display:flex;gap:6px;flex-wrap:wrap"></span></div></div>
     </div>
+    <label class="case" style="margin-top:12px"><input id="eq-coupe" type="checkbox"> 🏆 Équipe engagée en Coupe de France loisirs</label>
     <div class="actions"><button id="ajouter-equipe">Ajouter l'équipe</button><button class="second" id="annuler-equipe" hidden>Annuler</button></div>
   </details>
   <div class="actions"><button id="enregistrer-equipes">💾 Enregistrer les équipes</button></div>
@@ -170,7 +171,7 @@ let cfg = JSON.parse(localStorage.getItem(CFG_CLE) || "{}");
 let equipes = [], news = [], sha = {}, edition = null;
 // Ordre d'affichage : championnat 4x4 (poules L4…) puis 6x6 (poules L6…), puis nom officiel (1, 2, … 10)
 const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
-const ordreEq = (a, b) => (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
+const ordreEq = (a, b) => (!!a.coupe - !!b.coupe) || (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
 
 
 ["owner", "repo", "jeton"].forEach(k => $(k).value = cfg[k] || "");
@@ -223,7 +224,7 @@ function afficherEquipes() {
   const ordre = equipes.map((e, i) => ({ e, i })).sort((a, b) => ordreEq(a.e, b.e));
   $("liste-equipes").innerHTML = equipes.length ? ordre.map(({ e, i }) => `
     <div class="item ${e.actif === false ? "off" : ""}">
-      <div class="txt"><b><span class="pastille" style="background:${esc(e.couleur || "#2f6bff")}"></span>${esc(e.nom)}${e.surnom ? ` <i style="font-weight:500">« ${esc(e.surnom)} »</i>` : ""}</b><small>${esc(e.nomFFVB)} · poule ${esc(e.poule)} · ${esc(e.saison)}${e.capitaine ? " · cap. " + esc(e.capitaine) : ""}${e.actif === false ? " · masquée" : ""}</small></div>
+      <div class="txt"><b><span class="pastille" style="background:${esc(e.couleur || "#2f6bff")}"></span>${esc(e.nom)}${e.coupe ? " 🏆" : ""}${e.surnom ? ` <i style="font-weight:500">« ${esc(e.surnom)} »</i>` : ""}</b><small>${esc(e.nomFFVB)} · poule ${esc(e.poule)} · ${esc(e.saison)}${e.capitaine ? " · cap. " + esc(e.capitaine) : ""}${e.actif === false ? " · masquée" : ""}</small></div>
       <div class="btns">
         <button class="second" data-eq-edit="${i}">Modifier</button>
         <button class="second" data-eq-actif="${i}">${e.actif === false ? "Afficher" : "Masquer"}</button>
@@ -252,7 +253,7 @@ $("nuancier").onclick = e => { if (e.target.dataset.c) $("eq-couleur").value = e
 let editionEq = null;
 function couleurLibre() { return PALETTE.find(c => !equipes.some(e => (e.couleur || "").toLowerCase() === c)) || PALETTE[equipes.length % PALETTE.length]; }
 function resetFormEq() {
-  editionEq = null; ["eq-url", "eq-ffvb", "eq-nom", "eq-compet", "eq-surnom", "eq-capitaine"].forEach(k => $(k).value = "");
+  editionEq = null; ["eq-url", "eq-ffvb", "eq-nom", "eq-compet", "eq-surnom", "eq-capitaine"].forEach(k => $(k).value = ""); $("eq-coupe").checked = false;
   delete $("eq-nom").dataset.touche; $("eq-couleur").value = couleurLibre();
   $("ajouter-equipe").textContent = "Ajouter l'équipe"; $("titre-form-eq").textContent = "➕ Ajouter une équipe"; $("annuler-equipe").hidden = true;
 }
@@ -265,7 +266,7 @@ $("ajouter-equipe").onclick = () => {
   const nomFFVB = $("eq-ffvb").value.trim().toUpperCase(), nom = $("eq-nom").value.trim() || nomFFVB;
   if (!nomFFVB) return statut("Indique le nom exact de l'équipe sur le site FFVolley.", "err");
   const champs = { nom, nomFFVB, surnom: $("eq-surnom").value.trim(), capitaine: $("eq-capitaine").value.trim(),
-    competition: $("eq-compet").value.trim() || `Poule ${poule}`, codent, poule, saison, couleur: $("eq-couleur").value };
+    competition: $("eq-compet").value.trim() || `Poule ${poule}`, codent, poule, saison, couleur: $("eq-couleur").value, coupe: $("eq-coupe").checked };
   if (editionEq !== null) {
     equipes[editionEq] = { ...equipes[editionEq], ...champs };
     statut("Équipe modifiée — pense à enregistrer.");
@@ -286,6 +287,7 @@ $("liste-equipes").onclick = e => {
     $("eq-ffvb").value = q.nomFFVB; $("eq-nom").value = q.nom; $("eq-nom").dataset.touche = "1";
     $("eq-surnom").value = q.surnom || ""; $("eq-capitaine").value = q.capitaine || ""; $("eq-compet").value = q.competition || "";
     $("eq-couleur").value = /^#[0-9a-f]{6}$/i.test(q.couleur || "") ? q.couleur : "#2f6bff";
+    $("eq-coupe").checked = !!q.coupe;
     $("ajouter-equipe").textContent = "Valider la modification"; $("titre-form-eq").textContent = "✏️ Modifier " + q.nom; $("annuler-equipe").hidden = false;
     $("form-eq").open = true; $("form-eq").scrollIntoView({ behavior: "smooth" });
   }
@@ -427,7 +429,7 @@ function construireMessage(resultats) {
                   quand: new Date(`${m.date}T${m.heure || "20:00"}:00`) });
     }
   }
-  const nomEq = eq => `*${eq.nom}*${eq.surnom ? ` · _${eq.surnom}_` : ""}`;
+  const nomEq = eq => `*${eq.nom}*${eq.coupe ? " 🏆" : ""}${eq.surnom ? ` · _${eq.surnom}_` : ""}`;
   const L = [`🏐 *VEEC VOLLEY LOISIRS* 🏐`, `_Le point du ${jourLong(new Date())}_`];
 
   const modeDernier = document.querySelector('input[name="wa-mode"]:checked').value === "dernier";
@@ -469,7 +471,7 @@ function construireMessage(resultats) {
       if (vusV.has(m.code)) continue; vusV.add(m.code);
       const j = jourLong(m.quand);
       if (j !== jour) { L.push("", `*${cap(j)}*`); jour = j; }
-      L.push(`${m.dom ? "🏠" : "🚗"} ${heureH(m.heure)} · *${m.eq.nom}* 🆚 ${m.adv}`);
+      L.push(`${m.dom ? "🏠" : "🚗"} ${heureH(m.heure)} · *${m.eq.nom}*${m.eq.coupe ? " 🏆" : ""} 🆚 ${m.adv}`);
       if (m.gymnase) L.push(`      📍 ${joli(m.gymnase)}`);
     }
     L.push("", "_🏠 à domicile · 🚗 à l'extérieur_");
@@ -576,11 +578,24 @@ async function dessinerVisuel(resultats) {
   const titre = t => { y += 70; c.fillStyle = "#f5c400"; c.font = `800 26px ${POLICE}`; if ("letterSpacing" in c) c.letterSpacing = "3px";
     c.fillText(t.toUpperCase(), P, y); const w = c.measureText(t.toUpperCase()).width; if ("letterSpacing" in c) c.letterSpacing = "0px";
     c.fillStyle = "#262a35"; c.fillRect(P + w + 20, y - 9, W - 2 * P - w - 20, 2); y += 24; };
-  const carte = (h, couleur) => { arrondi(c, P, y, W - 2 * P, h, 18); c.fillStyle = "#13151b"; c.fill(); c.strokeStyle = "#262a35"; c.lineWidth = 2; c.stroke();
+  // même dégradé que sur le site : 15 % de la couleur de l'équipe à gauche, 3 % à 70 % de la largeur
+  const melange = (hex, pct) => { const n = parseInt((/^#[0-9a-f]{6}$/i.test(hex || "") ? hex : "#2f6bff").slice(1), 16), f = [0x13, 0x15, 0x1b];
+    return `rgb(${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * pct + f[i] * (1 - pct))).join(",")})`; };
+  const carte = (h, couleur) => { arrondi(c, P, y, W - 2 * P, h, 18);
+    const g = c.createLinearGradient(P, 0, W - P, 0); g.addColorStop(0, melange(couleur, .15)); g.addColorStop(.7, melange(couleur, .03)); g.addColorStop(1, melange(couleur, .03));
+    c.fillStyle = g; c.fill(); c.strokeStyle = "#262a35"; c.lineWidth = 2; c.stroke();
     c.save(); arrondi(c, P, y, W - 2 * P, h, 18); c.clip(); c.fillStyle = couleur || "#2f6bff"; c.fillRect(P, y, 10, h); c.restore(); };
   const pastille = (txt, xD, yC, fond, coul, taille = 34, w = 150, h = 60) => { arrondi(c, xD - w, yC - h / 2, w, h, 14); c.fillStyle = fond; c.fill();
     c.fillStyle = coul; c.font = `900 ${taille}px ${POLICE}`; c.textAlign = "center"; c.fillText(txt, xD - w / 2, yC + taille * .36); c.textAlign = "left"; };
   const jc = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
+  const TROPHEE_P = new Path2D("M7 3h10v2h3.5v2.5A4.5 4.5 0 0 1 16.6 12a5.2 5.2 0 0 1-3.6 2.8V17h3.2v2H7.8v-2H11v-2.2A5.2 5.2 0 0 1 7.4 12 4.5 4.5 0 0 1 3.5 7.5V5H7V3Zm-1.5 4v.5A2.5 2.5 0 0 0 7 9.8V7H5.5Zm11.5 0v2.8a2.5 2.5 0 0 0 1.5-2.3V7H17ZM6.5 20h11v2h-11v-2Z");
+  // petit badge doré avec une coupe, dessiné après le nom ; renvoie la largeur occupée
+  const badgeCoupe = (bx, base, t) => {
+    const yb = base - t * .78, g = c.createLinearGradient(bx, yb, bx + t, yb + t); g.addColorStop(0, "#ffe066"); g.addColorStop(1, "#d4a000");
+    arrondi(c, bx, yb, t, t, t * .26); c.fillStyle = g; c.fill();
+    c.save(); c.translate(bx + t * .16, yb + t * .14); c.scale(t * .68 / 24, t * .68 / 24); c.fillStyle = "#2b2000"; c.fill(TROPHEE_P); c.restore();
+    return t + 12;
+  };
   // Sets en petites pastilles : le score du gagnant de chaque set en blanc gras
   const dessinerSets = (m, x, yb) => {
     let cx = x;
@@ -612,8 +627,10 @@ async function dessinerVisuel(resultats) {
       } else {
         const v = m.nos > m.leurs;
         carte(hRes, m.eq.couleur);
-        c.fillStyle = "#fff"; c.font = `800 34px ${POLICE}`; const nom = ajuster(c, m.eq.nom, max); c.fillText(nom, x, y + 46);
-        if (m.eq.surnom) { const wn = c.measureText(nom).width; c.font = `italic 600 24px ${POLICE}`; c.fillStyle = "#f5c400";
+        c.fillStyle = "#fff"; c.font = `800 34px ${POLICE}`; const nom = ajuster(c, m.eq.nom, max - (m.eq.coupe ? 44 : 0)); c.fillText(nom, x, y + 46);
+        let wn = c.measureText(nom).width;
+        if (m.eq.coupe) wn += badgeCoupe(x + wn + 12, y + 46, 30);
+        if (m.eq.surnom && max - wn - 14 > 60) { c.font = `italic 600 24px ${POLICE}`; c.fillStyle = "#f5c400";
           c.fillText(ajuster(c, m.eq.surnom, max - wn - 14), x + wn + 14, y + 46); }
         c.fillStyle = "#9aa1b5"; c.font = `500 25px ${POLICE}`; c.fillText(ajuster(c, `contre ${m.adv} · ${jc(m.quand)}`, max), x, y + 84);
         dessinerSets(m, x, y + 126);
@@ -634,9 +651,11 @@ async function dessinerVisuel(resultats) {
       c.fillStyle = "#fff"; c.font = `900 34px ${POLICE}`; c.fillText(String(d.getDate()), bx + bw / 2, y + 70);
       c.fillStyle = "#9aa1b5"; c.font = `800 15px ${POLICE}`; c.fillText(MOIS_C[d.getMonth()].toUpperCase(), bx + bw / 2, y + 88); c.textAlign = "left";
       const x = bx + bw + 24, max = W - P - 200 - x;
-      c.fillStyle = "#fff"; c.font = `800 30px ${POLICE}`; const nomP = ajuster(c, m.eq.nom, max); c.fillText(nomP, x, y + 44);
-      if (m.eq.surnom) { const wn = c.measureText(nomP).width; c.font = `italic 600 22px ${POLICE}`; c.fillStyle = "#f5c400";
-        if (max - wn - 12 > 60) c.fillText(ajuster(c, m.eq.surnom, max - wn - 12), x + wn + 12, y + 44); }
+      c.fillStyle = "#fff"; c.font = `800 30px ${POLICE}`; const nomP = ajuster(c, m.eq.nom, max - (m.eq.coupe ? 40 : 0)); c.fillText(nomP, x, y + 44);
+      let wn = c.measureText(nomP).width;
+      if (m.eq.coupe) wn += badgeCoupe(x + wn + 10, y + 44, 27);
+      if (m.eq.surnom && max - wn - 12 > 60) { c.font = `italic 600 22px ${POLICE}`; c.fillStyle = "#f5c400";
+        c.fillText(ajuster(c, m.eq.surnom, max - wn - 12), x + wn + 12, y + 44); }
       c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.fillText(ajuster(c, `vs ${m.adv}`, max), x, y + 78);
       pastille(m.dom ? "DOM" : "EXT", W - P - 26, y + 38, m.dom ? "rgba(47,107,255,.25)" : "rgba(255,255,255,.12)", m.dom ? "#9db8ff" : "#d0d4df", 24, 110, 42);
       c.fillStyle = "#fff"; c.font = `800 24px ${POLICE}`; c.textAlign = "center"; c.fillText(heureH(m.heure), W - P - 26 - 55, y + 84); c.textAlign = "left";
