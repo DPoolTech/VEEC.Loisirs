@@ -76,7 +76,8 @@
   .score .res { display: inline-block; min-width: 64px; text-align: center; font-weight: 900; font-size: 18px; border-radius: 10px; padding: 6px 8px; }
   .res.v { background: var(--vert-fond); color: var(--vert); }
   .res.d { background: var(--rouge-fond); color: #ff5c80; }
-  .score .sets { font-size: 12px; color: var(--doux); margin-top: 4px; }
+  .score .sets { font-size: 12.5px; color: var(--doux); margin-top: 5px; white-space: nowrap; }
+  .score .sets b { color: #fff; font-weight: 800; }
   .ics { font-size: 12px; color: var(--jaune); text-decoration: none; font-weight: 700; white-space: nowrap; }
   .prochain { box-shadow: 0 0 0 1px rgba(245,196,0,.5), 0 8px 30px -12px rgba(245,196,0,.35); }
   .tableau { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
@@ -204,6 +205,9 @@ const dateCourte = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()
 const varEq = eq => `--eq:${esc(eq.couleur)}`;
 const nomEq = eq => `<span class="nous">${esc(eq.nom)}</span>${eq.surnom ? ` <span class="surnom">${esc(eq.surnom)}</span>` : ""}`;
 const nomEqTexte = eq => eq.nom + (eq.surnom ? ` (${eq.surnom})` : "");
+// Sets vus de notre équipe (notre score en premier) : [[25, 13], [22, 25], …]
+const setsNous = m => !m.detail ? [] : m.detail.split(",").map(x => x.trim().split(":").map(Number))
+  .filter(p => p.length === 2 && !p.some(isNaN)).map(([a, b]) => m.dom ? [a, b] : [b, a]);
 function lienner(txt) {
   return esc(txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 }
@@ -293,7 +297,7 @@ function carteMatch(m, prochain = false) {
   const infos = [m.heure, m.gymnase ? joli(m.gymnase) : null, m.journee ? `J${m.journee}` : null].filter(Boolean).map(esc).join(" · ");
   let droite = "";
   if (m.joue) {
-    droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${esc(m.detail)}</div>` : ""}</div>`;
+    droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
   } else {
     droite = `<div class="score"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a></div>`;
   }

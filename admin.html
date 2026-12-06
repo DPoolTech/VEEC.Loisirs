@@ -129,7 +129,7 @@
   <label class="case"><input type="radio" name="wa-mode" value="periode"> Tous les matchs joués depuis le… <input id="wa-depuis" type="date" style="width:auto;padding:6px 8px;font-size:14px"></label>
   <label for="wa-jusqua">Prochains matchs jusqu'au</label><input id="wa-jusqua" type="date">
   <label class="case"><input id="wa-classement" type="checkbox" checked> Afficher le classement de chaque équipe</label>
-  <label class="case"><input id="wa-sets" type="checkbox" checked> Afficher le détail des sets</label>
+  <label class="case"><input id="wa-sets" type="checkbox" checked> Afficher le score de chaque set</label>
   <label class="case"><input id="wa-epingle" type="checkbox" checked> Rappeler les actus épinglées</label>
   <label class="case"><input id="wa-lien" type="checkbox" checked> Ajouter le lien du site</label>
   <div class="actions"><button id="wa-generer">✨ Générer le message</button></div>
@@ -406,6 +406,10 @@ const MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "aoû
 const jourCourt = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
 const heureH = h => (h || "").replace(":", "h");
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// Sets vus de notre équipe (notre score en premier) : [[25, 13], [22, 25], …]
+const setsNous = m => !m.detail ? [] : m.detail.split(",").map(x => x.trim().split(":").map(Number))
+  .filter(p => p.length === 2 && !p.some(isNaN)).map(([a, b]) => m.dom ? [a, b] : [b, a]);
+const setsTexte = m => setsNous(m).map(([a, b]) => a > b ? `*${a}*-${b}` : `${a}-*${b}*`).join("  ·  ");
 const SEP = "━━━━━━━━━━━━━━";
 (() => { const a = new Date(); $("wa-depuis").onfocus = () => document.querySelector('input[name="wa-mode"][value="periode"]').checked = true; $("wa-depuis").value = isoLocal(new Date(a.getTime() - 7 * 864e5)); $("wa-jusqua").value = isoLocal(new Date(a.getTime() + 14 * 864e5)); })();
 
@@ -442,15 +446,15 @@ function construireMessage(resultats) {
       if (derby) {
         const d = res.filter(x => x.code === m.code).find(x => x.dom) || m;
         L.push("", `⚔️ *DERBY VEEC*`, `      *${d.eq.nom}* ${d.nos} – ${d.leurs} *${d.adv}*`);
-        if ($("wa-sets").checked && d.detail) L.push(`      🗓 ${jourCourt(d.quand)} · ${d.detail.replace(/:/g, "-").replace(/,\s*/g, " / ")}`);
+        if ($("wa-sets").checked && d.detail) L.push(`      🏐 ${setsTexte(d)}`);
+        L.push(`      🗓 ${jourCourt(d.quand)}`);
         continue;
       }
       const v = m.nos > m.leurs;
       L.push("", `${v ? "✅" : "❌"} ${nomEq(m.eq)}`);
       L.push(`      ${v ? `*${m.nos} – ${m.leurs}*` : `${m.nos} – ${m.leurs}`} contre ${m.adv}`);
-      const det = $("wa-sets").checked && m.detail ? " · " + m.detail.replace(/:/g, "-").replace(/,\s*/g, " / ") : "";
-      L.push(`      🗓 ${jourCourt(m.quand)}${det}`);
-      if ($("wa-classement").checked && m.c) L.push(`      📊 ${m.c.rang}${m.c.rang === 1 ? "er" : "e"} au classement · ${m.c.points} pts`);
+      if ($("wa-sets").checked && m.detail) L.push(`      🏐 ${setsTexte(m)}`);
+      L.push(`      🗓 ${jourCourt(m.quand)}${$("wa-classement").checked && m.c ? `  ·  📊 ${m.c.rang}${m.c.rang === 1 ? "er" : "e"} · ${m.c.points} pts` : ""}`);
     }
     const horsDerby = res.filter(m => !estDerby(m));
     const nv = horsDerby.filter(m => m.nos > m.leurs).length, nd = horsDerby.length - nv;
@@ -487,7 +491,7 @@ function construireMessage(resultats) {
 }
 function apercu(txt) {
   const e = txt.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  return e.replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<b>$2</b>").replace(/(^|[\s(·])_([^_\n]+)_/g, "$1<i>$2</i>")
+  return e.replace(/(^|[\s(\-])\*([^*\n]+?)\*/g, "$1<b>$2</b>").replace(/(^|[\s(·])_([^_\n]+)_/g, "$1<i>$2</i>")
           .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 }
 $("wa-generer").onclick = async () => {
@@ -550,7 +554,7 @@ function donneesVisuel(resultats) {
 async function dessinerVisuel(resultats) {
   const { lignesRes, prochains, modeDernier } = donneesVisuel(resultats);
   const W = 1080, P = 52, HB = Math.round(W * 538 / 1600);
-  const hRes = 108, hPro = 100, gap = 14;
+  const hRes = 150, hPro = 100, gap = 14;
   const H = HB + 90 + (lignesRes.length ? 70 + lignesRes.length * (hRes + gap) : 0) + (prochains.length ? 80 + prochains.length * (hPro + gap) : 0)
           + (!lignesRes.length && !prochains.length ? 120 : 0) + 150;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = Math.max(H, 1080);
@@ -577,6 +581,24 @@ async function dessinerVisuel(resultats) {
   const pastille = (txt, xD, yC, fond, coul, taille = 34, w = 150, h = 60) => { arrondi(c, xD - w, yC - h / 2, w, h, 14); c.fillStyle = fond; c.fill();
     c.fillStyle = coul; c.font = `900 ${taille}px ${POLICE}`; c.textAlign = "center"; c.fillText(txt, xD - w / 2, yC + taille * .36); c.textAlign = "left"; };
   const jc = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
+  // Sets en petites pastilles : le score du gagnant de chaque set en blanc gras
+  const dessinerSets = (m, x, yb) => {
+    let cx = x;
+    for (const [a, b] of setsNous(m)) {
+      const gA = a > b;
+      c.font = `800 24px ${POLICE}`; const wa = c.measureText(String(a)).width;
+      c.font = `500 24px ${POLICE}`; const wt = c.measureText("-").width;
+      c.font = `800 24px ${POLICE}`; const wb = c.measureText(String(b)).width;
+      const w = wa + wt + wb + 26;
+      if (cx + w > W - P - 20) break;
+      arrondi(c, cx, yb - 26, w, 36, 10); c.fillStyle = "#1b1e27"; c.fill();
+      let tx = cx + 13;
+      c.font = `${gA ? 800 : 500} 24px ${POLICE}`; c.fillStyle = gA ? "#ffffff" : "#7d8396"; c.fillText(String(a), tx, yb); tx += wa;
+      c.font = `500 24px ${POLICE}`; c.fillStyle = "#7d8396"; c.fillText("-", tx, yb); tx += wt;
+      c.font = `${gA ? 500 : 800} 24px ${POLICE}`; c.fillStyle = gA ? "#7d8396" : "#ffffff"; c.fillText(String(b), tx, yb);
+      cx += w + 10;
+    }
+  };
 
   if (lignesRes.length) {
     titre(modeDernier ? "Derniers résultats" : "Résultats");
@@ -586,6 +608,7 @@ async function dessinerVisuel(resultats) {
         carte(hRes, m.eq.couleur);
         c.fillStyle = "#f5c400"; c.font = `800 22px ${POLICE}`; c.fillText("DERBY DU CLUB · " + jc(m.quand), x, y + 38);
         c.fillStyle = "#fff"; c.font = `800 32px ${POLICE}`; c.fillText(ajuster(c, `${m.eq.nom}  ${m.nos}-${m.leurs}  ${l.autre.nom}`, max + 160), x, y + 80);
+        dessinerSets(m, x, y + 126);
       } else {
         const v = m.nos > m.leurs;
         carte(hRes, m.eq.couleur);
@@ -593,6 +616,7 @@ async function dessinerVisuel(resultats) {
         if (m.eq.surnom) { const wn = c.measureText(nom).width; c.font = `italic 600 24px ${POLICE}`; c.fillStyle = "#f5c400";
           c.fillText(ajuster(c, m.eq.surnom, max - wn - 14), x + wn + 14, y + 46); }
         c.fillStyle = "#9aa1b5"; c.font = `500 25px ${POLICE}`; c.fillText(ajuster(c, `contre ${m.adv} · ${jc(m.quand)}`, max), x, y + 84);
+        dessinerSets(m, x, y + 126);
         pastille(`${v ? "V" : "D"} ${m.nos}-${m.leurs}`, W - P - 26, y + hRes / 2, v ? "rgba(53,199,122,.18)" : "rgba(224,35,78,.2)", v ? "#35c77a" : "#ff5c80");
       }
       y += hRes + gap;
