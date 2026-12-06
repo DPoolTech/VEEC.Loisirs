@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-06T20:25:02.106Z",
+  "majLe": "2026-12-06T21:23:25.620Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -202,6 +202,120 @@
           "detail": null,
           "gymnase": "DAVID DOUILLET",
           "joue": false
+        }
+      ],
+      "matchsPoule": [
+        {
+          "code": "L43001",
+          "date": "2026-10-13",
+          "domicile": "AN77 6 - QUINCY",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43002",
+          "date": "2026-10-15",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43003",
+          "date": "2026-10-14",
+          "domicile": "MITRY 3",
+          "exterieur": "MITRY 2",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L43004",
+          "date": "2026-10-13",
+          "domicile": "MEAUX 2",
+          "exterieur": "VAL D'EUROPE 4",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L43005",
+          "date": "2026-10-14",
+          "domicile": "COULOMMIERS 2",
+          "exterieur": "NOISIEL LUZARDINS",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43006",
+          "date": "2026-11-11",
+          "domicile": "COULOMMIERS 2",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43008",
+          "date": "2026-11-12",
+          "domicile": "VAL D'EUROPE 4",
+          "exterieur": "MITRY 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43009",
+          "date": "2026-11-18",
+          "domicile": "MITRY 2",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L43010",
+          "date": "2026-11-11",
+          "domicile": "LA FERTE 3",
+          "exterieur": "AN77 6 - QUINCY",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43011",
+          "date": "2026-11-25",
+          "domicile": "COULOMMIERS 5",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43012",
+          "date": "2026-11-24",
+          "domicile": "AN77 6 - QUINCY",
+          "exterieur": "MITRY 2",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43013",
+          "date": "2026-11-26",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "VAL D'EUROPE 4",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43014",
+          "date": "2026-11-25",
+          "domicile": "MITRY 3",
+          "exterieur": "NOISIEL LUZARDINS",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L43015",
+          "date": "2026-11-24",
+          "domicile": "MEAUX 2",
+          "exterieur": "COULOMMIERS 2",
+          "setsDom": 0,
+          "setsExt": 3
         }
       ],
       "erreur": null
@@ -407,6 +521,120 @@
           "detail": null,
           "gymnase": "MUNICIPAL",
           "joue": false
+        }
+      ],
+      "matchsPoule": [
+        {
+          "code": "L43001",
+          "date": "2026-10-13",
+          "domicile": "AN77 6 - QUINCY",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43002",
+          "date": "2026-10-15",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43003",
+          "date": "2026-10-14",
+          "domicile": "MITRY 3",
+          "exterieur": "MITRY 2",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L43004",
+          "date": "2026-10-13",
+          "domicile": "MEAUX 2",
+          "exterieur": "VAL D'EUROPE 4",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L43005",
+          "date": "2026-10-14",
+          "domicile": "COULOMMIERS 2",
+          "exterieur": "NOISIEL LUZARDINS",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43006",
+          "date": "2026-11-11",
+          "domicile": "COULOMMIERS 2",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43008",
+          "date": "2026-11-12",
+          "domicile": "VAL D'EUROPE 4",
+          "exterieur": "MITRY 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43009",
+          "date": "2026-11-18",
+          "domicile": "MITRY 2",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L43010",
+          "date": "2026-11-11",
+          "domicile": "LA FERTE 3",
+          "exterieur": "AN77 6 - QUINCY",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43011",
+          "date": "2026-11-25",
+          "domicile": "COULOMMIERS 5",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43012",
+          "date": "2026-11-24",
+          "domicile": "AN77 6 - QUINCY",
+          "exterieur": "MITRY 2",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L43013",
+          "date": "2026-11-26",
+          "domicile": "VAL D'EUROPE 3",
+          "exterieur": "VAL D'EUROPE 4",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43014",
+          "date": "2026-11-25",
+          "domicile": "MITRY 3",
+          "exterieur": "NOISIEL LUZARDINS",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L43015",
+          "date": "2026-11-24",
+          "domicile": "MEAUX 2",
+          "exterieur": "COULOMMIERS 2",
+          "setsDom": 0,
+          "setsExt": 3
         }
       ],
       "erreur": null
@@ -663,6 +891,104 @@
           "joue": false
         }
       ],
+      "matchsPoule": [
+        {
+          "code": "L41A001",
+          "date": "2026-10-15",
+          "domicile": "COULOMMIERS 1",
+          "exterieur": "AN77 2 - DAMMARTIN",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L41A002",
+          "date": "2026-10-13",
+          "domicile": "AN77 1 - QUINCY",
+          "exterieur": "AN77 3 - QUINCY",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L41A003",
+          "date": "2026-10-14",
+          "domicile": "LA FERTE 1",
+          "exterieur": "LA FERTE 2",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L41A004",
+          "date": "2026-10-14",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "AN77 4 - QUINCY",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L41A005",
+          "date": "2026-11-09",
+          "domicile": "AN77 2 - DAMMARTIN",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": 2,
+          "setsExt": 3
+        },
+        {
+          "code": "L41A006",
+          "date": "2026-11-10",
+          "domicile": "AN77 4 - QUINCY",
+          "exterieur": "LA FERTE 1",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L41A007",
+          "date": "2026-11-10",
+          "domicile": "LA FERTE 2",
+          "exterieur": "AN77 1 - QUINCY",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L41A008",
+          "date": "2026-11-10",
+          "domicile": "AN77 3 - QUINCY",
+          "exterieur": "COULOMMIERS 1",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L41A009",
+          "date": "2026-11-24",
+          "domicile": "AN77 3 - QUINCY",
+          "exterieur": "AN77 2 - DAMMARTIN",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L41A010",
+          "date": "2026-11-26",
+          "domicile": "COULOMMIERS 1",
+          "exterieur": "LA FERTE 2",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L41A011",
+          "date": "2026-11-24",
+          "domicile": "AN77 1 - QUINCY",
+          "exterieur": "AN77 4 - QUINCY",
+          "setsDom": 2,
+          "setsExt": 3
+        },
+        {
+          "code": "L41A012",
+          "date": "2026-11-25",
+          "domicile": "LA FERTE 1",
+          "exterieur": "VAL D'EUROPE 1",
+          "setsDom": 3,
+          "setsExt": 2
+        }
+      ],
       "erreur": null
     },
     "val-d-europe-2": {
@@ -866,6 +1192,120 @@
           "detail": null,
           "gymnase": "BELLE CROIX",
           "joue": false
+        }
+      ],
+      "matchsPoule": [
+        {
+          "code": "L42001",
+          "date": "2026-12-02",
+          "domicile": "OZOIR",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42002",
+          "date": "2026-10-15",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "MEAUX 1",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42003",
+          "date": "2026-10-16",
+          "domicile": "AN77 5 - DAMMARTIN",
+          "exterieur": "MITRY 1",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42004",
+          "date": "2026-10-14",
+          "domicile": "LA FERTE 4",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42005",
+          "date": "2026-10-14",
+          "domicile": "COULOMMIERS 3",
+          "exterieur": "TORCY",
+          "setsDom": 2,
+          "setsExt": 3
+        },
+        {
+          "code": "L42006",
+          "date": "2026-11-11",
+          "domicile": "COULOMMIERS 3",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42007",
+          "date": "2026-11-10",
+          "domicile": "TORCY",
+          "exterieur": "LA FERTE 4",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42008",
+          "date": "2026-11-12",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "AN77 5 - DAMMARTIN",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42009",
+          "date": "2026-11-04",
+          "domicile": "MITRY 1",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L42010",
+          "date": "2026-11-10",
+          "domicile": "MEAUX 1",
+          "exterieur": "OZOIR",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42011",
+          "date": "2026-11-25",
+          "domicile": "COULOMMIERS 4",
+          "exterieur": "MEAUX 1",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42012",
+          "date": "2026-10-28",
+          "domicile": "OZOIR",
+          "exterieur": "MITRY 1",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L42013",
+          "date": "2026-11-26",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42015",
+          "date": "2026-11-25",
+          "domicile": "LA FERTE 4",
+          "exterieur": "COULOMMIERS 3",
+          "setsDom": 0,
+          "setsExt": 3
         }
       ],
       "erreur": null
@@ -1073,6 +1513,120 @@
           "joue": false
         }
       ],
+      "matchsPoule": [
+        {
+          "code": "L42001",
+          "date": "2026-12-02",
+          "domicile": "OZOIR",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42002",
+          "date": "2026-10-15",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "MEAUX 1",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42003",
+          "date": "2026-10-16",
+          "domicile": "AN77 5 - DAMMARTIN",
+          "exterieur": "MITRY 1",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42004",
+          "date": "2026-10-14",
+          "domicile": "LA FERTE 4",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42005",
+          "date": "2026-10-14",
+          "domicile": "COULOMMIERS 3",
+          "exterieur": "TORCY",
+          "setsDom": 2,
+          "setsExt": 3
+        },
+        {
+          "code": "L42006",
+          "date": "2026-11-11",
+          "domicile": "COULOMMIERS 3",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42007",
+          "date": "2026-11-10",
+          "domicile": "TORCY",
+          "exterieur": "LA FERTE 4",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42008",
+          "date": "2026-11-12",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "AN77 5 - DAMMARTIN",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42009",
+          "date": "2026-11-04",
+          "domicile": "MITRY 1",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L42010",
+          "date": "2026-11-10",
+          "domicile": "MEAUX 1",
+          "exterieur": "OZOIR",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42011",
+          "date": "2026-11-25",
+          "domicile": "COULOMMIERS 4",
+          "exterieur": "MEAUX 1",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42012",
+          "date": "2026-10-28",
+          "domicile": "OZOIR",
+          "exterieur": "MITRY 1",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L42013",
+          "date": "2026-11-26",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42015",
+          "date": "2026-11-25",
+          "domicile": "LA FERTE 4",
+          "exterieur": "COULOMMIERS 3",
+          "setsDom": 0,
+          "setsExt": 3
+        }
+      ],
       "erreur": null
     },
     "val-d-europe-esbly-coupvray": {
@@ -1213,6 +1767,80 @@
           "detail": null,
           "gymnase": "DAVID DOUILLET",
           "joue": false
+        }
+      ],
+      "matchsPoule": [
+        {
+          "code": "L63002",
+          "date": "2026-10-15",
+          "domicile": "PONTAULT 4",
+          "exterieur": "LOGNES 3",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L63003",
+          "date": "2026-10-14",
+          "domicile": "LA FERTE",
+          "exterieur": "LAGNY 2",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
+          "code": "L63004",
+          "date": "2026-10-16",
+          "domicile": "CHAMPS SUR MARNE 1",
+          "exterieur": "VAL D'EUROPE ESBLY COUPVRAY",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L63006",
+          "date": "2026-11-12",
+          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
+          "exterieur": "LA FERTE",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L63007",
+          "date": "2026-11-10",
+          "domicile": "LAGNY 2",
+          "exterieur": "PONTAULT 4",
+          "setsDom": 2,
+          "setsExt": 3
+        },
+        {
+          "code": "L63008",
+          "date": "2026-11-13",
+          "domicile": "ALLIANCE NORD 77 - DAMMARTIN",
+          "exterieur": "LOGNES 3",
+          "setsDom": 2,
+          "setsExt": 3
+        },
+        {
+          "code": "L63010",
+          "date": "2026-11-27",
+          "domicile": "ALLIANCE NORD 77 - DAMMARTIN",
+          "exterieur": "LAGNY 2",
+          "setsDom": 3,
+          "setsExt": 2
+        },
+        {
+          "code": "L63011",
+          "date": "2026-11-26",
+          "domicile": "PONTAULT 4",
+          "exterieur": "VAL D'EUROPE ESBLY COUPVRAY",
+          "setsDom": 3,
+          "setsExt": 1
+        },
+        {
+          "code": "L63012",
+          "date": "2026-12-02",
+          "domicile": "LA FERTE",
+          "exterieur": "CHAMPS SUR MARNE 1",
+          "setsDom": 0,
+          "setsExt": 3
         }
       ],
       "erreur": null
