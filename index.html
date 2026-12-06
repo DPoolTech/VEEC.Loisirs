@@ -344,7 +344,7 @@ function carteMatch(m, prochain = false) {
   if (m.joue) {
     droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
   } else {
-    droite = `<div class="score liens-match"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a>${m.gymnase ? `<a class="ics" href="#" data-gym="${esc(m.eq.id)}|${esc(m.code)}">📍 Gymnase</a>` : ""}</div>`;
+    droite = `<div class="score liens-match"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a>${m.gymnase || infosGymnase(m) ? `<a class="ics" href="#" data-gym="${esc(m.eq.id)}|${esc(m.code)}">📍 Gymnase</a>` : ""}</div>`;
   }
   return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)}">
     <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
@@ -436,16 +436,26 @@ document.addEventListener("click", e => {
   if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
 });
 
+// Club d'une équipe : nom sans le numéro d'équipe (LA FERTE 2 → LA FERTE, AN77 6 - QUINCY → AN77 - QUINCY)
+const clubDe = nom => norm(nom).replace(/\s(?:[1-9]|1\d|20)(?=\s-\s|$)/, "").replace(/\s+/g, " ").trim();
 // ---------- fiche gymnase ----------
+// Adresse : gymnase précis, sinon adresse par défaut à domicile, sinon adresse du club qui reçoit
+function infosGymnase(m) {
+  const G = D.gymnases || [];
+  const chezNous = D.equipes.some(e => norm(e.nomFFVB) === norm(m.domicile));
+  return (m.gymnase && G.find(x => x.nom && norm(x.nom) === norm(m.gymnase) && x.adresse))
+    || (chezNous ? G.find(x => x.domicile && x.adresse) : G.find(x => x.club && norm(x.club) === clubDe(m.domicile) && x.adresse))
+    || (m.gymnase && G.find(x => x.nom && norm(x.nom) === norm(m.gymnase))) || null;
+}
 function ouvrirGymnase(idEq, code) {
   const f = filtre; filtre = "toutes"; const m = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code); filtre = f;
-  if (!m || !m.gymnase) return;
-  const g = (D.gymnases || []).find(x => norm(x.nom) === norm(m.gymnase));
-  const hote = joli(String(m.domicile || "").replace(/\s+\d+$/, "").replace(/\s+-\s+.*$/, ""));
-  const recherche = g?.adresse ? g.adresse.replace(/\n/g, ", ") : `Gymnase ${joli(m.gymnase)} ${hote}`;
+  if (!m) return;
+  const g = infosGymnase(m);
+  const hote = joli(clubDe(m.domicile).replace(/\s+-\s+.*$/, ""));
+  const recherche = g?.adresse ? g.adresse.replace(/\n/g, ", ") : `Gymnase ${m.gymnase ? joli(m.gymnase) : ""} ${hote}`.replace(/\s+/g, " ");
   const q = encodeURIComponent(recherche);
   document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
-    <h3 id="fiche-titre">📍 ${esc(joli(m.gymnase))}</h3>
+    <h3 id="fiche-titre">📍 ${esc(m.gymnase ? joli(m.gymnase) : "Gymnase")}</h3>
     <div class="ss">${esc(joli(m.domicile))} reçoit · ${esc(dateCourte(m.quand))} ${esc(m.heure || "")}</div>
     ${g?.adresse ? `<div class="adr">${esc(g.adresse)}</div>` : `<div class="approx">Adresse exacte pas encore renseignée : la recherche se fera avec « ${esc(recherche)} ».</div>`}
     ${g?.infos ? `<div class="note">${lienner(g.infos)}</div>` : ""}

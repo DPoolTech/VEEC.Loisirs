@@ -76,6 +76,11 @@
   .etat { flex: none; font-size: 11.5px; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
   .etat.ok { background: #e5f5ec; color: var(--vert); } .etat.non { background: #fff4e5; color: #9a5b00; }
   .gym textarea { min-height: 64px; }
+  .g-titre { font-size: 15px; margin: 16px 0 4px; color: #1b1e2b; } .g-titre:first-child { margin-top: 4px; }
+  .g-titre small { font-weight: 500; color: var(--doux); font-size: 12.5px; }
+  .g-sous { border-left: 3px solid var(--trait); padding: 4px 0 4px 10px; margin-top: 10px; }
+  .g-nom { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-weight: 700; font-size: 14px; }
+  .g-vide { color: var(--doux); font-size: 14px; margin: 4px 0; }
   .lien-btn { text-decoration: none; }
   details summary { cursor: pointer; font-weight: 600; color: var(--bleu); }
 </style>
@@ -157,7 +162,7 @@
 
 <section data-onglet="gymnases">
   <h2>Carnet des gymnases <span class="modif" id="modif-gymnases">● non enregistré</span></h2>
-  <p class="intro">Tous les gymnases des matchs de tes équipes apparaissent ici automatiquement. Renseigne l'adresse (et si besoin des infos utiles : parking, entrée, code…) : elles s'affichent dans la fiche « 📍 Gymnase » de l'agenda.</p>
+  <p class="intro">Les gymnases des matchs apparaissent automatiquement : d'abord nos matchs à domicile, puis l'extérieur regroupé par club (La Ferte 1 et La Ferte 2 = un seul club). Une adresse saisie une fois sert pour tous les matchs concernés et s'affiche dans la fiche « 📍 Gymnase » de l'agenda.</p>
   <label class="case" style="margin:0 0 6px"><input id="g-filtre" type="checkbox"> Afficher seulement les gymnases à compléter</label>
   <div id="liste-gymnases"></div>
   <div class="actions"><button id="enregistrer-gymnases">💾 Enregistrer les gymnases</button></div>
@@ -684,46 +689,93 @@ function initDatesImages() {
 }
 $("r-depuis").addEventListener("focus", () => document.querySelector('input[name="r-mode"][value="periode"]').checked = true);
 
+// Club d'une équipe : nom sans le numéro d'équipe (LA FERTE 2 → LA FERTE, AN77 6 - QUINCY → AN77 - QUINCY)
+const clubDe = nom => norm(nom).replace(/\s(?:[1-9]|1\d|20)(?=\s-\s|$)/, "").replace(/\s+/g, " ").trim();
 // ---------- Gymnases ----------
-function listeGymnases() {
+// data/gymnases.json : liste d'entrées
+//   { nom, adresse, infos }                 → un gymnase précis (nom tel qu'écrit sur la FFVolley)
+//   { club, adresse, infos }                → adresse d'un club adverse quand le gymnase n'est pas précisé
+//   { domicile: true, adresse, infos }      → adresse par défaut de nos matchs à domicile
+let gymEtat = null;
+function construireGymnases() {
   const res = resultatsCache?.equipes || {};
-  const vus = new Map();
-  for (const g of gymnases) vus.set(norm(g.nom), { ...g, hotes: new Set(), nb: 0 });
-  for (const e of Object.values(res)) for (const m of e.matchs || []) {
-    if (!m.gymnase) continue;
-    const k = norm(m.gymnase);
-    if (!vus.has(k)) vus.set(k, { nom: m.gymnase, adresse: "", infos: "", hotes: new Set(), nb: 0 });
-    const g = vus.get(k); g.hotes.add(joli(String(m.domicile || "").replace(/\s+\d+$/, ""))); g.nb++;
+  const nos = new Set(equipes.map(e => norm(e.nomFFVB)));
+  const gyms = new Map(), clubs = new Map();
+  let domicile = { adresse: "", infos: "" };
+  for (const g of gymnases) {
+    if (g.domicile) domicile = { adresse: g.adresse || "", infos: g.infos || "" };
+    else if (g.club) clubs.set(norm(g.club), { club: g.club, adresse: g.adresse || "", infos: g.infos || "", equipes: new Set(), gyms: new Set(), sansNom: 0 });
+    else if (g.nom) gyms.set(norm(g.nom), { nom: g.nom, adresse: g.adresse || "", infos: g.infos || "", dom: false, clubs: new Set(), nb: 0 });
   }
-  return [...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  let domSansNom = 0;
+  const vusCodes = new Set();
+  for (const e of Object.values(res)) for (const m of e.matchs || []) {
+    if (vusCodes.has(m.code)) continue; vusCodes.add(m.code);
+    const chezNous = nos.has(norm(m.domicile));
+    if (!m.gymnase) { if (chezNous) domSansNom++; else { const k = clubDe(m.domicile); if (!clubs.has(k)) clubs.set(k, { club: k, adresse: "", infos: "", equipes: new Set(), gyms: new Set(), sansNom: 0 }); clubs.get(k).equipes.add(joli(m.domicile)); clubs.get(k).sansNom++; } continue; }
+    const k = norm(m.gymnase);
+    if (!gyms.has(k)) gyms.set(k, { nom: m.gymnase, adresse: "", infos: "", dom: false, clubs: new Set(), nb: 0 });
+    const g = gyms.get(k); g.nb++;
+    if (chezNous) g.dom = true;
+    else {
+      const ck = clubDe(m.domicile); g.clubs.add(ck);
+      if (!clubs.has(ck)) clubs.set(ck, { club: ck, adresse: "", infos: "", equipes: new Set(), gyms: new Set(), sansNom: 0 });
+      clubs.get(ck).equipes.add(joli(m.domicile)); clubs.get(ck).gyms.add(k);
+    }
+  }
+  gymEtat = { gyms, clubs, domicile, domSansNom };
 }
-let gymAffiches = [];
 function afficherGymnases() {
-  gymAffiches = listeGymnases();
+  construireGymnases();
+  const { gyms, clubs, domicile, domSansNom } = gymEtat;
   const filtre = $("g-filtre").checked;
-  const l = gymAffiches.map((g, i) => ({ g, i })).filter(({ g }) => !filtre || !g.adresse);
-  $("liste-gymnases").innerHTML = l.length ? l.map(({ g, i }) => `
-    <details class="gym"${!g.adresse && filtre ? " open" : ""}>
-      <summary><span>${esc(joli(g.nom))}<small>${[...g.hotes].slice(0, 3).map(esc).join(", ")}${g.nb ? ` · ${g.nb} match${g.nb > 1 ? "s" : ""}` : ""}</small></span>
-        <span class="etat ${g.adresse ? "ok" : "non"}">${g.adresse ? "✔ adresse" : "à compléter"}</span></summary>
-      <label>Adresse</label><textarea data-g="${i}" data-champ="adresse" placeholder="ex. 12 rue des Sports, 77700 Chessy">${esc(g.adresse || "")}</textarea>
-      <label>Infos utiles (facultatif)</label><textarea data-g="${i}" data-champ="infos" placeholder="Parking, entrée, code d'accès…">${esc(g.infos || "")}</textarea>
-    </details>`).join("") : `<p style="color:var(--doux)">${filtre ? "Tous les gymnases ont une adresse 👍" : "Aucun gymnase pour le moment (ils apparaissent avec les matchs)."}</p>`;
+  const etat = ok => `<span class="etat ${ok ? "ok" : "non"}">${ok ? "✔ adresse" : "à compléter"}</span>`;
+  const champs = (cle, o, ph) => `<label>Adresse</label><textarea data-cle="${esc(cle)}" data-champ="adresse" placeholder="${esc(ph)}">${esc(o.adresse || "")}</textarea>
+      <label>Infos utiles (facultatif)</label><textarea data-cle="${esc(cle)}" data-champ="infos" placeholder="Parking, entrée, code d'accès…">${esc(o.infos || "")}</textarea>`;
+  // --- domicile
+  const gDom = [...gyms.entries()].filter(([, g]) => g.dom).sort((a, b) => a[1].nom.localeCompare(b[1].nom, "fr"));
+  let h = `<h3 class="g-titre">🏠 Nos matchs à domicile</h3>`;
+  const blocsDom = gDom.filter(([, g]) => !filtre || !g.adresse).map(([k, g]) => `
+    <details class="gym"${filtre ? " open" : ""}><summary><span>${esc(joli(g.nom))}<small>${g.nb} match${g.nb > 1 ? "s" : ""}</small></span>${etat(g.adresse)}</summary>
+      ${champs("g:" + k, g, "ex. Avenue de Lagny, 77700 Chessy")}</details>`);
+  if (!filtre || !domicile.adresse) blocsDom.push(`
+    <details class="gym"${filtre || !gDom.length ? " open" : ""}><summary><span>Adresse par défaut<small>utilisée quand la FFVolley ne précise pas le gymnase${domSansNom ? ` · ${domSansNom} match${domSansNom > 1 ? "s" : ""}` : ""}</small></span>${etat(domicile.adresse)}</summary>
+      ${champs("domicile", domicile, "Adresse de notre gymnase habituel")}</details>`);
+  h += blocsDom.join("") || `<p class="g-vide">Tout est renseigné 👍</p>`;
+  // --- extérieur, par club
+  const cl = [...clubs.entries()].sort((a, b) => a[1].club.localeCompare(b[1].club, "fr"));
+  h += `<h3 class="g-titre">🚗 Matchs à l'extérieur <small>regroupés par club</small></h3>`;
+  const blocsExt = cl.map(([ck, c]) => {
+    const gs = [...c.gyms].map(k => [k, gyms.get(k)]);
+    const complet = gs.every(([, g]) => g.adresse) && (!c.sansNom || c.adresse);
+    if (filtre && complet) return "";
+    const lignes = gs.map(([k, g]) => `<div class="g-sous"><div class="g-nom">${esc(joli(g.nom))} ${etat(g.adresse)}</div>${champs("g:" + k, g, "Adresse du gymnase")}</div>`);
+    if (c.sansNom || !gs.length) lignes.push(`<div class="g-sous"><div class="g-nom">${gs.length ? "Autre gymnase (non précisé)" : "Gymnase du club"} ${etat(c.adresse)}</div>${champs("c:" + ck, c, "Adresse habituelle du club")}</div>`);
+    return `<details class="gym"${filtre ? " open" : ""}><summary><span>${esc(joli(c.club))}<small>${[...c.equipes].map(esc).join(", ")}</small></span>${etat(complet)}</summary>${lignes.join("")}</details>`;
+  }).join("");
+  h += blocsExt || `<p class="g-vide">${cl.length ? "Tout est renseigné 👍" : "Aucun match à l'extérieur pour le moment."}</p>`;
+  $("liste-gymnases").innerHTML = h;
 }
 $("g-filtre").onchange = afficherGymnases;
 $("liste-gymnases").addEventListener("input", e => {
-  const t = e.target; if (!t.dataset.g) return;
-  gymAffiches[t.dataset.g][t.dataset.champ] = t.value; modifie("gymnases");
-  const g = gymAffiches[t.dataset.g], etat = t.closest(".gym").querySelector(".etat");
-  etat.className = "etat " + (g.adresse.trim() ? "ok" : "non"); etat.textContent = g.adresse.trim() ? "✔ adresse" : "à compléter";
+  const t = e.target; if (!t.dataset.cle) return;
+  const [type, ...reste] = t.dataset.cle.split(":"), k = reste.join(":");
+  const o = type === "domicile" ? gymEtat.domicile : type === "g" ? gymEtat.gyms.get(k) : gymEtat.clubs.get(k);
+  o[t.dataset.champ] = t.value; modifie("gymnases");
+  if (t.dataset.champ === "adresse") { const et = t.previousElementSibling.closest(".g-sous")?.querySelector(".etat"); if (et) { et.className = "etat " + (t.value.trim() ? "ok" : "non"); et.textContent = t.value.trim() ? "✔ adresse" : "à compléter"; } }
 });
 $("enregistrer-gymnases").onclick = async () => {
   try {
     statut("Enregistrement…", "", 0);
-    gymnases = gymAffiches.filter(g => (g.adresse || "").trim() || (g.infos || "").trim())
-      .map(g => ({ nom: g.nom, adresse: (g.adresse || "").trim(), infos: (g.infos || "").trim() }));
+    const plein = o => (o.adresse || "").trim() || (o.infos || "").trim();
+    const net = o => ({ adresse: (o.adresse || "").trim(), infos: (o.infos || "").trim() });
+    gymnases = [
+      ...(plein(gymEtat.domicile) ? [{ domicile: true, ...net(gymEtat.domicile) }] : []),
+      ...[...gymEtat.gyms.values()].filter(plein).map(g => ({ nom: g.nom, ...net(g) })),
+      ...[...gymEtat.clubs.values()].filter(plein).map(c => ({ club: c.club, ...net(c) })),
+    ];
     await ecrireJson("data/gymnases.json", gymnases, "Mise à jour du carnet des gymnases");
-    modifie("gymnases", false); statut("Gymnases enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000);
+    modifie("gymnases", false); afficherGymnases(); statut("Gymnases enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000);
   } catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
 
