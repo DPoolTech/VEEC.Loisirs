@@ -29,14 +29,15 @@
     "id": "val-d-europe-1",
     "nom": "Val d'Europe 1",
     "nomFFVB": "VAL D'EUROPE 1",
-    "surnom": "Les vieux",
+    "surnom": "",
     "capitaine": "Karine",
     "competition": "COMPET'LIB - LOISIR 1",
     "codent": "PTIDF77",
     "poule": "L41",
     "saison": "2026/2027",
     "couleur": "#e0234e",
-    "actif": true
+    "actif": true,
+    "coupe": false
   },
   {
     "id": "val-d-europe-2",
