@@ -3,13 +3,26 @@
     "id": "veec-4",
     "nom": "Val d'Europe 4",
     "nomFFVB": "VAL D'EUROPE 4",
-    "surnom": "",
-    "capitaine": "",
+    "surnom": "Kracoucass",
+    "capitaine": "Zahir",
     "competition": "Compet'Lib - Loisir 2 - Poule B",
     "codent": "PTIDF77",
     "poule": "L43",
     "saison": "2026/2027",
     "couleur": "#2f6bff",
+    "actif": true
+  },
+  {
+    "id": "val-d-europe-3",
+    "nom": "Val d'Europe 3",
+    "nomFFVB": "VAL D'EUROPE 3",
+    "surnom": "",
+    "capitaine": "Laurent",
+    "competition": "COMPET'LIB - LOISIR 2 - Poule B",
+    "codent": "PTIDF77",
+    "poule": "L43",
+    "saison": "2026/2027",
+    "couleur": "#f5c400",
     "actif": true
   }
 ]
