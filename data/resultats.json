@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-06T07:09:49.139Z",
+  "majLe": "2026-12-06T08:30:12.484Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -406,6 +406,642 @@
           "setsExt": null,
           "detail": null,
           "gymnase": "MUNICIPAL",
+          "joue": false
+        }
+      ],
+      "erreur": null
+    },
+    "val-d-europe-1": {
+      "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L41",
+      "classement": [
+        {
+          "rang": 1,
+          "equipe": "COULOMMIERS 1",
+          "points": 9,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 2
+        },
+        {
+          "rang": 2,
+          "equipe": "VAL D'EUROPE 1",
+          "points": 7,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 3,
+          "equipe": "LA FERTE 2",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 4,
+          "equipe": "LA FERTE 1",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 5,
+          "equipe": "AN77 1 - QUINCY",
+          "points": 4,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 6,
+          "equipe": "AN77 3 - QUINCY",
+          "points": 3,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 7,
+          "equipe": "AN77 4 - QUINCY",
+          "points": 3,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 8,
+          "equipe": "AN77 2 - DAMMARTIN",
+          "points": 1,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 1
+        }
+      ],
+      "matchs": [],
+      "erreur": null
+    },
+    "val-d-europe-2": {
+      "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L42",
+      "classement": [
+        {
+          "rang": 1,
+          "equipe": "COULOMMIERS 3",
+          "points": 7,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 2,
+          "equipe": "AN77 5 - DAMMARTIN",
+          "points": 6,
+          "joues": 2,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
+          "rang": 3,
+          "equipe": "OZOIR",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 4,
+          "equipe": "VAL D'EUROPE 2",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 5,
+          "equipe": "LA FERTE 4",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 6,
+          "equipe": "MITRY 1",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 7,
+          "equipe": "TORCY",
+          "points": 3,
+          "joues": 2,
+          "gagnes": 1,
+          "perdus": 1
+        },
+        {
+          "rang": 8,
+          "equipe": "MEAUX 1",
+          "points": 3,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 9,
+          "equipe": "VAL D'EUROPE 5",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 3
+        },
+        {
+          "rang": 10,
+          "equipe": "COULOMMIERS 4",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 3
+        }
+      ],
+      "matchs": [
+        {
+          "code": "L42002",
+          "journee": 1,
+          "date": "2026-10-15",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "MEAUX 1",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:15, 25:15, 25:17",
+          "gymnase": "075-047",
+          "joue": true
+        },
+        {
+          "code": "L42009",
+          "journee": 2,
+          "date": "2026-11-04",
+          "heure": "21:00",
+          "domicile": "MITRY 1",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": 3,
+          "setsExt": 1,
+          "detail": "25:17, 20:25, 26:24, 26:24",
+          "gymnase": "097-090",
+          "joue": true
+        },
+        {
+          "code": "L42013",
+          "journee": 3,
+          "date": "2026-11-26",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:12, 25:23, 25:16",
+          "gymnase": "075-051",
+          "joue": true
+        },
+        {
+          "code": "L42018",
+          "journee": 4,
+          "date": "2026-12-10",
+          "heure": "21:00",
+          "domicile": "TORCY",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "JEAN MONNET",
+          "joue": false
+        },
+        {
+          "code": "L42024",
+          "journee": 5,
+          "date": "2027-01-07",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "COULOMMIERS 3",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L42027",
+          "journee": 6,
+          "date": "2027-01-20",
+          "heure": "21:00",
+          "domicile": "LA FERTE 4",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "GYMNASE DES GLACIS",
+          "joue": false
+        },
+        {
+          "code": "L42035",
+          "journee": 7,
+          "date": "2027-02-04",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "AN77 5 - DAMMARTIN",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L42036",
+          "journee": 8,
+          "date": "2027-03-04",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L42045",
+          "journee": 9,
+          "date": "2027-03-17",
+          "heure": "20:30",
+          "domicile": "OZOIR",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "BELLE CROIX",
+          "joue": false
+        }
+      ],
+      "erreur": null
+    },
+    "val-d-europe-5": {
+      "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L42",
+      "classement": [
+        {
+          "rang": 1,
+          "equipe": "COULOMMIERS 3",
+          "points": 7,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 2,
+          "equipe": "AN77 5 - DAMMARTIN",
+          "points": 6,
+          "joues": 2,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
+          "rang": 3,
+          "equipe": "OZOIR",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 4,
+          "equipe": "VAL D'EUROPE 2",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 5,
+          "equipe": "LA FERTE 4",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 6,
+          "equipe": "MITRY 1",
+          "points": 6,
+          "joues": 3,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 7,
+          "equipe": "TORCY",
+          "points": 3,
+          "joues": 2,
+          "gagnes": 1,
+          "perdus": 1
+        },
+        {
+          "rang": 8,
+          "equipe": "MEAUX 1",
+          "points": 3,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 9,
+          "equipe": "VAL D'EUROPE 5",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 3
+        },
+        {
+          "rang": 10,
+          "equipe": "COULOMMIERS 4",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 3
+        }
+      ],
+      "matchs": [
+        {
+          "code": "L42004",
+          "journee": 1,
+          "date": "2026-10-14",
+          "heure": "21:00",
+          "domicile": "LA FERTE 4",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:18, 25:23, 25:19",
+          "gymnase": "075-060",
+          "joue": true
+        },
+        {
+          "code": "L42008",
+          "journee": 2,
+          "date": "2026-11-12",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "AN77 5 - DAMMARTIN",
+          "setsDom": 0,
+          "setsExt": 3,
+          "detail": "12:25, 8:25, 17:25",
+          "gymnase": "037-075",
+          "joue": true
+        },
+        {
+          "code": "L42013",
+          "journee": 3,
+          "date": "2026-11-26",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 2",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:12, 25:23, 25:16",
+          "gymnase": "075-051",
+          "joue": true
+        },
+        {
+          "code": "L42019",
+          "journee": 4,
+          "date": "2026-12-10",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "OZOIR",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L42022",
+          "journee": 5,
+          "date": "2027-01-05",
+          "heure": "21:00",
+          "domicile": "MEAUX 1",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "GYMNASE GEORGES TALLIS",
+          "joue": false
+        },
+        {
+          "code": "L42030",
+          "journee": 6,
+          "date": "2027-01-21",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "MITRY 1",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L42031",
+          "journee": 7,
+          "date": "2027-02-03",
+          "heure": "21:00",
+          "domicile": "COULOMMIERS 4",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "VOITURET",
+          "joue": false
+        },
+        {
+          "code": "L42040",
+          "journee": 8,
+          "date": "2027-03-02",
+          "heure": "21:00",
+          "domicile": "TORCY",
+          "exterieur": "VAL D'EUROPE 5",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "JEAN MONNET",
+          "joue": false
+        },
+        {
+          "code": "L42042",
+          "journee": 9,
+          "date": "2027-03-18",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "COULOMMIERS 3",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        }
+      ],
+      "erreur": null
+    },
+    "val-d-europe-esbly-coupvray": {
+      "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L63",
+      "classement": [
+        {
+          "rang": 1,
+          "equipe": "PONTAULT 4",
+          "points": 9,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 2
+        },
+        {
+          "rang": 2,
+          "equipe": "CHAMPS SUR MARNE 1",
+          "points": 6,
+          "joues": 2,
+          "gagnes": 2,
+          "perdus": 1
+        },
+        {
+          "rang": 3,
+          "equipe": "LAGNY 2",
+          "points": 5,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 4,
+          "equipe": "ALLIANCE NORD 77 - DAMMARTIN",
+          "points": 4,
+          "joues": 2,
+          "gagnes": 1,
+          "perdus": 1
+        },
+        {
+          "rang": 5,
+          "equipe": "LOGNES 3",
+          "points": 3,
+          "joues": 2,
+          "gagnes": 1,
+          "perdus": 1
+        },
+        {
+          "rang": 6,
+          "equipe": "LA FERTE",
+          "points": 3,
+          "joues": 3,
+          "gagnes": 1,
+          "perdus": 2
+        },
+        {
+          "rang": 7,
+          "equipe": "VAL D'EUROPE ESBLY COUPVRAY",
+          "points": 0,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 2
+        }
+      ],
+      "matchs": [
+        {
+          "code": "L63004",
+          "journee": 1,
+          "date": "2026-10-16",
+          "heure": "20:30",
+          "domicile": "CHAMPS SUR MARNE 1",
+          "exterieur": "VAL D'EUROPE ESBLY COUPVRAY",
+          "setsDom": 3,
+          "setsExt": 1,
+          "detail": "23:25, 25:12, 25:22, 25:20",
+          "gymnase": "098-079",
+          "joue": true
+        },
+        {
+          "code": "L63006",
+          "journee": 2,
+          "date": "2026-11-12",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
+          "exterieur": "LA FERTE",
+          "setsDom": 0,
+          "setsExt": 3,
+          "detail": "24:26, 22:25, 20:25",
+          "gymnase": "066-076",
+          "joue": true
+        },
+        {
+          "code": "L63011",
+          "journee": 3,
+          "date": "2026-11-26",
+          "heure": "21:00",
+          "domicile": "PONTAULT 4",
+          "exterieur": "VAL D'EUROPE ESBLY COUPVRAY",
+          "setsDom": 3,
+          "setsExt": 1,
+          "detail": "21:25, 26:24, 25:20, 26:24",
+          "gymnase": "098-093",
+          "joue": true
+        },
+        {
+          "code": "L63015",
+          "journee": 4,
+          "date": "2026-12-10",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
+          "exterieur": "ALLIANCE NORD 77 - DAMMARTIN",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L63018",
+          "journee": 5,
+          "date": "2027-01-06",
+          "heure": "20:30",
+          "domicile": "LOGNES 3",
+          "exterieur": "VAL D'EUROPE ESBLY COUPVRAY",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DE LA MAILLIERE",
+          "joue": false
+        },
+        {
+          "code": "L63024",
+          "journee": 6,
+          "date": "2027-01-21",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
+          "exterieur": "LAGNY 2",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": "DAVID DOUILLET",
+          "joue": false
+        },
+        {
+          "code": "L63025",
+          "journee": 7,
+          "date": "2027-02-04",
+          "heure": "21:00",
+          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
+          "exterieur": "xxxxx",
+          "setsDom": null,
+          "setsExt": null,
+          "detail": null,
+          "gymnase": null,
           "joue": false
         }
       ],
