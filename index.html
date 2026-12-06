@@ -213,10 +213,12 @@ async function charger(nom) {
   return r.json();
 }
 
+// Les anciennes données pouvaient prendre le total des points (ex. « 075-043 ») pour un gymnase : on l'ignore
+const nettoyerGymnases = r => { for (const e of Object.values(r?.equipes || {})) for (const m of e.matchs || []) if (m.gymnase && /^\d{2,3}\s*[-:]\s*\d{2,3}$/.test(m.gymnase.trim())) m.gymnase = null; return r; };
 async function init() {
   try {
     const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
-    D = { equipes, news, resultats, gymnases: await charger("gymnases").catch(() => []) };
+    D = { equipes, news, resultats: nettoyerGymnases(resultats), gymnases: await charger("gymnases").catch(() => []) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }

@@ -477,7 +477,9 @@ const SEP = "━━━━━━━━━━━━━━";
 
 // ---------- Visuel (image) ----------
 let resultatsCache = null;
-async function chargerResultats() { resultatsCache = await lireJson("data/resultats.json"); return resultatsCache; }
+// Les anciennes données pouvaient prendre le total des points (ex. « 075-043 ») pour un gymnase : on l'ignore
+const nettoyerGymnases = r => { for (const e of Object.values(r?.equipes || {})) for (const m of e.matchs || []) if (m.gymnase && /^\d{2,3}\s*[-:]\s*\d{2,3}$/.test(m.gymnase.trim())) m.gymnase = null; return r; };
+async function chargerResultats() { resultatsCache = nettoyerGymnases(await lireJson("data/resultats.json")); return resultatsCache; }
 function chargerImage(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
 function arrondi(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function ajuster(ctx, txt, max) { if (ctx.measureText(txt).width <= max) return txt; while (txt.length > 1 && ctx.measureText(txt + "…").width > max) txt = txt.slice(0, -1); return txt.trim() + "…"; }

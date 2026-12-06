@@ -69,7 +69,7 @@ export function morceaux(html) {
 const RE_DATE = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/;
 const RE_HEURE = /^(\d{1,2})[:hH](\d{2})$/;
 const RE_DETAIL = /^\d{1,2}:\d{1,2}(\s*,\s*\d{1,2}:\d{1,2})*$/;
-const RE_TOTAL = /^\d{2,3}:\d{2,3}$/;
+const RE_TOTAL = /^\d{2,3}\s*[:\-]\s*\d{2,3}$/; // total des points du match, ex. 075-043
 const RE_NB = /^-?\d+(?:[.,]\d+)?$/;
 
 function dateIso(t) {
