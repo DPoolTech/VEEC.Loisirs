@@ -31,6 +31,7 @@ jobs:
           node-version: 20
 
       - name: Récupérer les résultats FFVolley
+        id: maj
         run: node scripts/maj-resultats.mjs
 
       - name: Enregistrer les nouveaux résultats
@@ -52,3 +53,11 @@ jobs:
           path: .
       - id: deploiement
         uses: actions/deploy-pages@v4
+
+      # Échoue volontairement si une équipe n'a pas pu être mise à jour :
+      # GitHub envoie alors un e-mail d'alerte (le site a quand même été publié avec les dernières données).
+      - name: Signaler une panne
+        if: steps.maj.outputs.erreurs != '0'
+        run: |
+          echo "::error::Une ou plusieurs équipes n'ont pas pu être mises à jour. Voir le détail dans l'étape « Récupérer les résultats FFVolley »."
+          exit 1
