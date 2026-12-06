@@ -28,15 +28,13 @@
   nav .onglets { display: flex; max-width: 900px; margin: 0 auto; overflow-x: auto; }
   nav button { flex: 1; min-width: 88px; background: none; border: 0; color: #a9afc2; font-family: inherit; font-weight: 700; font-size: 15px; padding: 15px 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; letter-spacing: .01em; }
   nav button[aria-selected="true"] { color: #fff; border-bottom-color: var(--jaune); }
-  nav button:focus-visible, .puce:focus-visible, .whatsapp:focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
+  nav button:focus-visible, .puce:focus-visible, .tuile:focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
   main { max-width: 900px; margin: 0 auto; padding: 18px 14px 60px; }
   .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
   .puce { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
   .puce i { width: 10px; height: 10px; border-radius: 50%; background: var(--eq); }
   .puce[aria-pressed="true"] { background: var(--eq); border-color: var(--eq); color: #fff; }
   .puce[aria-pressed="true"] i { background: #fff; }
-  .whatsapp { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: #25d366; color: #04260f; border: 0; border-radius: 999px; padding: 8px 15px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .whatsapp svg { width: 18px; height: 18px; }
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--jaune); margin: 24px 2px 10px; }
   h2:first-child { margin-top: 4px; }
   .carte { background: var(--carte); border-radius: var(--rayon); padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--trait); }
@@ -65,10 +63,27 @@
   .score .sets { font-size: 12px; color: var(--doux); margin-top: 4px; }
   .ics { font-size: 12px; color: var(--jaune); text-decoration: none; font-weight: 700; white-space: nowrap; }
   .prochain { box-shadow: 0 0 0 1px rgba(245,196,0,.5), 0 8px 30px -12px rgba(245,196,0,.35); }
-  .nos-eq { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
-  .nos-eq .carte { margin: 0; }
-  .nos-eq b { display: block; font-size: 16px; }
-  .nos-eq small { display: block; color: var(--doux); font-size: 13px; margin-top: 2px; }
+  .tableau { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
+  .tuile { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--carte); border: 1px solid var(--trait); border-left: 5px solid var(--eq); border-radius: var(--rayon); padding: 12px 14px; transition: border-color .15s, transform .15s; }
+  .tuile:hover { border-color: color-mix(in srgb, var(--eq) 60%, var(--trait)); border-left-color: var(--eq); transform: translateY(-1px); }
+  .tuile .haut { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .tuile .haut b { font-size: 16px; color: #fff; overflow-wrap: anywhere; }
+  .tuile .cap { font-size: 12px; color: var(--doux); margin: -5px 0 7px; }
+  .tuile .rang { flex: none; font-size: 12px; font-weight: 800; color: var(--doux); white-space: nowrap; }
+  .tuile .rang strong { color: #fff; font-size: 15px; }
+  .tuile .row { display: grid; grid-template-columns: 74px auto 1fr; gap: 8px; align-items: center; font-size: 13.5px; padding: 5px 0; border-top: 1px solid var(--trait); }
+  .tuile .lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
+  .tuile .pastil { font-weight: 900; font-size: 13px; border-radius: 7px; padding: 2px 7px; white-space: nowrap; }
+  .pastil.v { background: var(--vert-fond); color: var(--vert); }
+  .pastil.d { background: var(--rouge-fond); color: #ff5c80; }
+  .pastil.dom { background: rgba(47,107,255,.22); color: #9db8ff; }
+  .pastil.ext { background: rgba(255,255,255,.10); color: #d0d4df; }
+  .tuile .txt { color: #d3d6e0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tuile .txt em { font-style: normal; color: var(--doux); }
+  .tuile .rien { color: var(--doux); font-style: italic; }
+  .bilan { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+  .bilan span { background: var(--carte); border: 1px solid var(--trait); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--doux); }
+  .bilan b { color: #fff; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 8px 6px; text-align: center; }
   th { font-size: 12px; color: var(--doux); font-weight: 600; border-bottom: 1px solid var(--trait); }
@@ -88,7 +103,6 @@
     .match { grid-template-columns: 50px 1fr; }
     .score { grid-column: 2; text-align: left; display: flex; align-items: center; gap: 10px; }
     .score .sets { margin: 0; }
-    .whatsapp { margin-left: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -108,7 +122,6 @@
 <footer id="pied"></footer>
 
 <script>
-const ICONE_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
@@ -141,7 +154,8 @@ async function init() {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
 function joli(nom) {
-  return String(nom || "").toLowerCase().split(" ").map(m => {
+  return String(nom || "").toLowerCase().split(" ").map((m, i) => {
+    if (i > 0 && ["de", "des", "du", "la", "le", "les", "et", "sur", "en", "aux"].includes(m)) return m;
     if (/\d/.test(m) && /[a-z]/.test(m)) return m.toUpperCase();
     if (/^d'./.test(m)) return "d'" + m[2].toUpperCase() + m.slice(3);
     if (/^(l'|l’)./.test(m)) return "L'" + m[2].toUpperCase() + m.slice(3);
@@ -180,7 +194,8 @@ function afficher() {
   const puces = vue === "actus" ? "" :
     (D.equipes.length > 1 ? [`<button class="puce" data-f="toutes" aria-pressed="${filtre === "toutes"}">Toutes</button>`]
       .concat(D.equipes.map(e => `<button class="puce" style="${varEq(e)}" data-f="${esc(e.id)}" aria-pressed="${filtre === e.id}"><i></i>${esc(e.surnom || e.nom)}</button>`)).join("") : "");
-  barre.innerHTML = puces + `<button class="whatsapp" id="partager">${ICONE_WA} Partager sur WhatsApp</button>`;
+  barre.innerHTML = puces;
+  barre.hidden = !puces;
   const c = document.getElementById("contenu");
   c.innerHTML = { actus: vueActus, agenda: vueAgenda, resultats: vueResultats, classement: vueClassement }[vue]();
   const maj = D.resultats.majLe ? new Date(D.resultats.majLe) : null;
@@ -190,27 +205,47 @@ function afficher() {
 }
 
 function vueActus() {
-  const news = [...(D.news || [])].sort((a, b) => (b.epingle - a.epingle) || String(b.date).localeCompare(String(a.date)));
-  const prochains = tousLesMatchs().filter(m => !m.joue && m.quand >= aujourdhui()).sort((a, b) => a.quand - b.quand);
-  const derniers = tousLesMatchs().filter(m => m.joue).sort((a, b) => b.quand - a.quand);
-  let h = "";
-  if (prochains[0]) h += `<h2>Prochain match</h2>` + carteMatch(prochains[0], true);
-  if (derniers[0]) h += `<h2>Dernier résultat</h2>` + carteMatch(derniers[0]);
-  h += `<h2>Actus</h2>`;
-  const fin = `<h2>Nos équipes</h2><div class="nos-eq">` + D.equipes.map(eq => {
-    const r = D.resultats.equipes?.[eq.id], c = (r?.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
-    return `<div class="carte eqc" style="${varEq(eq)}"><b>${nomEq(eq)}</b>
-      <small>${esc(eq.competition || eq.poule)}</small>
-      ${eq.capitaine ? `<small>Capitaine : <span style="color:#fff">${esc(eq.capitaine)}</span></small>` : ""}
-      ${c ? `<small>${c.rang}${c.rang === 1 ? "er" : "e"} · ${c.points} pts · ${c.gagnes} V / ${c.perdus} D</small>` : ""}</div>`;
-  }).join("") + `</div>`;
-  h += news.length ? news.map(n => `
+  const news = [...(D.news || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const epinglees = news.filter(n => n.epingle), autres = news.filter(n => !n.epingle);
+  const carteNews = n => `
     <article class="carte news ${n.epingle ? "epinglee" : ""}">
       <div class="meta">${n.epingle ? '<span class="epingle">📌 Épinglé</span>' : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
       <h3>${esc(n.titre)}</h3>
       <p>${lienner(n.texte)}</p>
-    </article>`).join("") : `<p class="vide">Pas encore d'actu.</p>`;
-  return h + (D.equipes.length ? fin : "");
+    </article>`;
+  const tous = tousLesMatchs(), auj = aujourdhui();
+  const tuiles = D.equipes.map(eq => {
+    const r = D.resultats.equipes?.[eq.id];
+    const c = (r?.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
+    const mesM = tous.filter(m => m.eq.id === eq.id);
+    const dernier = mesM.filter(m => m.joue).sort((a, b) => b.quand - a.quand)[0];
+    const prochain = mesM.filter(m => !m.joue && m.quand >= auj).sort((a, b) => a.quand - b.quand)[0];
+    return { eq, c, dernier, prochain };
+  }).sort((a, b) => (a.prochain?.quand ?? Infinity) - (b.prochain?.quand ?? Infinity));
+  const jc = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+  const tuile = ({ eq, c, dernier, prochain }) => `
+    <button class="tuile" style="${varEq(eq)}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
+      <div class="haut"><b>${nomEq(eq)}</b>${c ? `<span class="rang"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong> · ${c.points} pts</span>` : ""}</div>
+      ${eq.capitaine ? `<div class="cap">Capitaine : ${esc(eq.capitaine)}</div>` : ""}
+      <div class="row"><span class="lbl">Dernier</span>${dernier
+        ? `<span class="pastil ${dernier.victoire ? "v" : "d"}">${dernier.victoire ? "V" : "D"} ${dernier.nos}-${dernier.leurs}</span><span class="txt">${esc(joli(dernier.adversaire))} <em>· ${jc(dernier.quand)}</em></span>`
+        : `<span></span><span class="txt rien">pas encore joué</span>`}</div>
+      <div class="row"><span class="lbl">Prochain</span>${prochain
+        ? `<span class="pastil ${prochain.dom ? "dom" : "ext"}">${prochain.dom ? "DOM" : "EXT"}</span><span class="txt">${jc(prochain.quand)} ${esc(prochain.heure || "")} <em>· ${esc(joli(prochain.adversaire))}</em></span>`
+        : `<span></span><span class="txt rien">fin de saison</span>`}</div>
+    </button>`;
+  // bilan des 7 derniers jours
+  const il7 = new Date(auj.getTime() - 7 * 864e5);
+  const recents = tous.filter(m => m.joue && m.quand >= il7);
+  const dans7 = tous.filter(m => !m.joue && m.quand >= auj && m.quand < new Date(auj.getTime() + 8 * 864e5));
+  const v = recents.filter(m => m.victoire).length;
+  const bilan = (recents.length || dans7.length) ? `<div class="bilan">
+      ${recents.length ? `<span>7 derniers jours : <b>${v} V</b> · <b>${recents.length - v} D</b></span>` : ""}
+      ${dans7.length ? `<span>Cette semaine : <b>${dans7.length} match${dans7.length > 1 ? "s" : ""}</b></span>` : ""}</div>` : "";
+  let h = epinglees.map(carteNews).join("");
+  if (D.equipes.length) h += `<h2>Nos équipes</h2>${bilan}<div class="tableau">${tuiles.map(tuile).join("")}</div>`;
+  h += `<h2>Actus</h2>` + (autres.length ? autres.map(carteNews).join("") : (epinglees.length ? `<p class="vide">Pas d'autre actu pour le moment.</p>` : `<p class="vide">Pas encore d'actu.</p>`));
+  return h;
 }
 
 function carteMatch(m, prochain = false) {
@@ -270,37 +305,6 @@ function vueClassement() {
   }).join("") || `<p class="vide">Aucune équipe.</p>`;
 }
 
-// ---------- partage WhatsApp ----------
-function messageWhatsApp() {
-  const tous = tousLesMatchs();
-  const lignes = ["🏐 *VEEC Volley Loisirs*"];
-  const recents = [];
-  for (const eq of D.equipes) {
-    if (filtre !== "toutes" && filtre !== eq.id) continue;
-    const m = tous.filter(x => x.eq.id === eq.id && x.joue).sort((a, b) => b.quand - a.quand)[0];
-    if (m) recents.push(m);
-  }
-  if (recents.length) {
-    lignes.push("", "*Derniers résultats*");
-    for (const m of recents) lignes.push(`${m.victoire ? "✅" : "❌"} ${nomEqTexte(m.eq)} ${m.nos}-${m.leurs} ${joli(m.adversaire)} (${dateCourte(m.quand)})`);
-  }
-  const prochains = [];
-  for (const eq of D.equipes) {
-    if (filtre !== "toutes" && filtre !== eq.id) continue;
-    const m = tous.filter(x => x.eq.id === eq.id && !x.joue && x.quand >= aujourdhui()).sort((a, b) => a.quand - b.quand)[0];
-    if (m) prochains.push(m);
-  }
-  if (prochains.length) {
-    lignes.push("", "*Prochains matchs*");
-    for (const m of prochains.sort((a, b) => a.quand - b.quand))
-      lignes.push(`📅 ${dateCourte(m.quand)} ${m.heure || ""} – ${nomEqTexte(m.eq)} vs ${joli(m.adversaire)} (${m.dom ? "à domicile" : "à l'extérieur"}${m.gymnase ? ", " + joli(m.gymnase) : ""})`);
-  }
-  const epinglees = (D.news || []).filter(n => n.epingle);
-  if (epinglees.length) { lignes.push("", "*À ne pas manquer*"); epinglees.forEach(n => lignes.push(`📌 ${n.titre}`)); }
-  if (location.protocol.startsWith("http")) lignes.push("", `👉 ${location.origin}${location.pathname}`);
-  return lignes.join("\n");
-}
-
 // ---------- fichier calendrier (.ics) ----------
 function telechargerIcs(idEq, code) {
   const m = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code) ||
@@ -325,9 +329,10 @@ function telechargerIcs(idEq, code) {
 document.addEventListener("click", e => {
   const onglet = e.target.closest("nav button");
   if (onglet) { vue = onglet.dataset.vue; history.replaceState(null, "", "#" + vue); afficher(); window.scrollTo({ top: 0 }); return; }
+  const t = e.target.closest(".tuile");
+  if (t) { filtre = t.dataset.equipe; vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); window.scrollTo({ top: 0 }); return; }
   const puce = e.target.closest(".puce");
   if (puce) { filtre = puce.dataset.f; afficher(); return; }
-  if (e.target.closest("#partager")) { window.open("https://wa.me/?text=" + encodeURIComponent(messageWhatsApp()), "_blank"); return; }
   const ics = e.target.closest("[data-ics]");
   if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
 });

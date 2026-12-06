@@ -41,6 +41,8 @@
   #statut { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #1b1e2b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; max-width: 92%; z-index: 9; }
   #statut.ok { background: var(--vert); } #statut.err { background: var(--rouge); }
   .modif { color: var(--rouge); font-size: 13px; font-weight: 600; margin-left: 8px; display: none; }
+  .bulle { background: #d9fdd3; color: #111b21; border-radius: 10px 10px 10px 2px; padding: 10px 12px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.12); max-height: 520px; overflow: auto; }
+  .bulle a { color: #027eb5; }
   details summary { cursor: pointer; font-weight: 600; color: var(--bleu); }
 </style>
 </head>
@@ -102,6 +104,29 @@
     <div class="actions"><button id="valider-news">Ajouter l'actu</button><button class="second" id="annuler-news" hidden>Annuler</button></div>
   </details>
   <div class="actions"><button id="enregistrer-news">💾 Enregistrer les actus</button></div>
+</section>
+
+<section>
+  <h2>📣 Message WhatsApp</h2>
+  <p style="margin:0 0 6px;font-size:14px">Prépare le message avec les résultats et les prochains matchs, puis copie-le ou envoie-le directement.</p>
+  <div class="grille">
+    <div><label for="wa-depuis">Résultats joués depuis le</label><input id="wa-depuis" type="date"></div>
+    <div><label for="wa-jusqua">Prochains matchs jusqu'au</label><input id="wa-jusqua" type="date"></div>
+  </div>
+  <label class="case"><input id="wa-classement" type="checkbox" checked> Afficher le classement de chaque équipe</label>
+  <label class="case"><input id="wa-sets" type="checkbox" checked> Afficher le détail des sets</label>
+  <label class="case"><input id="wa-epingle" type="checkbox" checked> Rappeler les actus épinglées</label>
+  <label class="case"><input id="wa-lien" type="checkbox" checked> Ajouter le lien du site</label>
+  <div class="actions"><button id="wa-generer">✨ Générer le message</button></div>
+  <div id="wa-zone" hidden>
+    <label>Aperçu</label>
+    <div id="wa-apercu" class="bulle"></div>
+    <details style="margin-top:10px"><summary>✏️ Modifier le texte avant l'envoi</summary>
+      <textarea id="wa-texte" style="min-height:260px;font-family:ui-monospace,monospace;font-size:13px;margin-top:8px"></textarea>
+    </details>
+    <div class="actions"><button id="wa-copier">📋 Copier</button><button id="wa-envoyer" style="background:#25d366;color:#04260f">Ouvrir WhatsApp</button></div>
+    <div class="aide">Sur ordinateur, « Copier » puis colle dans ton groupe ou ta communauté : c'est le plus fiable.</div>
+  </div>
 </section>
 
 <section>
@@ -294,6 +319,119 @@ $("maj").onclick = async () => {
   finally { setTimeout(() => $("maj").disabled = false, 30000); }
 };
 window.addEventListener("beforeunload", e => { if ([...document.querySelectorAll(".modif")].some(m => m.style.display === "inline")) e.preventDefault(); });
+
+// ---------- Message WhatsApp ----------
+const JOURS_L = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
+function joli(nom) {
+  return String(nom || "").toLowerCase().split(" ").map((m, i) => {
+    if (i > 0 && ["de", "des", "du", "la", "le", "les", "et", "sur", "en", "aux"].includes(m)) return m;
+    if (/\d/.test(m) && /[a-z]/.test(m)) return m.toUpperCase();
+    if (/^d'./.test(m)) return "d'" + m[2].toUpperCase() + m.slice(3);
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  }).join(" ").replace(/-(\p{L})/gu, (_, l) => "-" + l.toUpperCase());
+}
+const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const jourLong = d => `${JOURS_L[d.getDay()]} ${d.getDate()} ${MOIS_L[d.getMonth()]}`;
+const MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const jourCourt = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
+const heureH = h => (h || "").replace(":", "h");
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const SEP = "━━━━━━━━━━━━━━";
+(() => { const a = new Date(); $("wa-depuis").value = isoLocal(new Date(a.getTime() - 7 * 864e5)); $("wa-jusqua").value = isoLocal(new Date(a.getTime() + 14 * 864e5)); })();
+
+function construireMessage(resultats) {
+  const depuis = new Date($("wa-depuis").value + "T00:00"), jusqua = new Date($("wa-jusqua").value + "T23:59");
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const eqs = equipes.filter(e => e.actif !== false);
+  const tous = [];
+  for (const eq of eqs) {
+    const r = resultats.equipes?.[eq.id] || {};
+    const c = (r.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
+    for (const m of r.matchs || []) {
+      const dom = norm(m.domicile) === norm(eq.nomFFVB);
+      tous.push({ ...m, eq, c, dom, adv: joli(dom ? m.exterieur : m.domicile), nos: dom ? m.setsDom : m.setsExt, leurs: dom ? m.setsExt : m.setsDom,
+                  quand: new Date(`${m.date}T${m.heure || "20:00"}:00`) });
+    }
+  }
+  const nomEq = eq => `*${eq.nom}*${eq.surnom ? ` · _${eq.surnom}_` : ""}`;
+  const L = [`🏐 *VEEC VOLLEY LOISIRS* 🏐`, `_Le point du ${jourLong(new Date())}_`];
+
+  const res = tous.filter(m => m.joue && m.quand >= depuis && m.quand <= new Date()).sort((a, b) => a.quand - b.quand);
+  if (res.length) {
+    L.push("", SEP, "🏆 *RÉSULTATS*", SEP);
+    const estDerby = m => eqs.some(e => e.id !== m.eq.id && norm(e.nomFFVB) === norm(m.dom ? m.exterieur : m.domicile));
+    const vus = new Set();
+    for (const m of res) {
+      if (vus.has(m.code)) continue; vus.add(m.code);
+      const derby = estDerby(m);
+      if (derby) {
+        const d = res.filter(x => x.code === m.code).find(x => x.dom) || m;
+        L.push("", `⚔️ *DERBY VEEC*`, `      *${d.eq.nom}* ${d.nos} – ${d.leurs} *${d.adv}*`);
+        if ($("wa-sets").checked && d.detail) L.push(`      🗓 ${jourCourt(d.quand)} · ${d.detail.replace(/:/g, "-").replace(/,\s*/g, " / ")}`);
+        continue;
+      }
+      const v = m.nos > m.leurs;
+      L.push("", `${v ? "✅" : "❌"} ${nomEq(m.eq)}`);
+      L.push(`      ${v ? `*${m.nos} – ${m.leurs}*` : `${m.nos} – ${m.leurs}`} contre ${m.adv}`);
+      const det = $("wa-sets").checked && m.detail ? " · " + m.detail.replace(/:/g, "-").replace(/,\s*/g, " / ") : "";
+      L.push(`      🗓 ${jourCourt(m.quand)}${det}`);
+      if ($("wa-classement").checked && m.c) L.push(`      📊 ${m.c.rang}${m.c.rang === 1 ? "er" : "e"} au classement · ${m.c.points} pts`);
+    }
+    const horsDerby = res.filter(m => !estDerby(m));
+    const nv = horsDerby.filter(m => m.nos > m.leurs).length, nd = horsDerby.length - nv;
+    if (horsDerby.length) L.push("", `${nv >= nd ? "💪" : "🙌"} Bilan : *${nv} victoire${nv > 1 ? "s" : ""}* · ${nd} défaite${nd > 1 ? "s" : ""}`);
+  }
+
+  const aVenir = tous.filter(m => !m.joue && m.quand >= auj && m.quand <= jusqua).sort((a, b) => a.quand - b.quand);
+  if (aVenir.length) {
+    L.push("", SEP, "📅 *PROCHAINS MATCHS*", SEP);
+    let jour = ""; const vusV = new Set();
+    for (const m of aVenir) {
+      if (vusV.has(m.code)) continue; vusV.add(m.code);
+      const j = jourLong(m.quand);
+      if (j !== jour) { L.push("", `*${cap(j)}*`); jour = j; }
+      L.push(`${m.dom ? "🏠" : "🚗"} ${heureH(m.heure)} · *${m.eq.nom}* 🆚 ${m.adv}`);
+      if (m.gymnase) L.push(`      📍 ${joli(m.gymnase)}`);
+    }
+    L.push("", "_🏠 à domicile · 🚗 à l'extérieur_");
+  }
+  if (!res.length && !aVenir.length) L.push("", "Pas de match sur la période choisie.");
+
+  const ep = news.filter(n => n.epingle);
+  if ($("wa-epingle").checked && ep.length) {
+    L.push("", SEP, "📌 *À NE PAS MANQUER*", SEP);
+    ep.forEach(n => L.push(`• *${n.titre}*`));
+  }
+  if ($("wa-lien").checked) {
+    const url = location.protocol.startsWith("http") ? location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
+    L.push("", "👉 Résultats, agenda et classements :", url);
+  }
+  L.push("", "Allez le VEEC ! 💙💛");
+  return L.join("\n");
+}
+function apercu(txt) {
+  const e = txt.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  return e.replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<b>$2</b>").replace(/(^|[\s(·])_([^_\n]+)_/g, "$1<i>$2</i>")
+          .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+$("wa-generer").onclick = async () => {
+  try {
+    $("wa-generer").disabled = true; statut("Lecture des derniers résultats…", "", 0);
+    const resultats = await lireJson("data/resultats.json");
+    const t = construireMessage(resultats);
+    $("wa-texte").value = t; $("wa-apercu").innerHTML = apercu(t); $("wa-zone").hidden = false;
+    statut("Message prêt ✔", "ok"); $("wa-zone").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { statut("Impossible de lire les résultats : " + e.message, "err", 6000); }
+  finally { $("wa-generer").disabled = false; }
+};
+$("wa-texte").addEventListener("input", () => $("wa-apercu").innerHTML = apercu($("wa-texte").value));
+$("wa-copier").onclick = async () => {
+  try { await navigator.clipboard.writeText($("wa-texte").value); statut("Copié ✔ Colle-le dans WhatsApp.", "ok"); }
+  catch { $("wa-texte").closest("details").open = true; $("wa-texte").select(); statut("Sélectionne le texte et copie-le (Ctrl+C).", "err"); }
+};
+$("wa-envoyer").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent($("wa-texte").value); };
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
 </script>
