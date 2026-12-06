@@ -78,6 +78,7 @@
   .res.d { background: var(--rouge-fond); color: #ff5c80; }
   .score .sets { font-size: 12.5px; color: var(--doux); margin-top: 5px; white-space: nowrap; }
   .score .sets b { color: #fff; font-weight: 800; }
+  .liens-match { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .ics { font-size: 12px; color: var(--jaune); text-decoration: none; font-weight: 700; white-space: nowrap; }
   .prochain { box-shadow: 0 0 0 1px rgba(245,196,0,.5), 0 8px 30px -12px rgba(245,196,0,.35); }
   .tableau { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; }
@@ -94,6 +95,11 @@
   .tuile.est-coupe { position: relative; overflow: hidden; }
   .tuile.est-coupe::after { content: ""; position: absolute; top: 0; right: 0; width: 70px; height: 70px; pointer-events: none;
            background: radial-gradient(circle at 100% 0, rgba(245,196,0,.22), transparent 70%); }
+  .tuile .rang.cuivre strong { color: #d98a4e; font-size: 17px; }
+  .tuile .rang.argent strong { color: #d7dde8; font-size: 19px; }
+  .tuile .rang.or strong { color: #f5c400; font-size: 21px; text-shadow: 0 0 12px rgba(245,196,0,.45); }
+  .tuile .rang.cuivre { color: #b98563; } .tuile .rang.argent { color: #b3bac8; } .tuile .rang.or { color: #d9b64a; }
+  td.r1 { color: #f5c400; font-weight: 900; } td.r2 { color: #d7dde8; font-weight: 900; } td.r3 { color: #d98a4e; font-weight: 900; }
   .tuile:hover { border-color: color-mix(in srgb, var(--eq) 60%, var(--trait)); border-left-color: var(--eq); transform: translateY(-1px); }
   .tuile .haut { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .tuile .haut b { font-size: 16px; color: #fff; overflow-wrap: anywhere; }
@@ -123,10 +129,15 @@
   .entete-eq { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .entete-eq h3 { margin: 0; font-size: 17px; }
   .entete-eq a { font-size: 12px; color: var(--doux); }
+  .vd { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 5px; font-size: 11px; font-weight: 900; margin-left: 3px; vertical-align: 1px; }
+  .vd.v { background: var(--vert-fond); color: var(--vert); } .vd.d { background: var(--rouge-fond); color: #ff5c80; }
+  .contre { white-space: nowrap; }
+  .forme { display: inline-flex; gap: 0; align-items: center; margin: 0 auto; }
+  .forme .vd { width: 24px; height: 24px; font-size: 12.5px; margin-left: 4px; }
   .sous { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
   .vide { text-align: center; color: var(--doux); padding: 26px 10px; }
   .alerte { background: rgba(245,160,0,.12); border: 1px solid rgba(245,160,0,.5); color: #ffcf7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
-  .liens-club { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
+  .liens-club { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 46px; gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
   .lien-club { display: flex; align-items: center; gap: 12px; background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; color: var(--texte); text-decoration: none; transition: border-color .15s, transform .15s; }
   .lien-club:hover, .lien-club:focus-visible { border-color: var(--jaune); transform: translateY(-1px); outline: none; }
   .lien-club .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 20px; background: rgba(245,196,0,.14); }
@@ -134,11 +145,29 @@
   .lien-club b { display: block; font-size: 15px; }
   .lien-club small { display: block; color: var(--doux); font-size: 12.5px; }
   .lien-club .fl { margin-left: auto; color: var(--doux); }
+  .cadenas { display: grid; place-items: center; width: 46px; height: 46px; align-self: center; border: 1px solid var(--trait); border-radius: 12px; background: transparent; opacity: .45; transition: opacity .15s; }
+  .cadenas svg { width: 18px; height: 18px; fill: var(--doux); }
+  .cadenas:hover, .cadenas:focus-visible { opacity: 1; outline: none; }
+  @media (max-width: 600px) { .liens-club { grid-template-columns: minmax(0,1fr) 46px; } .liens-club .lien-club.site { grid-column: 1; } .cadenas { grid-row: 1 / span 2; grid-column: 2; } }
+  .voile { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+  .voile[hidden] { display: none; }
+  .fiche { width: min(560px, 100%); background: var(--carte); border: 1px solid var(--trait); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 18px 18px 26px; box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
+  @media (min-width: 700px) { .voile { align-items: center; } .fiche { border-radius: 18px; border-bottom: 1px solid var(--trait); } }
+  .fiche .poignee { width: 42px; height: 4px; border-radius: 4px; background: var(--trait); margin: -6px auto 12px; }
+  .fiche h3 { margin: 0 0 2px; font-size: 19px; }
+  .fiche .ss { color: var(--doux); font-size: 13px; margin-bottom: 14px; }
+  .fiche .adr { font-size: 15.5px; color: #fff; white-space: pre-line; margin-bottom: 6px; }
+  .fiche .note { font-size: 14px; color: #d3d6e0; white-space: pre-line; background: var(--carte2); border-radius: 10px; padding: 10px 12px; margin: 10px 0 0; }
+  .fiche .approx { font-size: 13px; color: var(--doux); font-style: italic; }
+  .fiche .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .fiche .btns a, .fiche .btns button { flex: 1; min-width: 130px; text-align: center; text-decoration: none; font: inherit; font-weight: 700; font-size: 14px; border-radius: 10px; padding: 11px 12px; border: 1px solid var(--trait); background: var(--carte2); color: #fff; cursor: pointer; }
+  .fiche .btns a.prim { background: var(--bleu); border-color: var(--bleu); }
   footer { text-align: center; font-size: 12px; color: var(--doux); padding: 0 14px 30px; }
   footer a { color: var(--doux); }
   @media (max-width: 520px) {
     .match { grid-template-columns: 50px 1fr; }
     .score { grid-column: 2; text-align: left; display: flex; align-items: center; gap: 10px; }
+    .liens-match { flex-direction: row; gap: 16px; }
     .score .sets { margin: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -161,8 +190,10 @@
     <span class="ico">🛍️</span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl">↗</span></a>
   <a class="lien-club site" href="https://valdeurope-volley.fr/" target="_blank" rel="noopener">
     <span class="ico">🏐</span><span><b>Site officiel du club</b><small>valdeurope-volley.fr</small></span><span class="fl">↗</span></a>
+  <a class="cadenas" href="admin.html" title="Espace admin" aria-label="Espace admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg></a>
 </div>
 <footer id="pied"></footer>
+<div class="voile" id="voile" hidden><div class="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" id="fiche"></div></div>
 
 <script>
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -185,7 +216,7 @@ async function charger(nom) {
 async function init() {
   try {
     const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
-    D = { equipes, news, resultats };
+    D = { equipes, news, resultats, gymnases: await charger("gymnases").catch(() => []) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
@@ -278,7 +309,7 @@ function vueActus() {
   const jc = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
   const tuile = ({ eq, c, dernier, prochain }) => `
     <button class="tuile ${eq.coupe ? "est-coupe" : ""}" style="${varEq(eq)}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
-      <div class="haut"><b>${nomEq(eq)}</b>${c ? `<span class="rang"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong> · ${c.points} pts</span>` : ""}</div>
+      <div class="haut"><b>${nomEq(eq)}</b>${c ? `<span class="rang ${["", "or", "argent", "cuivre"][c.rang] || ""}"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong> · ${c.points} pts</span>` : ""}</div>
       ${eq.capitaine ? `<div class="cap">Capitaine : ${esc(eq.capitaine)}</div>` : ""}
       <div class="row"><span class="lbl">Dernier</span>${dernier
         ? `<span class="pastil ${dernier.victoire ? "v" : "d"}">${dernier.victoire ? "V" : "D"} ${dernier.nos}-${dernier.leurs}</span><span class="txt">${esc(joli(dernier.adversaire))} <em>· ${jc(dernier.quand)}</em></span>`
@@ -313,7 +344,7 @@ function carteMatch(m, prochain = false) {
   if (m.joue) {
     droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
   } else {
-    droite = `<div class="score"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a></div>`;
+    droite = `<div class="score liens-match"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">📅 Calendrier</a>${m.gymnase ? `<a class="ics" href="#" data-gym="${esc(m.eq.id)}|${esc(m.code)}">📍 Gymnase</a>` : ""}</div>`;
   }
   return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)}">
     <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
@@ -350,10 +381,21 @@ function vueClassement() {
   return alertes() + eqs.map(eq => {
     const r = D.resultats.equipes?.[eq.id];
     const cl = r?.classement || [];
-    const lignes = cl.map(c => `<tr class="${norm(c.equipe) === norm(eq.nomFFVB) ? "nous" : ""}">
-      <td>${c.rang}</td><td class="eq">${esc(joli(c.equipe))}</td><td><b>${c.points}</b></td><td>${c.joues}</td><td>${c.gagnes}</td><td>${c.perdus}</td></tr>`).join("");
+    // nos matchs joués, du plus ancien au plus récent, vus de notre équipe
+    const joues = (r?.matchs || []).filter(m => m.joue).map(m => {
+      const dom = norm(m.domicile) === norm(eq.nomFFVB);
+      return { adv: norm(dom ? m.exterieur : m.domicile), v: (dom ? m.setsDom : m.setsExt) > (dom ? m.setsExt : m.setsDom), quand: dateObj(m), score: dom ? `${m.setsDom}-${m.setsExt}` : `${m.setsExt}-${m.setsDom}` };
+    }).sort((a, b) => a.quand - b.quand);
+    const pv = x => `<span class="vd ${x.v ? "v" : "d"}" title="${x.v ? "Victoire" : "Défaite"} ${esc(x.score)}">${x.v ? "V" : "D"}</span>`;
+    const forme = joues.slice(-5);
+    const lignes = cl.map(c => {
+      const nous = norm(c.equipe) === norm(eq.nomFFVB);
+      const contre = nous ? "" : joues.filter(x => x.adv === norm(c.equipe)).map(pv).join("");
+      return `<tr class="${nous ? "nous" : ""}">
+      <td class="${c.rang <= 3 ? "r" + c.rang : ""}">${c.rang}</td><td class="eq">${esc(joli(c.equipe))}${contre ? ` <span class="contre">${contre}</span>` : ""}</td><td><b>${c.points}</b></td><td>${c.joues}</td><td>${c.gagnes}</td><td>${c.perdus}</td></tr>`;
+    }).join("");
     return `<div class="carte eqc" style="${varEq(eq)}">
-      <div class="entete-eq"><h3>${nomEq(eq)}</h3>${r?.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">voir sur FFVolley ↗</a>` : ""}</div>
+      <div class="entete-eq"><h3>${nomEq(eq)}</h3>${forme.length ? `<span class="forme" title="Forme sur les ${forme.length} derniers matchs (le plus récent à droite)">${forme.map(pv).join("")}</span>` : ""}${r?.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">voir sur FFVolley ↗</a>` : ""}</div>
       <p class="sous">${esc(eq.competition || eq.poule)}${eq.capitaine ? ` · Capitaine : ${esc(eq.capitaine)}` : ""}</p>
       ${cl.length ? `<table><thead><tr><th>#</th><th class="eq">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>P</th></tr></thead><tbody>${lignes}</tbody></table>` : `<p class="vide">Classement non disponible.</p>`}
     </div>`;
@@ -388,9 +430,37 @@ document.addEventListener("click", e => {
   if (t) { filtre = t.dataset.equipe; vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); window.scrollTo({ top: 0 }); return; }
   const puce = e.target.closest(".puce");
   if (puce) { filtre = puce.dataset.f; afficher(); return; }
+  const gym = e.target.closest("[data-gym]");
+  if (gym) { e.preventDefault(); const [id, code] = gym.dataset.gym.split("|"); ouvrirGymnase(id, code); return; }
   const ics = e.target.closest("[data-ics]");
   if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
 });
+
+// ---------- fiche gymnase ----------
+function ouvrirGymnase(idEq, code) {
+  const f = filtre; filtre = "toutes"; const m = tousLesMatchs().find(x => x.eq.id === idEq && x.code === code); filtre = f;
+  if (!m || !m.gymnase) return;
+  const g = (D.gymnases || []).find(x => norm(x.nom) === norm(m.gymnase));
+  const hote = joli(String(m.domicile || "").replace(/\s+\d+$/, "").replace(/\s+-\s+.*$/, ""));
+  const recherche = g?.adresse ? g.adresse.replace(/\n/g, ", ") : `Gymnase ${joli(m.gymnase)} ${hote}`;
+  const q = encodeURIComponent(recherche);
+  document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
+    <h3 id="fiche-titre">📍 ${esc(joli(m.gymnase))}</h3>
+    <div class="ss">${esc(joli(m.domicile))} reçoit · ${esc(dateCourte(m.quand))} ${esc(m.heure || "")}</div>
+    ${g?.adresse ? `<div class="adr">${esc(g.adresse)}</div>` : `<div class="approx">Adresse exacte pas encore renseignée : la recherche se fera avec « ${esc(recherche)} ».</div>`}
+    ${g?.infos ? `<div class="note">${lienner(g.infos)}</div>` : ""}
+    <div class="btns">
+      <a class="prim" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>
+      <a href="https://maps.apple.com/?q=${q}" target="_blank" rel="noopener">Plans (iPhone)</a>
+      <a href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>
+      <button type="button" id="fermer-fiche">Fermer</button>
+    </div>`;
+  document.getElementById("voile").hidden = false;
+  document.getElementById("fermer-fiche").focus();
+}
+const fermerFiche = () => { document.getElementById("voile").hidden = true; };
+document.getElementById("voile").addEventListener("click", e => { if (e.target.id === "voile" || e.target.id === "fermer-fiche") fermerFiche(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") fermerFiche(); });
 
 window.addEventListener("hashchange", () => {
   const v = location.hash.slice(1);

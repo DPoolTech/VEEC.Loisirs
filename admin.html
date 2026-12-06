@@ -51,6 +51,32 @@
   .modif { color: var(--rouge); font-size: 13px; font-weight: 600; margin-left: 8px; display: none; }
   .bulle { background: #d9fdd3; color: #111b21; border-radius: 10px 10px 10px 2px; padding: 10px 12px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.12); max-height: 520px; overflow: auto; }
   .bulle a { color: #027eb5; }
+  .onglets { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; overflow-x: auto; background: var(--fond); padding: 8px 0 10px; margin: -6px 0 12px; scrollbar-width: none; }
+  .onglets button { flex: 1 0 auto; background: #fff; color: #1b1e2b; border: 1.5px solid var(--trait); border-radius: 10px; padding: 10px 12px; font-size: 14px; white-space: nowrap; }
+  @media (max-width: 560px) {
+    .onglets { gap: 3px; }
+    .onglets button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; font-size: 11.5px; }
+    .onglets button .ic { font-size: 18px; line-height: 1; }
+  }
+  .onglets button[aria-selected="true"] { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+  section[data-onglet] { display: none; }
+  section[data-onglet].actif { display: block; }
+  .intro { margin: 0 0 10px; font-size: 14px; color: #3b4054; }
+  .deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .bloc-img { border: 1px solid var(--trait); border-radius: 12px; padding: 12px 14px; }
+  .bloc-img h3 { margin: 0 0 6px; font-size: 16px; }
+  .bloc-img h3 small { font-weight: 500; color: var(--doux); font-size: 12.5px; margin-left: 4px; }
+  .date-mini { width: auto !important; padding: 6px 8px !important; font-size: 14px !important; }
+  .zone-img img { width: 100%; display: block; margin: 12px 0 0; border-radius: 10px; border: 1px solid var(--trait); }
+  .gym { border-top: 1px solid var(--trait); padding: 10px 0; }
+  .gym:first-child { border-top: 0; }
+  .gym summary { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: #1b1e2b; font-weight: 700; list-style: none; }
+  .gym summary::-webkit-details-marker { display: none; }
+  .gym summary small { display: block; font-weight: 500; color: var(--doux); font-size: 12.5px; }
+  .etat { flex: none; font-size: 11.5px; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
+  .etat.ok { background: #e5f5ec; color: var(--vert); } .etat.non { background: #fff4e5; color: #9a5b00; }
+  .gym textarea { min-height: 64px; }
+  .lien-btn { text-decoration: none; }
   details summary { cursor: pointer; font-weight: 600; color: var(--bleu); }
 </style>
 </head>
@@ -71,7 +97,14 @@
 </section>
 
 <div id="espace" hidden>
-<section>
+<nav class="onglets" role="tablist">
+  <button data-onglet="equipes" role="tab"><span class="ic">👥</span> Équipes</button>
+  <button data-onglet="actus" role="tab"><span class="ic">📰</span> Actus</button>
+  <button data-onglet="gymnases" role="tab"><span class="ic">📍</span> Gymnases</button>
+  <button data-onglet="partage" role="tab"><span class="ic">🖼️</span> Partage</button>
+  <button data-onglet="reglages" role="tab"><span class="ic">⚙️</span> Réglages</button>
+</nav>
+<section data-onglet="equipes">
   <h2>Équipes suivies <span class="modif" id="modif-equipes">● non enregistré</span></h2>
   <div id="liste-equipes"></div>
   <details style="margin-top:12px" id="form-eq">
@@ -99,7 +132,7 @@
   <div class="actions"><button id="enregistrer-equipes">💾 Enregistrer les équipes</button></div>
 </section>
 
-<section>
+<section data-onglet="actus">
   <h2>Actus <span class="modif" id="modif-news">● non enregistré</span></h2>
   <div id="liste-news"></div>
   <details style="margin-top:12px" id="form-news">
@@ -122,43 +155,52 @@
   <div class="actions"><button id="enregistrer-news">💾 Enregistrer les actus</button></div>
 </section>
 
-<section>
-  <h2>📣 Message WhatsApp</h2>
-  <p style="margin:0 0 6px;font-size:14px">Prépare le message avec les résultats et les prochains matchs, puis copie-le ou envoie-le directement.</p>
-  <label>Résultats à afficher</label>
-  <label class="case"><input type="radio" name="wa-mode" value="dernier" checked> Le dernier match joué de chaque équipe</label>
-  <label class="case"><input type="radio" name="wa-mode" value="periode"> Tous les matchs joués depuis le… <input id="wa-depuis" type="date" style="width:auto;padding:6px 8px;font-size:14px"></label>
-  <label for="wa-jusqua">Prochains matchs jusqu'au</label><input id="wa-jusqua" type="date">
-  <label class="case"><input id="wa-classement" type="checkbox" checked> Afficher le classement de chaque équipe</label>
-  <label class="case"><input id="wa-sets" type="checkbox" checked> Afficher le score de chaque set</label>
-  <label class="case"><input id="wa-epingle" type="checkbox" checked> Rappeler les actus épinglées</label>
-  <label class="case"><input id="wa-lien" type="checkbox" checked> Ajouter le lien du site</label>
-  <div class="actions"><button id="wa-generer">✨ Générer le message</button></div>
-  <div id="wa-zone" hidden>
-    <label>Aperçu</label>
-    <div id="wa-apercu" class="bulle"></div>
-    <details style="margin-top:10px"><summary>✏️ Modifier le texte avant l'envoi</summary>
-      <textarea id="wa-texte" style="min-height:260px;font-family:ui-monospace,monospace;font-size:13px;margin-top:8px"></textarea>
-    </details>
-    <div class="actions"><button id="wa-copier">📋 Copier</button><button id="wa-envoyer" style="background:#25d366;color:#04260f">Ouvrir WhatsApp</button></div>
-    <div class="aide">Sur ordinateur, « Copier » puis colle dans ton groupe ou ta communauté : c'est le plus fiable.</div>
-  </div>
-  <div style="border-top:1px solid var(--trait);margin-top:16px;padding-top:12px">
-    <label style="margin-top:0">🖼️ Visuel à partager</label>
-    <div class="aide" style="margin-bottom:8px">Une image avec le bandeau, le dernier résultat et le prochain match de chaque équipe (mêmes réglages de résultats que le message).</div>
-    <div class="actions" style="margin-top:0"><button id="img-generer">🖼️ Générer l'image</button></div>
-    <div id="img-zone" hidden>
-      <img id="img-apercu" alt="Visuel des résultats" style="width:100%;max-width:420px;display:block;margin:12px 0 0;border-radius:10px;border:1px solid var(--trait)">
-      <div class="actions"><button id="img-partager" style="background:#25d366;color:#04260f" hidden>📤 Partager</button><a id="img-telecharger" download="veec-loisirs.png"><button type="button" class="second">⬇️ Télécharger</button></a></div>
-      <div class="aide">Sur téléphone, « Partager » puis WhatsApp. Sur ordinateur, télécharge l'image et glisse-la dans WhatsApp Web, puis envoie le message texte juste après.</div>
-    </div>
-  </div>
+<section data-onglet="gymnases">
+  <h2>Carnet des gymnases <span class="modif" id="modif-gymnases">● non enregistré</span></h2>
+  <p class="intro">Tous les gymnases des matchs de tes équipes apparaissent ici automatiquement. Renseigne l'adresse (et si besoin des infos utiles : parking, entrée, code…) : elles s'affichent dans la fiche « 📍 Gymnase » de l'agenda.</p>
+  <label class="case" style="margin:0 0 6px"><input id="g-filtre" type="checkbox"> Afficher seulement les gymnases à compléter</label>
+  <div id="liste-gymnases"></div>
+  <div class="actions"><button id="enregistrer-gymnases">💾 Enregistrer les gymnases</button></div>
 </section>
 
-<section>
+<section data-onglet="partage">
+  <h2>Images à partager sur WhatsApp</h2>
+  <div class="deux">
+    <div class="bloc-img">
+      <h3>🏆 Résultats <small>à publier le samedi</small></h3>
+      <label class="case"><input type="radio" name="r-mode" value="periode" checked> Matchs joués depuis le <input id="r-depuis" type="date" class="date-mini"></label>
+      <label class="case"><input type="radio" name="r-mode" value="dernier"> Le dernier match de chaque équipe</label>
+      <label class="case"><input id="r-classement" type="checkbox" checked> Afficher la place au classement</label>
+      <div class="actions"><button data-generer="resultats">🖼️ Générer l'image des résultats</button></div>
+      <div class="zone-img" id="zone-resultats" hidden>
+        <img alt="Image des résultats">
+        <div class="actions"><button class="partager" style="background:#25d366;color:#04260f" hidden>📤 Partager</button><a class="telecharger" download><button type="button" class="second">⬇️ Télécharger</button></a></div>
+      </div>
+    </div>
+    <div class="bloc-img">
+      <h3>📅 Semaine à venir <small>à publier le dimanche soir</small></h3>
+      <div class="grille">
+        <div><label for="s-du">Du</label><input id="s-du" type="date"></div>
+        <div><label for="s-au">Au</label><input id="s-au" type="date"></div>
+      </div>
+      <label class="case"><input id="s-gymnase" type="checkbox" checked> Afficher le gymnase</label>
+      <div class="actions"><button data-generer="semaine">🖼️ Générer l'image de la semaine</button></div>
+      <div class="zone-img" id="zone-semaine" hidden>
+        <img alt="Image de la semaine à venir">
+        <div class="actions"><button class="partager" style="background:#25d366;color:#04260f" hidden>📤 Partager</button><a class="telecharger" download><button type="button" class="second">⬇️ Télécharger</button></a></div>
+      </div>
+    </div>
+  </div>
+  <div class="aide" style="margin-top:12px">Sur téléphone, « Partager » puis WhatsApp. Sur ordinateur, télécharge l'image puis glisse-la dans WhatsApp Web.</div>
+</section>
+
+<section data-onglet="reglages">
   <h2>Résultats</h2>
-  <p style="margin:0 0 4px;font-size:14px">Les résultats se mettent à jour tout seuls chaque soir et chaque matin. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
+  <p class="intro">Les résultats se mettent à jour tout seuls vers 23h45 et 7h15. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
   <div class="actions"><button id="maj">🔄 Mettre à jour les résultats maintenant</button></div>
+  <h2 style="margin-top:22px">Connexion</h2>
+  <p class="intro" id="info-connexion"></p>
+  <div class="actions"><a href="./" class="lien-btn"><button type="button" class="second">← Voir le site</button></a><button class="danger" id="deconnecter">Se déconnecter et oublier le jeton</button></div>
 </section>
 </div>
 </main>
@@ -168,7 +210,7 @@
 const $ = id => document.getElementById(id);
 const CFG_CLE = "veec-admin";
 let cfg = JSON.parse(localStorage.getItem(CFG_CLE) || "{}");
-let equipes = [], news = [], sha = {}, edition = null;
+let equipes = [], news = [], gymnases = [], sha = {}, edition = null;
 // Ordre d'affichage : championnat 4x4 (poules L4…) puis 6x6 (poules L6…), puis nom officiel (1, 2, … 10)
 const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
 const ordreEq = (a, b) => (!!a.coupe - !!b.coupe) || (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
@@ -213,11 +255,25 @@ $("connecter").onclick = async () => {
     statut("Connexion…", "", 0);
     [equipes, news] = await Promise.all([lireJson("data/equipes.json"), lireJson("data/news.json")]);
     localStorage.setItem(CFG_CLE, JSON.stringify(cfg));
-    $("espace").hidden = false;
-    afficherEquipes(); afficherNews(); resetFormEq(); statut("Connecté ✔", "ok");
+    gymnases = await lireJson("data/gymnases.json").catch(() => { delete sha["data/gymnases.json"]; return []; });
+    $("espace").hidden = false; $("sec-connexion").hidden = true;
+    $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil.`;
+    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages();
+    ouvrirOnglet(localStorage.getItem("veec-admin-onglet") || "equipes");
+    chargerResultats().then(afficherGymnases).catch(() => afficherGymnases());
+    statut("Connecté ✔", "ok");
   } catch (e) { statut("Connexion impossible : " + e.message, "err", 6000); }
 };
-$("oublier").onclick = () => { localStorage.removeItem(CFG_CLE); $("jeton").value = ""; $("espace").hidden = true; statut("Jeton effacé de cet appareil."); };
+const oublier = () => { localStorage.removeItem(CFG_CLE); $("jeton").value = ""; $("espace").hidden = true; $("sec-connexion").hidden = false; statut("Jeton effacé de cet appareil."); };
+$("oublier").onclick = oublier;
+$("deconnecter").onclick = () => { if (confirm("Se déconnecter et effacer le jeton de cet appareil ?")) oublier(); };
+function ouvrirOnglet(nom) {
+  if (!document.querySelector(`section[data-onglet="${nom}"]`)) nom = "equipes";
+  document.querySelectorAll("section[data-onglet]").forEach(x => x.classList.toggle("actif", x.dataset.onglet === nom));
+  document.querySelectorAll(".onglets button").forEach(b => b.setAttribute("aria-selected", b.dataset.onglet === nom));
+  try { localStorage.setItem("veec-admin-onglet", nom); } catch {}
+}
+document.querySelector(".onglets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { ouvrirOnglet(b.dataset.onglet); window.scrollTo({ top: 0 }); } });
 
 // ---------- Équipes ----------
 function afficherEquipes() {
@@ -390,7 +446,7 @@ $("maj").onclick = async () => {
 };
 window.addEventListener("beforeunload", e => { if ([...document.querySelectorAll(".modif")].some(m => m.style.display === "inline")) e.preventDefault(); });
 
-// ---------- Message WhatsApp ----------
+// ---------- Outils communs ----------
 const JOURS_L = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const MOIS_L = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
@@ -413,105 +469,6 @@ const setsNous = m => !m.detail ? [] : m.detail.split(",").map(x => x.trim().spl
   .filter(p => p.length === 2 && !p.some(isNaN)).map(([a, b]) => m.dom ? [a, b] : [b, a]);
 const setsTexte = m => setsNous(m).map(([a, b]) => a > b ? `*${a}*-${b}` : `${a}-*${b}*`).join("  ·  ");
 const SEP = "━━━━━━━━━━━━━━";
-(() => { const a = new Date(); $("wa-depuis").onfocus = () => document.querySelector('input[name="wa-mode"][value="periode"]').checked = true; $("wa-depuis").value = isoLocal(new Date(a.getTime() - 7 * 864e5)); $("wa-jusqua").value = isoLocal(new Date(a.getTime() + 14 * 864e5)); })();
-
-function construireMessage(resultats) {
-  const depuis = new Date($("wa-depuis").value + "T00:00"), jusqua = new Date($("wa-jusqua").value + "T23:59");
-  const auj = new Date(); auj.setHours(0, 0, 0, 0);
-  const eqs = equipes.filter(e => e.actif !== false).sort(ordreEq);
-  const tous = [];
-  for (const eq of eqs) {
-    const r = resultats.equipes?.[eq.id] || {};
-    const c = (r.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
-    for (const m of r.matchs || []) {
-      const dom = norm(m.domicile) === norm(eq.nomFFVB);
-      tous.push({ ...m, eq, c, dom, adv: joli(dom ? m.exterieur : m.domicile), nos: dom ? m.setsDom : m.setsExt, leurs: dom ? m.setsExt : m.setsDom,
-                  quand: new Date(`${m.date}T${m.heure || "20:00"}:00`) });
-    }
-  }
-  const nomEq = eq => `*${eq.nom}*${eq.coupe ? " 🏆" : ""}${eq.surnom ? ` · _${eq.surnom}_` : ""}`;
-  const L = [`🏐 *VEEC VOLLEY LOISIRS* 🏐`, `_Le point du ${jourLong(new Date())}_`];
-
-  const modeDernier = document.querySelector('input[name="wa-mode"]:checked').value === "dernier";
-  let res;
-  if (modeDernier) {
-    const codes = new Set(eqs.map(eq => tous.filter(m => m.eq.id === eq.id && m.joue).sort((a, b) => b.quand - a.quand)[0]?.code).filter(Boolean));
-    res = tous.filter(m => m.joue && codes.has(m.code)).sort((a, b) => eqs.indexOf(a.eq) - eqs.indexOf(b.eq));
-  } else res = tous.filter(m => m.joue && m.quand >= depuis).sort((a, b) => a.quand - b.quand);
-  if (res.length) {
-    L.push("", SEP, modeDernier ? "🏆 *DERNIERS RÉSULTATS*" : "🏆 *RÉSULTATS*", SEP);
-    const estDerby = m => eqs.some(e => e.id !== m.eq.id && norm(e.nomFFVB) === norm(m.dom ? m.exterieur : m.domicile));
-    const vus = new Set();
-    for (const m of res) {
-      if (vus.has(m.code)) continue; vus.add(m.code);
-      const derby = estDerby(m);
-      if (derby) {
-        const d = res.filter(x => x.code === m.code).find(x => x.dom) || m;
-        L.push("", `⚔️ *DERBY VEEC*`, `      *${d.eq.nom}* ${d.nos} – ${d.leurs} *${d.adv}*`);
-        if ($("wa-sets").checked && d.detail) L.push(`      🏐 ${setsTexte(d)}`);
-        L.push(`      🗓 ${jourCourt(d.quand)}`);
-        continue;
-      }
-      const v = m.nos > m.leurs;
-      L.push("", `${v ? "✅" : "❌"} ${nomEq(m.eq)}`);
-      L.push(`      ${v ? `*${m.nos} – ${m.leurs}*` : `${m.nos} – ${m.leurs}`} contre ${m.adv}`);
-      if ($("wa-sets").checked && m.detail) L.push(`      🏐 ${setsTexte(m)}`);
-      L.push(`      🗓 ${jourCourt(m.quand)}${$("wa-classement").checked && m.c ? `  ·  📊 ${m.c.rang}${m.c.rang === 1 ? "er" : "e"} · ${m.c.points} pts` : ""}`);
-    }
-    const horsDerby = res.filter(m => !estDerby(m));
-    const nv = horsDerby.filter(m => m.nos > m.leurs).length, nd = horsDerby.length - nv;
-    if (horsDerby.length) L.push("", `${nv >= nd ? "💪" : "🙌"} Bilan : *${nv} victoire${nv > 1 ? "s" : ""}* · ${nd} défaite${nd > 1 ? "s" : ""}`);
-  }
-
-  const aVenir = tous.filter(m => !m.joue && m.quand >= auj && m.quand <= jusqua).sort((a, b) => a.quand - b.quand);
-  if (aVenir.length) {
-    L.push("", SEP, "📅 *PROCHAINS MATCHS*", SEP);
-    let jour = ""; const vusV = new Set();
-    for (const m of aVenir) {
-      if (vusV.has(m.code)) continue; vusV.add(m.code);
-      const j = jourLong(m.quand);
-      if (j !== jour) { L.push("", `*${cap(j)}*`); jour = j; }
-      L.push(`${m.dom ? "🏠" : "🚗"} ${heureH(m.heure)} · *${m.eq.nom}*${m.eq.coupe ? " 🏆" : ""} 🆚 ${m.adv}`);
-      if (m.gymnase) L.push(`      📍 ${joli(m.gymnase)}`);
-    }
-    L.push("", "_🏠 à domicile · 🚗 à l'extérieur_");
-  }
-  if (!res.length) L.splice(2, 0, "", modeDernier ? "_Aucun match joué pour l'instant._" : "_Aucun match joué depuis le " + jourLong(depuis) + "._");
-
-  const ep = news.filter(n => n.epingle);
-  if ($("wa-epingle").checked && ep.length) {
-    L.push("", SEP, "📌 *À NE PAS MANQUER*", SEP);
-    ep.forEach(n => L.push(`• *${n.titre}*`));
-  }
-  if ($("wa-lien").checked) {
-    // Adresse du site public = dossier de la page admin, quel que soit le nom de ce fichier
-    const url = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
-    L.push("", "👉 Résultats, agenda et classements :", url);
-  }
-  L.push("", "Allez le VEEC ! 💙💛");
-  return L.join("\n");
-}
-function apercu(txt) {
-  const e = txt.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  return e.replace(/(^|[\s(\-])\*([^*\n]+?)\*/g, "$1<b>$2</b>").replace(/(^|[\s(·])_([^_\n]+)_/g, "$1<i>$2</i>")
-          .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-}
-$("wa-generer").onclick = async () => {
-  try {
-    $("wa-generer").disabled = true; statut("Lecture des derniers résultats…", "", 0);
-    const resultats = await lireJson("data/resultats.json");
-    const t = construireMessage(resultats);
-    $("wa-texte").value = t; $("wa-apercu").innerHTML = apercu(t); $("wa-zone").hidden = false;
-    statut("Message prêt ✔", "ok"); $("wa-zone").scrollIntoView({ behavior: "smooth", block: "start" });
-  } catch (e) { statut("Impossible de lire les résultats : " + e.message, "err", 6000); }
-  finally { $("wa-generer").disabled = false; }
-};
-$("wa-texte").addEventListener("input", () => $("wa-apercu").innerHTML = apercu($("wa-texte").value));
-$("wa-copier").onclick = async () => {
-  try { await navigator.clipboard.writeText($("wa-texte").value); statut("Copié ✔ Colle-le dans WhatsApp.", "ok"); }
-  catch { $("wa-texte").closest("details").open = true; $("wa-texte").select(); statut("Sélectionne le texte et copie-le (Ctrl+C).", "err"); }
-};
-$("wa-envoyer").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent($("wa-texte").value); };
 
 // ---------- Visuel (image) ----------
 let resultatsCache = null;
@@ -521,44 +478,60 @@ function arrondi(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h
 function ajuster(ctx, txt, max) { if (ctx.measureText(txt).width <= max) return txt; while (txt.length > 1 && ctx.measureText(txt + "…").width > max) txt = txt.slice(0, -1); return txt.trim() + "…"; }
 const POLICE = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-function donneesVisuel(resultats) {
+function tousLesMatchs(resultats) {
   const eqs = equipes.filter(e => e.actif !== false).sort(ordreEq);
-  const auj = new Date(); auj.setHours(0, 0, 0, 0);
   const tous = [];
   for (const eq of eqs) {
+    const cl = resultats.equipes?.[eq.id]?.classement || [];
+    const c = cl.find(x => norm(x.equipe) === norm(eq.nomFFVB));
     for (const m of resultats.equipes?.[eq.id]?.matchs || []) {
       const dom = norm(m.domicile) === norm(eq.nomFFVB);
-      tous.push({ ...m, eq, dom, adv: joli(dom ? m.exterieur : m.domicile), nos: dom ? m.setsDom : m.setsExt, leurs: dom ? m.setsExt : m.setsDom,
+      tous.push({ ...m, eq, c, dom, adv: joli(dom ? m.exterieur : m.domicile), nos: dom ? m.setsDom : m.setsExt, leurs: dom ? m.setsExt : m.setsDom,
                   quand: new Date(`${m.date}T${m.heure || "20:00"}:00`) });
     }
   }
+  return { eqs, tous };
+}
+function donneesResultats(resultats) {
+  const { eqs, tous } = tousLesMatchs(resultats);
   const estNous = nom => eqs.find(e => norm(e.nomFFVB) === norm(nom));
-  const modeDernier = document.querySelector('input[name="wa-mode"]:checked').value === "dernier";
+  const modeDernier = document.querySelector('input[name="r-mode"]:checked').value === "dernier";
+  const depuis = new Date($("r-depuis").value + "T00:00");
   let res;
   if (modeDernier) res = eqs.map(eq => tous.filter(m => m.eq.id === eq.id && m.joue).sort((a, b) => b.quand - a.quand)[0]).filter(Boolean);
-  else res = tous.filter(m => m.joue && m.quand >= new Date($("wa-depuis").value + "T00:00")).sort((a, b) => a.quand - b.quand);
+  else res = tous.filter(m => m.joue && m.quand >= depuis).sort((a, b) => (eqs.indexOf(a.eq) - eqs.indexOf(b.eq)) || (a.quand - b.quand));
   // derbys : une seule ligne, vue de l'équipe qui reçoit
-  const vus = new Set(), lignesRes = [];
+  const vus = new Set(), lignes = [];
   for (const m of res) {
     if (vus.has(m.code)) continue; vus.add(m.code);
     const autre = estNous(m.dom ? m.exterieur : m.domicile);
     if (autre && autre.id !== m.eq.id) {
       const d = m.dom ? m : tous.find(x => x.code === m.code && x.dom) || m;
-      lignesRes.push({ derby: true, m: d, autre: m.dom ? autre : m.eq });
-    } else lignesRes.push({ m });
+      lignes.push({ derby: true, m: d, autre: m.dom ? autre : m.eq });
+    } else lignes.push({ m });
   }
-  const vusP = new Set();
-  const prochains = eqs.map(eq => tous.filter(m => m.eq.id === eq.id && !m.joue && m.quand >= auj).sort((a, b) => a.quand - b.quand)[0])
-    .filter(Boolean).filter(m => !vusP.has(m.code) && vusP.add(m.code)).sort((a, b) => a.quand - b.quand);
-  return { lignesRes: lignesRes.slice(0, 10), prochains: prochains.slice(0, 8), modeDernier };
+  const sous = modeDernier ? "Le dernier match de chaque équipe" : `Matchs joués depuis le ${jourLong(depuis)}`;
+  return { lignes: lignes.slice(0, 12), sous };
+}
+function donneesSemaine(resultats) {
+  const { tous } = tousLesMatchs(resultats);
+  const du = new Date($("s-du").value + "T00:00"), au = new Date($("s-au").value + "T23:59");
+  const vus = new Set();
+  const lignes = tous.filter(m => !m.joue && m.quand >= du && m.quand <= au).sort((a, b) => a.quand - b.quand)
+    .filter(m => !vus.has(m.code) && vus.add(m.code));
+  const jc = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
+  return { lignes: lignes.slice(0, 14), sous: `Du ${jc(du)} au ${jc(au)}` };
 }
 
-async function dessinerVisuel(resultats) {
-  const { lignesRes, prochains, modeDernier } = donneesVisuel(resultats);
+async function dessinerVisuel(resultats, type) {
+  const estRes = type === "resultats";
+  const { lignes, sous } = estRes ? donneesResultats(resultats) : donneesSemaine(resultats);
+  const lignesRes = estRes ? lignes : [], prochains = estRes ? [] : lignes;
+  const avecGym = !estRes && $("s-gymnase").checked, avecRang = estRes && $("r-classement").checked;
   const W = 1080, P = 52, HB = Math.round(W * 538 / 1600);
-  const hRes = 150, hPro = 100, gap = 14;
-  const H = HB + 90 + (lignesRes.length ? 70 + lignesRes.length * (hRes + gap) : 0) + (prochains.length ? 80 + prochains.length * (hPro + gap) : 0)
-          + (!lignesRes.length && !prochains.length ? 120 : 0) + 150;
+  const hRes = 150, hPro = avecGym ? 124 : 100, gap = 14;
+  const H = HB + 130 + (lignesRes.length ? 40 + lignesRes.length * (hRes + gap) : 0) + (prochains.length ? 40 + prochains.length * (hPro + gap) : 0)
+          + (!lignes.length ? 140 : 0) + 150;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = Math.max(H, 1080);
   const c = cv.getContext("2d");
   c.fillStyle = "#08090c"; c.fillRect(0, 0, W, cv.height);
@@ -570,10 +543,12 @@ async function dessinerVisuel(resultats) {
   // bande bleu/jaune
   c.fillStyle = "#1a3fb0"; c.fillRect(0, HB, W, 6); c.fillStyle = "#f5c400"; c.fillRect(W * .3, HB, W * .4, 6);
 
-  let y = HB + 66;
+  let y = HB + 70;
   c.textBaseline = "alphabetic"; c.textAlign = "left";
-  c.fillStyle = "#ffffff"; c.font = `800 38px ${POLICE}`;
-  c.fillText("Le point du " + jourLong(new Date()), P, y);
+  c.fillStyle = "#ffffff"; c.font = `900 46px ${POLICE}`;
+  c.fillText(estRes ? "Les résultats" : "La semaine à venir", P, y);
+  c.fillStyle = "#9aa1b5"; c.font = `500 26px ${POLICE}`; c.fillText(sous, P, y + 40);
+  y += 30;
 
   const titre = t => { y += 70; c.fillStyle = "#f5c400"; c.font = `800 26px ${POLICE}`; if ("letterSpacing" in c) c.letterSpacing = "3px";
     c.fillText(t.toUpperCase(), P, y); const w = c.measureText(t.toUpperCase()).width; if ("letterSpacing" in c) c.letterSpacing = "0px";
@@ -616,7 +591,7 @@ async function dessinerVisuel(resultats) {
   };
 
   if (lignesRes.length) {
-    titre(modeDernier ? "Derniers résultats" : "Résultats");
+    y += 46;
     for (const l of lignesRes) {
       const m = l.m, x = P + 36, max = W - 2 * P - 36 - 190;
       if (l.derby) {
@@ -634,7 +609,10 @@ async function dessinerVisuel(resultats) {
           c.fillText(ajuster(c, m.eq.surnom, max - wn - 14), x + wn + 14, y + 46); }
         c.fillStyle = "#9aa1b5"; c.font = `500 25px ${POLICE}`; c.fillText(ajuster(c, `contre ${m.adv} · ${jc(m.quand)}`, max), x, y + 84);
         dessinerSets(m, x, y + 126);
-        pastille(`${v ? "V" : "D"} ${m.nos}-${m.leurs}`, W - P - 26, y + hRes / 2, v ? "rgba(53,199,122,.18)" : "rgba(224,35,78,.2)", v ? "#35c77a" : "#ff5c80");
+        pastille(`${v ? "V" : "D"} ${m.nos}-${m.leurs}`, W - P - 26, y + (avecRang && m.c ? 58 : hRes / 2), v ? "rgba(53,199,122,.18)" : "rgba(224,35,78,.2)", v ? "#35c77a" : "#ff5c80");
+        if (avecRang && m.c) { const cr = ["", "#f5c400", "#d7dde8", "#d98a4e"][m.c.rang] || "#9aa1b5";
+          c.textAlign = "center"; c.fillStyle = cr; c.font = `800 ${m.c.rang <= 3 ? 24 : 21}px ${POLICE}`;
+          c.fillText(`${m.c.rang}${m.c.rang === 1 ? "er" : "e"} · ${m.c.points} pts`, W - P - 26 - 75, y + 120); c.textAlign = "left"; }
       }
       y += hRes + gap;
     }
@@ -642,11 +620,11 @@ async function dessinerVisuel(resultats) {
   }
 
   if (prochains.length) {
-    y += 10; titre("Prochains matchs");
+    y += 46;
     for (const m of prochains) {
       carte(hPro, m.eq.couleur);
       const d = m.quand, bx = P + 30, bw = 92;
-      arrondi(c, bx, y + 12, bw, hPro - 24, 12); c.fillStyle = "#1b1e27"; c.fill();
+      arrondi(c, bx, y + 12, bw, 76, 12); c.fillStyle = "#1b1e27"; c.fill();
       c.textAlign = "center"; c.fillStyle = "#9aa1b5"; c.font = `800 17px ${POLICE}`; c.fillText(JOURS_L[d.getDay()].slice(0, 3).toUpperCase(), bx + bw / 2, y + 36);
       c.fillStyle = "#fff"; c.font = `900 34px ${POLICE}`; c.fillText(String(d.getDate()), bx + bw / 2, y + 70);
       c.fillStyle = "#9aa1b5"; c.font = `800 15px ${POLICE}`; c.fillText(MOIS_C[d.getMonth()].toUpperCase(), bx + bw / 2, y + 88); c.textAlign = "left";
@@ -657,13 +635,14 @@ async function dessinerVisuel(resultats) {
       if (m.eq.surnom && max - wn - 12 > 60) { c.font = `italic 600 22px ${POLICE}`; c.fillStyle = "#f5c400";
         c.fillText(ajuster(c, m.eq.surnom, max - wn - 12), x + wn + 12, y + 44); }
       c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.fillText(ajuster(c, `vs ${m.adv}`, max), x, y + 78);
+      if (avecGym && m.gymnase) { c.fillStyle = "#7d8396"; c.font = `500 21px ${POLICE}`; c.fillText(ajuster(c, `📍 ${joli(m.gymnase)}`, max + 120), x, y + 108); }
       pastille(m.dom ? "DOM" : "EXT", W - P - 26, y + 38, m.dom ? "rgba(47,107,255,.25)" : "rgba(255,255,255,.12)", m.dom ? "#9db8ff" : "#d0d4df", 24, 110, 42);
       c.fillStyle = "#fff"; c.font = `800 24px ${POLICE}`; c.textAlign = "center"; c.fillText(heureH(m.heure), W - P - 26 - 55, y + 84); c.textAlign = "left";
       y += hPro + gap;
     }
     y -= gap;
   }
-  if (!lignesRes.length && !prochains.length) { y += 90; c.fillStyle = "#9aa1b5"; c.font = `500 30px ${POLICE}`; c.fillText("Pas de match à afficher pour le moment.", P, y); }
+  if (!lignes.length) { y += 110; c.fillStyle = "#9aa1b5"; c.font = `500 30px ${POLICE}`; c.fillText(estRes ? "Aucun match joué sur cette période." : "Aucun match prévu sur cette période.", P, y); }
 
   // pied
   const url = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
@@ -674,24 +653,78 @@ async function dessinerVisuel(resultats) {
   return cv;
 }
 
-let fichierImage = null;
-$("img-generer").onclick = async () => {
+const fichiersImages = {};
+async function genererImage(type) {
+  const bouton = document.querySelector(`[data-generer="${type}"]`), zone = $("zone-" + type);
   try {
-    $("img-generer").disabled = true; statut("Création de l'image…", "", 0);
-    const cv = await dessinerVisuel(await chargerResultats());
+    bouton.disabled = true; statut("Création de l'image…", "", 0);
+    const cv = await dessinerVisuel(await chargerResultats(), type);
     const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const url = URL.createObjectURL(blob);
-    $("img-apercu").src = url; $("img-telecharger").href = url;
-    const d = new Date(); $("img-telecharger").download = `veec-loisirs-${isoLocal(d)}.png`;
-    fichierImage = new File([blob], `veec-loisirs-${isoLocal(d)}.png`, { type: "image/png" });
-    $("img-partager").hidden = !(navigator.canShare && navigator.canShare({ files: [fichierImage] }));
-    $("img-zone").hidden = false; statut("Image prête ✔", "ok");
+    const url = URL.createObjectURL(blob), nom = `veec-${type === "resultats" ? "resultats" : "semaine"}-${isoLocal(new Date())}.png`;
+    zone.querySelector("img").src = url;
+    const a = zone.querySelector(".telecharger"); a.href = url; a.download = nom;
+    fichiersImages[type] = new File([blob], nom, { type: "image/png" });
+    zone.querySelector(".partager").hidden = !(navigator.canShare && navigator.canShare({ files: [fichiersImages[type]] }));
+    zone.hidden = false; statut("Image prête ✔", "ok");
   } catch (e) { statut("Impossible de créer l'image : " + e.message, "err", 6000); }
-  finally { $("img-generer").disabled = false; }
-};
-$("img-partager").onclick = async () => {
-  try { await navigator.share({ files: [fichierImage], text: $("wa-texte").value || undefined }); }
+  finally { bouton.disabled = false; }
+}
+document.querySelectorAll("[data-generer]").forEach(b => b.onclick = () => genererImage(b.dataset.generer));
+["resultats", "semaine"].forEach(type => $("zone-" + type).querySelector(".partager").onclick = async () => {
+  try { await navigator.share({ files: [fichiersImages[type]] }); }
   catch (e) { if (e.name !== "AbortError") statut("Partage impossible, utilise « Télécharger ».", "err"); }
+});
+function initDatesImages() {
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  // résultats : depuis le dimanche précédent ; semaine : du lendemain (lundi si on est dimanche) sur 7 jours
+  const depuis = new Date(auj); depuis.setDate(auj.getDate() - (auj.getDay() || 7));
+  const du = new Date(auj); du.setDate(auj.getDate() + (auj.getDay() === 0 ? 1 : 0));
+  const au = new Date(du); au.setDate(du.getDate() + 6);
+  $("r-depuis").value = isoLocal(depuis); $("s-du").value = isoLocal(du); $("s-au").value = isoLocal(au);
+}
+$("r-depuis").addEventListener("focus", () => document.querySelector('input[name="r-mode"][value="periode"]').checked = true);
+
+// ---------- Gymnases ----------
+function listeGymnases() {
+  const res = resultatsCache?.equipes || {};
+  const vus = new Map();
+  for (const g of gymnases) vus.set(norm(g.nom), { ...g, hotes: new Set(), nb: 0 });
+  for (const e of Object.values(res)) for (const m of e.matchs || []) {
+    if (!m.gymnase) continue;
+    const k = norm(m.gymnase);
+    if (!vus.has(k)) vus.set(k, { nom: m.gymnase, adresse: "", infos: "", hotes: new Set(), nb: 0 });
+    const g = vus.get(k); g.hotes.add(joli(String(m.domicile || "").replace(/\s+\d+$/, ""))); g.nb++;
+  }
+  return [...vus.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+let gymAffiches = [];
+function afficherGymnases() {
+  gymAffiches = listeGymnases();
+  const filtre = $("g-filtre").checked;
+  const l = gymAffiches.map((g, i) => ({ g, i })).filter(({ g }) => !filtre || !g.adresse);
+  $("liste-gymnases").innerHTML = l.length ? l.map(({ g, i }) => `
+    <details class="gym"${!g.adresse && filtre ? " open" : ""}>
+      <summary><span>${esc(joli(g.nom))}<small>${[...g.hotes].slice(0, 3).map(esc).join(", ")}${g.nb ? ` · ${g.nb} match${g.nb > 1 ? "s" : ""}` : ""}</small></span>
+        <span class="etat ${g.adresse ? "ok" : "non"}">${g.adresse ? "✔ adresse" : "à compléter"}</span></summary>
+      <label>Adresse</label><textarea data-g="${i}" data-champ="adresse" placeholder="ex. 12 rue des Sports, 77700 Chessy">${esc(g.adresse || "")}</textarea>
+      <label>Infos utiles (facultatif)</label><textarea data-g="${i}" data-champ="infos" placeholder="Parking, entrée, code d'accès…">${esc(g.infos || "")}</textarea>
+    </details>`).join("") : `<p style="color:var(--doux)">${filtre ? "Tous les gymnases ont une adresse 👍" : "Aucun gymnase pour le moment (ils apparaissent avec les matchs)."}</p>`;
+}
+$("g-filtre").onchange = afficherGymnases;
+$("liste-gymnases").addEventListener("input", e => {
+  const t = e.target; if (!t.dataset.g) return;
+  gymAffiches[t.dataset.g][t.dataset.champ] = t.value; modifie("gymnases");
+  const g = gymAffiches[t.dataset.g], etat = t.closest(".gym").querySelector(".etat");
+  etat.className = "etat " + (g.adresse.trim() ? "ok" : "non"); etat.textContent = g.adresse.trim() ? "✔ adresse" : "à compléter";
+});
+$("enregistrer-gymnases").onclick = async () => {
+  try {
+    statut("Enregistrement…", "", 0);
+    gymnases = gymAffiches.filter(g => (g.adresse || "").trim() || (g.infos || "").trim())
+      .map(g => ({ nom: g.nom, adresse: (g.adresse || "").trim(), infos: (g.infos || "").trim() }));
+    await ecrireJson("data/gymnases.json", gymnases, "Mise à jour du carnet des gymnases");
+    modifie("gymnases", false); statut("Gymnases enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000);
+  } catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
