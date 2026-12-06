@@ -48,5 +48,15 @@
     "nom": "VOITURET",
     "adresse": "VOITURET\n7 RUE DU LIEU\nDE VAISSEAU HEBERT\n77120 COULOMMIERS",
     "infos": ""
+  },
+  {
+    "nom": "042-075",
+    "adresse": "GYMNASE GEORGES TALLIS\n11 RUE JEAN JAURES\n77100 MEAUX",
+    "infos": ""
+  },
+  {
+    "nom": "GYMNASE GEORGES TALLIS",
+    "adresse": "GYMNASE GEORGES TALLIS\n11 RUE JEAN JAURES\n77100 MEAUX",
+    "infos": ""
   }
 ]
