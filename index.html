@@ -61,6 +61,8 @@
   .news .photo img { display: block; width: 100%; max-height: 520px; object-fit: cover; }
   .news p { margin: 0; white-space: pre-line; color: #d9dce6; }
   .news a { color: var(--jaune); }
+  .news p b { color: #fff; }
+  .news a.vers-onglet { font-weight: 700; text-decoration: none; border-bottom: 1.5px solid rgba(245,196,0,.5); }
   .match { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; }
   .jour { text-align: center; background: var(--carte2); border-radius: 10px; padding: 6px 0; line-height: 1.1; }
   .jour b { display: block; font-size: 22px; color: #fff; }
@@ -265,8 +267,13 @@ const nomEqTexte = eq => (eq.coupe ? "🏆 " : "") + eq.nom + (eq.surnom ? ` (${
 // Sets vus de notre équipe (notre score en premier) : [[25, 13], [22, 25], …]
 const setsNous = m => !m.detail ? [] : m.detail.split(",").map(x => x.trim().split(":").map(Number))
   .filter(p => p.length === 2 && !p.some(isNaN)).map(([a, b]) => m.dom ? [a, b] : [b, a]);
+// Texte des actus : liens cliquables, **gras**, _italique_, et [Agenda] / [Résultats] / [Classement] vers les onglets
 function lienner(txt) {
-  return esc(txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return esc(txt)
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,!?]|$)/gm, "$1<i>$2</i>")
+    .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, (_, o) => `<a class="vers-onglet" href="#${o === "Résultats" ? "resultats" : o.toLowerCase()}">${o}</a>`);
 }
 
 function tousLesMatchs() {
