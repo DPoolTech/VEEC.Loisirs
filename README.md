@@ -6,8 +6,8 @@ Site des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball : actus (é
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Le site public (onglets Actus, Agenda, Résultats, Classement + bouton « Partager sur WhatsApp ») |
-| `admin.html` | Page d'admin : ajouter/masquer/supprimer une équipe, écrire/épingler des actus, lancer une mise à jour |
+| `index.html` | Le site public (onglets Actus, Agenda, Résultats, Classement ; l'accueil montre une tuile par équipe) |
+| `admin.html` | Page d'admin : équipes (surnom, capitaine, couleur), actus épinglables, message WhatsApp, mise à jour manuelle |
 | `data/equipes.json` | Liste des équipes suivies |
 | `data/news.json` | Les actus |
 | `data/resultats.json` | Généré automatiquement (ne pas modifier à la main) |
@@ -48,6 +48,16 @@ Dans `admin.html` → *Ajouter une équipe* :
 Le bouton **Modifier** permet de changer tout ça plus tard.
 
 Enregistre : le site se met à jour tout seul dans les 2 minutes. Pour la saison suivante, il suffira d'ajouter les équipes avec les nouveaux liens et de supprimer les anciennes.
+
+## Photos dans les actus
+
+Dans `admin.html`, le formulaire d'actu a un champ « Photo » : elle est réduite automatiquement puis enregistrée dans `img/news/` au moment où tu cliques « Enregistrer les actus ».
+
+## Message WhatsApp
+
+Le partage n'est disponible que dans `admin.html` (section « Message WhatsApp ») : choisis la période des résultats et des prochains matchs, coche les options, puis « Générer le message ». Tu peux retoucher le texte avant de le copier ou de l'envoyer. Les derbys entre deux équipes du club n'apparaissent qu'une fois.
+
+Le bouton « 🖼️ Générer l'image » crée un visuel (bandeau, dernier résultat et prochain match de chaque équipe) à partager sur téléphone ou à télécharger.
 
 ## Si quelque chose ne va pas
 

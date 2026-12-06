@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin – VEEC Volley Loisirs</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="VEEC Admin">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   :root { --bleu: #1f3f99; --jaune: #f5c400; --rouge: #c4204a; --fond: #f4f5f9; --trait: #e3e6ef; --doux: #5d6378; --vert: #1e8e4e; }
   * { box-sizing: border-box; }
@@ -101,6 +109,13 @@
       <div><label for="n-date">Date</label><input id="n-date" type="date"></div>
       <div><label class="case" style="margin-top:34px"><input id="n-epingle" type="checkbox"> 📌 Épingler en haut</label></div>
     </div>
+    <label for="n-image">Photo (facultatif)</label>
+    <input id="n-image" type="file" accept="image/*" style="font-size:14px">
+    <div class="aide">Elle est réduite automatiquement avant l'envoi. Tu peux prendre une photo depuis ton téléphone.</div>
+    <div id="n-image-apercu" hidden style="margin-top:8px;position:relative;max-width:320px">
+      <img id="n-image-img" alt="" style="width:100%;border-radius:10px;display:block">
+      <button type="button" class="danger" id="n-image-retirer" style="margin-top:6px">Retirer la photo</button>
+    </div>
     <div class="actions"><button id="valider-news">Ajouter l'actu</button><button class="second" id="annuler-news" hidden>Annuler</button></div>
   </details>
   <div class="actions"><button id="enregistrer-news">💾 Enregistrer les actus</button></div>
@@ -126,6 +141,16 @@
     </details>
     <div class="actions"><button id="wa-copier">📋 Copier</button><button id="wa-envoyer" style="background:#25d366;color:#04260f">Ouvrir WhatsApp</button></div>
     <div class="aide">Sur ordinateur, « Copier » puis colle dans ton groupe ou ta communauté : c'est le plus fiable.</div>
+  </div>
+  <div style="border-top:1px solid var(--trait);margin-top:16px;padding-top:12px">
+    <label style="margin-top:0">🖼️ Visuel à partager</label>
+    <div class="aide" style="margin-bottom:8px">Une image avec le bandeau, le dernier résultat et le prochain match de chaque équipe (mêmes réglages de résultats que le message).</div>
+    <div class="actions" style="margin-top:0"><button id="img-generer">🖼️ Générer l'image</button></div>
+    <div id="img-zone" hidden>
+      <img id="img-apercu" alt="Visuel des résultats" style="width:100%;max-width:420px;display:block;margin:12px 0 0;border-radius:10px;border:1px solid var(--trait)">
+      <div class="actions"><button id="img-partager" style="background:#25d366;color:#04260f" hidden>📤 Partager</button><a id="img-telecharger" download="veec-loisirs.png"><button type="button" class="second">⬇️ Télécharger</button></a></div>
+      <div class="aide">Sur téléphone, « Partager » puis WhatsApp. Sur ordinateur, télécharge l'image et glisse-la dans WhatsApp Web, puis envoie le message texte juste après.</div>
+    </div>
   </div>
 </section>
 
@@ -278,7 +303,8 @@ function afficherNews() {
   const triees = news.map((n, i) => ({ n, i })).sort((a, b) => (b.n.epingle - a.n.epingle) || String(b.n.date).localeCompare(String(a.n.date)));
   $("liste-news").innerHTML = triees.length ? triees.map(({ n, i }) => `
     <div class="item">
-      <div class="txt"><b>${esc(n.titre)}${n.epingle ? '<span class="epingle">📌 épinglée</span>' : ""}</b><small>${esc(n.date || "")} · ${esc((n.texte || "").slice(0, 90))}${(n.texte || "").length > 90 ? "…" : ""}</small></div>
+      ${n.image || imagesEnAttente[n.id] ? `<img src="${esc(imagesEnAttente[n.id] || n.image)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none">` : ""}
+      <div class="txt" style="flex:1"><b>${esc(n.titre)}${n.epingle ? '<span class="epingle">📌 épinglée</span>' : ""}</b><small>${esc(n.date || "")} · ${esc((n.texte || "").slice(0, 90))}${(n.texte || "").length > 90 ? "…" : ""}</small></div>
       <div class="btns">
         <button class="second" data-n-epingle="${i}" title="Épingler / désépingler">${n.epingle ? "Désépingler" : "📌"}</button>
         <button class="second" data-n-edit="${i}">Modifier</button>
@@ -286,7 +312,30 @@ function afficherNews() {
       </div>
     </div>`).join("") : "<p style='color:var(--doux)'>Aucune actu.</p>";
 }
+const imagesEnAttente = {};   // id de l'actu -> image (data URL) pas encore envoyée
+let imageForm = null;         // { data: dataURL } nouvelle image, ou { garder: chemin }, ou null
+function afficherImageForm() {
+  const src = imageForm?.data || imageForm?.garder;
+  $("n-image-apercu").hidden = !src; if (src) $("n-image-img").src = src;
+}
+async function reduireImage(fichier, max = 1400) {
+  const url = URL.createObjectURL(fichier);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("image illisible")); i.src = url; });
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    return cv.toDataURL("image/jpeg", 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+$("n-image").onchange = async () => {
+  const f = $("n-image").files[0]; if (!f) return;
+  try { statut("Préparation de la photo…", "", 0); imageForm = { data: await reduireImage(f) }; afficherImageForm(); statut("Photo prête ✔", "ok"); }
+  catch (e) { statut("Photo impossible à lire (format HEIC ? essaie en JPEG).", "err", 6000); }
+};
+$("n-image-retirer").onclick = () => { imageForm = null; $("n-image").value = ""; afficherImageForm(); };
 function resetFormNews() {
+  imageForm = null; $("n-image").value = ""; afficherImageForm();
   edition = null; $("n-titre").value = ""; $("n-texte").value = ""; $("n-epingle").checked = false;
   $("n-date").value = new Date().toISOString().slice(0, 10);
   $("valider-news").textContent = "Ajouter l'actu"; $("titre-form-news").textContent = "➕ Nouvelle actu"; $("annuler-news").hidden = true;
@@ -296,6 +345,9 @@ $("valider-news").onclick = () => {
   const titre = $("n-titre").value.trim();
   if (!titre) return statut("Il faut au moins un titre.", "err");
   const item = { id: edition !== null ? news[edition].id : "n" + Date.now().toString(36), titre, texte: $("n-texte").value.trim(), date: $("n-date").value, epingle: $("n-epingle").checked };
+  delete imagesEnAttente[item.id];
+  if (imageForm?.data) imagesEnAttente[item.id] = imageForm.data;
+  else if (imageForm?.garder) item.image = imageForm.garder;
   if (edition !== null) news[edition] = item; else news.push(item);
   resetFormNews(); $("form-news").open = false; afficherNews(); modifie("news"); statut("Actu prête — pense à enregistrer.");
 };
@@ -303,16 +355,26 @@ $("annuler-news").onclick = () => { resetFormNews(); $("form-news").open = false
 $("liste-news").onclick = e => {
   const d = e.target.dataset;
   if (d.nEpingle !== undefined) { news[d.nEpingle].epingle = !news[d.nEpingle].epingle; afficherNews(); modifie("news"); }
-  if (d.nSuppr !== undefined && confirm("Supprimer cette actu ?")) { news.splice(d.nSuppr, 1); afficherNews(); modifie("news"); }
+  if (d.nSuppr !== undefined && confirm("Supprimer cette actu ?")) { delete imagesEnAttente[news[d.nSuppr].id]; news.splice(d.nSuppr, 1); afficherNews(); modifie("news"); }
   if (d.nEdit !== undefined) {
     const n = news[d.nEdit]; edition = +d.nEdit;
     $("n-titre").value = n.titre; $("n-texte").value = n.texte || ""; $("n-date").value = n.date || ""; $("n-epingle").checked = !!n.epingle;
+    $("n-image").value = ""; imageForm = imagesEnAttente[n.id] ? { data: imagesEnAttente[n.id] } : n.image ? { garder: n.image } : null; afficherImageForm();
     $("valider-news").textContent = "Valider la modification"; $("titre-form-news").textContent = "✏️ Modifier l'actu"; $("annuler-news").hidden = false;
     $("form-news").open = true; $("form-news").scrollIntoView({ behavior: "smooth" });
   }
 };
 $("enregistrer-news").onclick = async () => {
-  try { statut("Enregistrement…", "", 0); await ecrireJson("data/news.json", news, "Mise à jour des actus");
+  try {
+    statut("Enregistrement…", "", 0);
+    for (const [id, data] of Object.entries(imagesEnAttente)) {
+      const n = news.find(x => x.id === id); if (!n) { delete imagesEnAttente[id]; continue; }
+      const chemin = `img/news/${id}-${Date.now().toString(36)}.jpg`;
+      statut("Envoi de la photo…", "", 0);
+      await gh(`/contents/${chemin}`, { method: "PUT", body: JSON.stringify({ message: `Photo pour l'actu « ${n.titre} »`, branch: "main", content: data.split(",")[1] }) });
+      n.image = chemin; delete imagesEnAttente[id];
+    }
+    await ecrireJson("data/news.json", news, "Mise à jour des actus");
         modifie("news", false); statut("Actus enregistrées ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
   catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
@@ -416,7 +478,8 @@ function construireMessage(resultats) {
     ep.forEach(n => L.push(`• *${n.titre}*`));
   }
   if ($("wa-lien").checked) {
-    const url = location.protocol.startsWith("http") ? location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
+    // Adresse du site public = dossier de la page admin, quel que soit le nom de ce fichier
+    const url = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
     L.push("", "👉 Résultats, agenda et classements :", url);
   }
   L.push("", "Allez le VEEC ! 💙💛");
@@ -443,6 +506,150 @@ $("wa-copier").onclick = async () => {
   catch { $("wa-texte").closest("details").open = true; $("wa-texte").select(); statut("Sélectionne le texte et copie-le (Ctrl+C).", "err"); }
 };
 $("wa-envoyer").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent($("wa-texte").value); };
+
+// ---------- Visuel (image) ----------
+let resultatsCache = null;
+async function chargerResultats() { resultatsCache = await lireJson("data/resultats.json"); return resultatsCache; }
+function chargerImage(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
+function arrondi(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function ajuster(ctx, txt, max) { if (ctx.measureText(txt).width <= max) return txt; while (txt.length > 1 && ctx.measureText(txt + "…").width > max) txt = txt.slice(0, -1); return txt.trim() + "…"; }
+const POLICE = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+function donneesVisuel(resultats) {
+  const eqs = equipes.filter(e => e.actif !== false).sort(ordreEq);
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const tous = [];
+  for (const eq of eqs) {
+    for (const m of resultats.equipes?.[eq.id]?.matchs || []) {
+      const dom = norm(m.domicile) === norm(eq.nomFFVB);
+      tous.push({ ...m, eq, dom, adv: joli(dom ? m.exterieur : m.domicile), nos: dom ? m.setsDom : m.setsExt, leurs: dom ? m.setsExt : m.setsDom,
+                  quand: new Date(`${m.date}T${m.heure || "20:00"}:00`) });
+    }
+  }
+  const estNous = nom => eqs.find(e => norm(e.nomFFVB) === norm(nom));
+  const modeDernier = document.querySelector('input[name="wa-mode"]:checked').value === "dernier";
+  let res;
+  if (modeDernier) res = eqs.map(eq => tous.filter(m => m.eq.id === eq.id && m.joue).sort((a, b) => b.quand - a.quand)[0]).filter(Boolean);
+  else res = tous.filter(m => m.joue && m.quand >= new Date($("wa-depuis").value + "T00:00")).sort((a, b) => a.quand - b.quand);
+  // derbys : une seule ligne, vue de l'équipe qui reçoit
+  const vus = new Set(), lignesRes = [];
+  for (const m of res) {
+    if (vus.has(m.code)) continue; vus.add(m.code);
+    const autre = estNous(m.dom ? m.exterieur : m.domicile);
+    if (autre && autre.id !== m.eq.id) {
+      const d = m.dom ? m : tous.find(x => x.code === m.code && x.dom) || m;
+      lignesRes.push({ derby: true, m: d, autre: m.dom ? autre : m.eq });
+    } else lignesRes.push({ m });
+  }
+  const vusP = new Set();
+  const prochains = eqs.map(eq => tous.filter(m => m.eq.id === eq.id && !m.joue && m.quand >= auj).sort((a, b) => a.quand - b.quand)[0])
+    .filter(Boolean).filter(m => !vusP.has(m.code) && vusP.add(m.code)).sort((a, b) => a.quand - b.quand);
+  return { lignesRes: lignesRes.slice(0, 10), prochains: prochains.slice(0, 8), modeDernier };
+}
+
+async function dessinerVisuel(resultats) {
+  const { lignesRes, prochains, modeDernier } = donneesVisuel(resultats);
+  const W = 1080, P = 52, HB = Math.round(W * 538 / 1600);
+  const hRes = 108, hPro = 100, gap = 14;
+  const H = HB + 90 + (lignesRes.length ? 70 + lignesRes.length * (hRes + gap) : 0) + (prochains.length ? 80 + prochains.length * (hPro + gap) : 0)
+          + (!lignesRes.length && !prochains.length ? 120 : 0) + 150;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = Math.max(H, 1080);
+  const c = cv.getContext("2d");
+  c.fillStyle = "#08090c"; c.fillRect(0, 0, W, cv.height);
+  const halo = c.createRadialGradient(W / 2, HB, 50, W / 2, HB, 700); halo.addColorStop(0, "rgba(47,107,255,.13)"); halo.addColorStop(1, "rgba(47,107,255,0)");
+  c.fillStyle = halo; c.fillRect(0, HB, W, 900);
+  try { const b = await chargerImage("img/bandeau.jpg"); c.drawImage(b, 0, 0, W, HB); } catch { c.fillStyle = "#000"; c.fillRect(0, 0, W, HB); }
+  const fondu = c.createLinearGradient(0, HB - 60, 0, HB); fondu.addColorStop(0, "rgba(8,9,12,0)"); fondu.addColorStop(1, "rgba(8,9,12,1)");
+  c.fillStyle = fondu; c.fillRect(0, HB - 60, W, 60);
+  // bande bleu/jaune
+  c.fillStyle = "#1a3fb0"; c.fillRect(0, HB, W, 6); c.fillStyle = "#f5c400"; c.fillRect(W * .3, HB, W * .4, 6);
+
+  let y = HB + 66;
+  c.textBaseline = "alphabetic"; c.textAlign = "left";
+  c.fillStyle = "#ffffff"; c.font = `800 38px ${POLICE}`;
+  c.fillText("Le point du " + jourLong(new Date()), P, y);
+
+  const titre = t => { y += 70; c.fillStyle = "#f5c400"; c.font = `800 26px ${POLICE}`; if ("letterSpacing" in c) c.letterSpacing = "3px";
+    c.fillText(t.toUpperCase(), P, y); const w = c.measureText(t.toUpperCase()).width; if ("letterSpacing" in c) c.letterSpacing = "0px";
+    c.fillStyle = "#262a35"; c.fillRect(P + w + 20, y - 9, W - 2 * P - w - 20, 2); y += 24; };
+  const carte = (h, couleur) => { arrondi(c, P, y, W - 2 * P, h, 18); c.fillStyle = "#13151b"; c.fill(); c.strokeStyle = "#262a35"; c.lineWidth = 2; c.stroke();
+    c.save(); arrondi(c, P, y, W - 2 * P, h, 18); c.clip(); c.fillStyle = couleur || "#2f6bff"; c.fillRect(P, y, 10, h); c.restore(); };
+  const pastille = (txt, xD, yC, fond, coul, taille = 34, w = 150, h = 60) => { arrondi(c, xD - w, yC - h / 2, w, h, 14); c.fillStyle = fond; c.fill();
+    c.fillStyle = coul; c.font = `900 ${taille}px ${POLICE}`; c.textAlign = "center"; c.fillText(txt, xD - w / 2, yC + taille * .36); c.textAlign = "left"; };
+  const jc = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
+
+  if (lignesRes.length) {
+    titre(modeDernier ? "Derniers résultats" : "Résultats");
+    for (const l of lignesRes) {
+      const m = l.m, x = P + 36, max = W - 2 * P - 36 - 190;
+      if (l.derby) {
+        carte(hRes, m.eq.couleur);
+        c.fillStyle = "#f5c400"; c.font = `800 22px ${POLICE}`; c.fillText("DERBY DU CLUB · " + jc(m.quand), x, y + 38);
+        c.fillStyle = "#fff"; c.font = `800 32px ${POLICE}`; c.fillText(ajuster(c, `${m.eq.nom}  ${m.nos}-${m.leurs}  ${l.autre.nom}`, max + 160), x, y + 80);
+      } else {
+        const v = m.nos > m.leurs;
+        carte(hRes, m.eq.couleur);
+        c.fillStyle = "#fff"; c.font = `800 34px ${POLICE}`; const nom = ajuster(c, m.eq.nom, max); c.fillText(nom, x, y + 46);
+        if (m.eq.surnom) { const wn = c.measureText(nom).width; c.font = `italic 600 24px ${POLICE}`; c.fillStyle = "#f5c400";
+          c.fillText(ajuster(c, m.eq.surnom, max - wn - 14), x + wn + 14, y + 46); }
+        c.fillStyle = "#9aa1b5"; c.font = `500 25px ${POLICE}`; c.fillText(ajuster(c, `contre ${m.adv} · ${jc(m.quand)}`, max), x, y + 84);
+        pastille(`${v ? "V" : "D"} ${m.nos}-${m.leurs}`, W - P - 26, y + hRes / 2, v ? "rgba(53,199,122,.18)" : "rgba(224,35,78,.2)", v ? "#35c77a" : "#ff5c80");
+      }
+      y += hRes + gap;
+    }
+    y -= gap;
+  }
+
+  if (prochains.length) {
+    y += 10; titre("Prochains matchs");
+    for (const m of prochains) {
+      carte(hPro, m.eq.couleur);
+      const d = m.quand, bx = P + 30, bw = 92;
+      arrondi(c, bx, y + 12, bw, hPro - 24, 12); c.fillStyle = "#1b1e27"; c.fill();
+      c.textAlign = "center"; c.fillStyle = "#9aa1b5"; c.font = `800 17px ${POLICE}`; c.fillText(JOURS_L[d.getDay()].slice(0, 3).toUpperCase(), bx + bw / 2, y + 36);
+      c.fillStyle = "#fff"; c.font = `900 34px ${POLICE}`; c.fillText(String(d.getDate()), bx + bw / 2, y + 70);
+      c.fillStyle = "#9aa1b5"; c.font = `800 15px ${POLICE}`; c.fillText(MOIS_C[d.getMonth()].toUpperCase(), bx + bw / 2, y + 88); c.textAlign = "left";
+      const x = bx + bw + 24, max = W - P - 200 - x;
+      c.fillStyle = "#fff"; c.font = `800 30px ${POLICE}`; const nomP = ajuster(c, m.eq.nom, max); c.fillText(nomP, x, y + 44);
+      if (m.eq.surnom) { const wn = c.measureText(nomP).width; c.font = `italic 600 22px ${POLICE}`; c.fillStyle = "#f5c400";
+        if (max - wn - 12 > 60) c.fillText(ajuster(c, m.eq.surnom, max - wn - 12), x + wn + 12, y + 44); }
+      c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.fillText(ajuster(c, `vs ${m.adv}`, max), x, y + 78);
+      pastille(m.dom ? "DOM" : "EXT", W - P - 26, y + 38, m.dom ? "rgba(47,107,255,.25)" : "rgba(255,255,255,.12)", m.dom ? "#9db8ff" : "#d0d4df", 24, 110, 42);
+      c.fillStyle = "#fff"; c.font = `800 24px ${POLICE}`; c.textAlign = "center"; c.fillText(heureH(m.heure), W - P - 26 - 55, y + 84); c.textAlign = "left";
+      y += hPro + gap;
+    }
+    y -= gap;
+  }
+  if (!lignesRes.length && !prochains.length) { y += 90; c.fillStyle = "#9aa1b5"; c.font = `500 30px ${POLICE}`; c.fillText("Pas de match à afficher pour le moment.", P, y); }
+
+  // pied
+  const url = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
+  const yb = cv.height - 70;
+  c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.textAlign = "center"; c.fillText("Résultats, agenda et classements", W / 2, yb - 34);
+  c.fillStyle = "#f5c400"; c.font = `800 28px ${POLICE}`; c.fillText(url.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, yb + 2); c.textAlign = "left";
+  c.fillStyle = "#1a3fb0"; c.fillRect(0, cv.height - 10, W, 10); c.fillStyle = "#f5c400"; c.fillRect(W * .3, cv.height - 10, W * .4, 10);
+  return cv;
+}
+
+let fichierImage = null;
+$("img-generer").onclick = async () => {
+  try {
+    $("img-generer").disabled = true; statut("Création de l'image…", "", 0);
+    const cv = await dessinerVisuel(await chargerResultats());
+    const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+    const url = URL.createObjectURL(blob);
+    $("img-apercu").src = url; $("img-telecharger").href = url;
+    const d = new Date(); $("img-telecharger").download = `veec-loisirs-${isoLocal(d)}.png`;
+    fichierImage = new File([blob], `veec-loisirs-${isoLocal(d)}.png`, { type: "image/png" });
+    $("img-partager").hidden = !(navigator.canShare && navigator.canShare({ files: [fichierImage] }));
+    $("img-zone").hidden = false; statut("Image prête ✔", "ok");
+  } catch (e) { statut("Impossible de créer l'image : " + e.message, "err", 6000); }
+  finally { $("img-generer").disabled = false; }
+};
+$("img-partager").onclick = async () => {
+  try { await navigator.share({ files: [fichierImage], text: $("wa-texte").value || undefined }); }
+  catch (e) { if (e.name !== "AbortError") statut("Partage impossible, utilise « Télécharger ».", "err"); }
+};
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
 </script>

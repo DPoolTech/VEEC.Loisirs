@@ -7,8 +7,22 @@
 <meta name="description" content="Actus, agenda, résultats et classements des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball.">
 <meta property="og:title" content="VEEC Volley Loisirs">
 <meta property="og:description" content="Prochains matchs, résultats et classements de nos équipes loisirs.">
-<meta property="og:image" content="img/bandeau.jpg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://dpooltech.github.io/VEEC.Loisirs/">
+<meta property="og:image" content="https://dpooltech.github.io/VEEC.Loisirs/img/bandeau-800.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="269">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="VEEC Loisirs">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   :root {
     --bleu: #2f6bff; --bleu-fonce: #1a3fb0; --jaune: #f5c400; --rouge: #e0234e;
@@ -43,6 +57,8 @@
   .news h3 { margin: 0 0 4px; font-size: 17px; }
   .news .meta { font-size: 13px; color: var(--doux); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
   .news .epingle { background: var(--jaune); color: #2b2300; font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px; }
+  .news .photo { display: block; margin: 8px 0 10px; border-radius: 10px; overflow: hidden; background: var(--carte2); }
+  .news .photo img { display: block; width: 100%; max-height: 520px; object-fit: cover; }
   .news p { margin: 0; white-space: pre-line; color: #d9dce6; }
   .news a { color: var(--jaune); }
   .match { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; }
@@ -229,7 +245,8 @@ function vueActus() {
     <article class="carte news ${n.epingle ? "epinglee" : ""}">
       <div class="meta">${n.epingle ? '<span class="epingle">📌 Épinglé</span>' : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
       <h3>${esc(n.titre)}</h3>
-      <p>${lienner(n.texte)}</p>
+      ${n.image ? `<a class="photo" href="${esc(n.image)}" target="_blank" rel="noopener"><img src="${esc(n.image)}" alt="" loading="lazy"></a>` : ""}
+      ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
     </article>`;
   const tous = tousLesMatchs(), auj = aujourdhui();
   const tuiles = D.equipes.map(eq => {
