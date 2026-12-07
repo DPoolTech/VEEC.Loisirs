@@ -5,6 +5,18 @@
     "gymnase": "DAVID DOUILLET",
     "jour": 4,
     "terrains": 3,
-    "sansNom": false
+    "sansNom": false,
+    "fermetures": [
+      {
+        "du": "2026-12-24",
+        "au": "",
+        "motif": ""
+      },
+      {
+        "du": "2026-12-31",
+        "au": "",
+        "motif": ""
+      }
+    ]
   }
 }
