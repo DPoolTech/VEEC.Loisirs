@@ -1,0 +1,10 @@
+{
+  "occupation": {
+    "actif": true,
+    "libelle": "Gymnase de Coupvray",
+    "gymnase": "DAVID DOUILLET",
+    "jour": 4,
+    "terrains": 3,
+    "sansNom": false
+  }
+}
