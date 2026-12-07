@@ -69,6 +69,12 @@
   .date-mini { width: auto !important; padding: 6px 8px !important; font-size: 14px !important; }
   .zone-img img { width: 100%; display: block; margin: 12px 0 0; border-radius: 10px; border: 1px solid var(--trait); }
   .lien-btn { text-decoration: none; }
+  .rappel { display: flex; align-items: center; gap: 10px; background: #fff8db; border: 1.5px solid #f5c400; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+  .rappel .t { flex: 1; font-size: 14px; color: #3d3200; } .rappel .t b { display: block; font-size: 15px; }
+  .rappel button { flex: none; }
+  @media (max-width: 560px) { .rappel { flex-wrap: wrap; } .rappel .t { flex: 1 1 calc(100% - 50px); } .rappel .fermer { order: 2; } .rappel [data-rappel] { order: 3; flex: 1 1 100%; } }
+  .rappel .fermer { background: none; color: #8a7400; padding: 6px 8px; font-size: 18px; line-height: 1; }
+  .bloc-img.cible { box-shadow: 0 0 0 3px #f5c400; transition: box-shadow .4s; }
   details summary { cursor: pointer; font-weight: 600; color: var(--bleu); }
 </style>
 </head>
@@ -89,6 +95,7 @@
 </section>
 
 <div id="espace" hidden>
+<div id="rappel-admin"></div>
 <nav class="onglets" role="tablist">
   <button data-onglet="equipes" role="tab"><span class="ic">👥</span> Équipes</button>
   <button data-onglet="actus" role="tab"><span class="ic">📰</span> Actus</button>
@@ -173,7 +180,7 @@
   <h2>Images à partager sur WhatsApp</h2>
   <div class="deux">
     <div class="bloc-img">
-      <h3>🏆 Résultats <small>à publier le samedi</small></h3>
+      <h3 id="bloc-resultats">🏆 Résultats <small>à publier le samedi</small></h3>
       <label class="case"><input type="radio" name="r-mode" value="periode" checked> Matchs joués depuis le <input id="r-depuis" type="date" class="date-mini"></label>
       <label class="case"><input type="radio" name="r-mode" value="dernier"> Le dernier match de chaque équipe</label>
       <label class="case"><input id="r-classement" type="checkbox" checked> Afficher la place au classement</label>
@@ -184,7 +191,7 @@
       </div>
     </div>
     <div class="bloc-img">
-      <h3>📅 Semaine à venir <small>à publier le dimanche soir</small></h3>
+      <h3 id="bloc-semaine">📅 Semaine à venir <small>à publier le dimanche soir</small></h3>
       <div class="grille">
         <div><label for="s-du">Du</label><input id="s-du" type="date"></div>
         <div><label for="s-au">Au</label><input id="s-au" type="date"></div>
@@ -197,7 +204,7 @@
       </div>
     </div>
     <div class="bloc-img">
-      <h3>🏟️ Terrains disponibles <small>à publier en début de semaine</small></h3>
+      <h3 id="bloc-terrains">🏟️ Terrains disponibles <small>à publier en début de semaine</small></h3>
       <div class="aide" id="t-info" style="margin:0 0 6px"></div>
       <div class="grille">
         <div><label for="t-depuis">À partir du</label><input id="t-depuis" type="date"></div>
@@ -306,7 +313,9 @@ $("connecter").onclick = async () => {
     reglages = await lireJson("data/reglages.json").catch(() => { delete sha["data/reglages.json"]; return {}; });
     $("espace").hidden = false; $("sec-connexion").hidden = true;
     $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil.`;
-    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements(); afficherOccupation();
+    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements(); afficherOccupation(); afficherRappelAdmin();
+    const lienPartage = location.hash.match(/^#partage-(resultats|semaine|terrains)$/);
+    if (lienPartage) { history.replaceState(null, "", location.pathname); setTimeout(() => allerPartage(lienPartage[1]), 300); }
     ouvrirOnglet(localStorage.getItem("veec-admin-onglet") || "equipes");
     statut("Connecté ✔", "ok");
   } catch (e) { statut("Connexion impossible : " + e.message, "err", 6000); }
@@ -1032,6 +1041,38 @@ function infoTerrains() {
   $("t-info").textContent = o.gymnase ? `${o.libelle} (${joli(o.gymnase)}) · ${o.terrains} terrains · ${JOURS_NOMS[o.jour]}. Réglable dans l'onglet Réglages.` : "Choisis d'abord le gymnase et le jour dans l'onglet Réglages.";
 }
 document.querySelector('.onglets').addEventListener("click", e => { if (e.target.closest('button[data-onglet="partage"]')) infoTerrains(); });
+
+// ---------- Rappel de publication (bandeau en haut de l'admin) + liens #partage-xxx ----------
+const RAPPELS = {
+  resultats: { titre: "C'est samedi : publie les résultats de la semaine 🏆", bouton: "Générer l'image des résultats" },
+  semaine: { titre: "C'est dimanche soir : annonce la semaine à venir 📅", bouton: "Générer l'image de la semaine" },
+  terrains: { titre: "C'est lundi : publie les terrains disponibles 🏟️", bouton: "Générer l'image des terrains" },
+};
+function rappelDuMoment() {
+  const d = new Date(), j = d.getDay(), h = d.getHours();
+  if (j === 6) return "resultats";
+  if (j === 0 && h >= 17) return "semaine";
+  if (j === 1 && reglages.occupation?.actif && reglages.occupation?.gymnase) return "terrains";
+  return null;
+}
+function afficherRappelAdmin() {
+  const type = rappelDuMoment(), cle = `veec-rappel-${type}-${isoLocal(new Date())}`;
+  let masque = false; try { masque = localStorage.getItem(cle) === "1"; } catch {}
+  if (!type || masque) { $("rappel-admin").innerHTML = ""; return; }
+  $("rappel-admin").innerHTML = `<div class="rappel"><div class="t"><b>${RAPPELS[type].titre}</b>L'image se génère en un clic, prête à partager.</div>
+    <button data-rappel="${type}">${RAPPELS[type].bouton}</button><button class="fermer" title="Masquer pour aujourd'hui" data-rappel-fermer="${esc(cle)}">✕</button></div>`;
+}
+function allerPartage(type) {
+  ouvrirOnglet("partage"); infoTerrains();
+  const h = $("bloc-" + type); if (!h) return;
+  const bloc = h.closest(".bloc-img");
+  setTimeout(() => { bloc.scrollIntoView({ behavior: "smooth", block: "start" }); bloc.classList.add("cible"); setTimeout(() => bloc.classList.remove("cible"), 2500); }, 100);
+  genererImage(type);
+}
+$("rappel-admin").addEventListener("click", e => {
+  if (e.target.dataset.rappel) allerPartage(e.target.dataset.rappel);
+  if (e.target.dataset.rappelFermer) { try { localStorage.setItem(e.target.dataset.rappelFermer, "1"); } catch {} afficherRappelAdmin(); }
+});
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
 </script>

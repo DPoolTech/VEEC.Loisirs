@@ -82,6 +82,10 @@ Dans l'agenda, « Adversaire » ouvre sa place au classement, sa forme sur 5 mat
 
 À chaque mise à jour, le script crée `data/cal/<équipe>.ics` et `data/cal/toutes.ics` (publiés avec le site, pas enregistrés dans le dépôt). Sur le site, onglet Agenda → « 🔔 S'abonner au calendrier » (iPhone/Mac, Google Agenda, Outlook ou lien à copier).
 
+## Rappels de publication
+
+`.github/workflows/rappels.yml` + `scripts/rappels.mjs` : samedi 10h (résultats), dimanche 19h (semaine à venir) et lundi 9h (terrains), GitHub crée une « issue » de rappel (notification de l'appli GitHub + e-mail) avec un lien qui ouvre l'admin directement sur la bonne image et la génère. Le rappel précédent se ferme tout seul, et il n'y a pas de rappel s'il n'y a rien à publier. Pour tester : onglet Actions → « Rappels de publication WhatsApp » → Run workflow (type : resultats, semaine ou terrains). Dans l'admin, un bandeau rappelle aussi la publication du moment.
+
 ## Alerte en cas de panne
 
 Si une équipe n'a pas pu être mise à jour, la dernière étape du workflow (« Signaler une panne ») échoue : le site est quand même publié, et GitHub t'envoie un e-mail. Réglage : GitHub → photo de profil → Settings → Notifications → System → Actions → coche « Email » et « Only notify for failed workflows ».
