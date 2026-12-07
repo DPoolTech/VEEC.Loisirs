@@ -202,7 +202,8 @@
   .news h3 { font-size: 22px; font-weight: 800; letter-spacing: .01em; }
   .equipes .ligne { font-size: 15.5px; }
   .jour b { font-size: 30px; font-weight: 800; line-height: .95; }
-  .score .res { font-size: 26px; font-weight: 800; min-width: 78px; padding: 4px 10px; letter-spacing: .02em; }
+  .score .res { font-size: 26px; font-weight: 800; min-width: 78px; padding: 4px 10px; letter-spacing: .02em; white-space: nowrap; flex: none; }
+  .score .sets { min-width: 0; white-space: normal; }
   .tuile .pastil { font-size: 16px; font-weight: 800; padding: 1px 8px; letter-spacing: .02em; }
   .tuile .rang strong { font-size: 18px; }
   .tuile .rang.cuivre strong { font-size: 20px; } .tuile .rang.argent strong { font-size: 23px; } .tuile .rang.or strong { font-size: 26px; }
@@ -295,6 +296,32 @@
   /* actu ciblée par un lien partagé */
   .carte.news { scroll-margin-top: 70px; }
   .carte.news.cible { box-shadow: 0 0 0 2px var(--jaune), 0 0 30px -6px rgba(245,196,0,.6); transition: box-shadow .4s; }
+  /* Mon équipe */
+  .choix-equipe { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; background: none; border: 1px solid rgba(245,196,0,.45); color: var(--jaune); border-radius: 999px; padding: 3px 10px; font: 700 12.5px system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  h2.titre-fav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  h2.titre-fav > .ico-svg { color: var(--jaune); }
+  .tuile.est-fav { box-shadow: 0 0 0 1.5px rgba(245,196,0,.55), 0 10px 30px -14px rgba(245,196,0,.5); }
+  .puce.fav .ico-svg { color: var(--jaune); width: 14px; height: 14px; }
+  .puce.fav[aria-pressed="true"] .ico-svg { color: #fff; }
+  .liste-choix { display: grid; gap: 8px; margin-top: 6px; }
+  .liste-choix .ch { display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; color: #fff; background: var(--carte2); border: 1px solid var(--trait); border-left: 5px solid var(--eq); border-radius: 10px; padding: 11px 12px; cursor: pointer; }
+  .liste-choix .ch i { width: 10px; height: 10px; border-radius: 50%; background: var(--eq); flex: none; }
+  .liste-choix .ch.actif { border-color: var(--jaune); box-shadow: 0 0 0 1px var(--jaune); }
+  .liste-choix .ch.aucune { border-left-color: var(--trait); color: var(--doux); justify-content: center; }
+  .liste-choix .ch.aucune i { display: none; }
+  /* badge Nouveau */
+  .news .nouveau { background: var(--vert); color: #032312; font-weight: 800; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; }
+  /* résultats par semaine */
+  .bilan-saison { display: inline-flex; gap: 6px; background: var(--carte); border: 1px solid var(--trait); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; color: var(--doux); margin-bottom: 4px; }
+  .bilan-saison b, .bilan-sem b { color: #fff; } .bilan-saison b.v, .bilan-sem b.v { color: var(--vert); } .bilan-saison b.d, .bilan-sem b.d { color: #ff5c80; }
+  h2.titre-semaine { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--trait); padding-bottom: 6px; }
+  .bilan-sem { font-family: system-ui, sans-serif; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--doux); }
+  /* touche de saison */
+  .saison { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+  .saison i { position: absolute; top: -12px; width: var(--t); height: var(--t); border-radius: 50%; background: rgba(255,255,255,.85); opacity: .75; animation: tombe linear infinite; }
+  @keyframes tombe { to { transform: translate3d(30px, 105vh, 0); } }
+  .saison-confettis i { border-radius: 2px; height: calc(var(--t) * .45); opacity: 1; animation: confetti ease-in forwards; }
+  @keyframes confetti { 0% { transform: translate3d(0, 0, 0) rotate(0); } 100% { transform: translate3d(calc(60px - 120px * var(--r, .5)), 105vh, 0) rotate(720deg); opacity: .2; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -348,6 +375,8 @@ const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return
 const ordreEq = (a, b) => (!!a.coupe - !!b.coupe) || (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
 let vue = (location.hash.slice(1) || "actus");
 let filtre = "toutes";
+// équipe favorite du visiteur (mémorisée sur son appareil)
+let monEquipe = null; try { monEquipe = localStorage.getItem("veec-mon-equipe"); } catch {}
 
 async function charger(nom) {
   const r = await fetch(`data/${nom}.json?v=${Date.now()}`);
@@ -368,9 +397,11 @@ async function init() {
   D.equipes = D.equipes.filter(e => e.actif !== false)
     .map((e, i) => ({ ...e, couleur: /^#[0-9a-f]{6}$/i.test(e.couleur || "") ? e.couleur : PALETTE[i % PALETTE.length] }))
     .sort(ordreEq);
+  if (monEquipe && D.equipes.some(e => e.id === monEquipe)) filtre = monEquipe; else monEquipe = null;
   if (!["actus", "agenda", "resultats", "classement"].includes(vue)) vue = "actus";
   afficher();
   allerActu(location.hash.slice(1));
+  toucheDeSaison();
 }
 
 // ---------- utilitaires ----------
@@ -413,6 +444,15 @@ function compteARebours(m) {
   const t = j <= 0 ? (m.quand.getHours() >= 18 ? "Ce soir" : "Aujourd'hui") : j === 1 ? "Demain" : `Dans ${j} j`;
   return `<span class="compte ${j <= 1 ? "chaud" : ""}">${t}</span>`;
 }
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// « aujourd'hui », « hier », « il y a 3 jours », sinon la date
+function dateRelative(iso) {
+  if (!iso) return "";
+  const j = Math.round((aujourdhui() - new Date(iso + "T00:00")) / 864e5);
+  if (j <= 0) return "Aujourd'hui"; if (j === 1) return "Hier"; if (j < 7) return `Il y a ${j} jours`;
+  return new Date(iso + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+}
+const estNouvelle = n => { const iso = n.publication || n.date; return iso && (aujourdhui() - new Date(iso + "T00:00")) / 864e5 < 3; };
 function tousLesMatchs() {
   const liste = [];
   for (const eq of D.equipes) {
@@ -434,7 +474,7 @@ function afficher() {
   const barre = document.getElementById("barre");
   const puces = vue === "actus" ? "" :
     (D.equipes.length > 1 ? [`<button class="puce" data-f="toutes" aria-pressed="${filtre === "toutes"}">Toutes</button>`]
-      .concat(D.equipes.map(e => `<button class="puce" style="${varEq(e)}" data-f="${esc(e.id)}" aria-pressed="${filtre === e.id}">${e.coupe ? TROPHEE : "<i></i>"}${esc(e.surnom || e.nom)}</button>`)).join("") : "");
+      .concat(D.equipes.map(e => `<button class="puce${e.id === monEquipe ? " fav" : ""}" style="${varEq(e)}" data-f="${esc(e.id)}" aria-pressed="${filtre === e.id}">${e.id === monEquipe ? ICO.etoile : e.coupe ? TROPHEE : "<i></i>"}${esc(e.surnom || e.nom)}</button>`)).join("") : "");
   const abo = vue === "agenda" ? `<button class="abo" id="abonner">${ICO.cloche} S'abonner au calendrier</button>` : "";
   barre.innerHTML = puces + abo;
   barre.hidden = !puces && !abo;
@@ -449,13 +489,17 @@ function afficher() {
 }
 
 function vueActus() {
-  const news = [...(D.news || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const isoAuj = isoDate(aujourdhui());
+  // actus programmées : visibles à partir de leur date de publication ; épinglage limité dans le temps
+  const news = (D.news || []).filter(n => !n.publication || n.publication <= isoAuj)
+    .map(n => ({ ...n, epingle: !!n.epingle && (!n.finEpingle || isoAuj <= n.finEpingle) }))
+    .sort((a, b) => String(b.publication || b.date).localeCompare(String(a.publication || a.date)));
   const epinglees = news.filter(n => n.epingle), autres = news.filter(n => !n.epingle);
   const carteNews = n => `
     <article class="carte news ${n.epingle ? "epinglee" : ""}" id="actu-${esc(n.id)}">
-      <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
+      <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}${estNouvelle(n) ? `<span class="nouveau">Nouveau</span>` : ""}<span title="${esc(n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "")}">${esc(dateRelative(n.publication || n.date))}</span></div>
       <h3>${esc(n.titre)}</h3>
-      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="" loading="lazy"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
+      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="${esc(n.alt || "")}" loading="lazy"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
       ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
     </article>`;
   const tous = tousLesMatchs(), auj = aujourdhui();
@@ -470,7 +514,7 @@ function vueActus() {
   });
   const jc = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
   const tuile = ({ eq, c, dernier, prochain, serie }, i) => `
-    <button class="tuile ${eq.coupe ? "est-coupe" : ""}" style="${varEq(eq)};--i:${i}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
+    <button class="tuile ${eq.coupe ? "est-coupe" : ""}${eq.id === monEquipe ? " est-fav" : ""}" style="${varEq(eq)};--i:${i}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
       <div class="haut"><b>${nomEq(eq)}</b>${c ? `<span class="rang ${["", "or", "argent", "cuivre"][c.rang] || ""}"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong> · ${c.points} pts</span>` : ""}</div>
       ${eq.capitaine ? `<div class="cap">Capitaine : ${esc(eq.capitaine)}</div>` : ""}
       ${serie >= 2 ? `<span class="serie">${ICO.feu} ${serie} victoires d'affilée</span>` : ""}
@@ -493,8 +537,11 @@ function vueActus() {
   const fSave = filtre; filtre = "toutes";
   const evts = evenementsAVenir(auj, new Date(auj.getTime() + 31 * 864e5)); filtre = fSave;
   if (evts.length) h += `<h2>Événements loisirs</h2>` + evts.slice(0, 4).map(carteEvenement).join("");
-  const tChamp = tuiles.filter(t => !t.eq.coupe), tCoupe = tuiles.filter(t => t.eq.coupe);
-  if (tChamp.length) h += `<h2>Nos équipes</h2>${bilan}<div class="tableau">${tChamp.map((t, i) => tuile(t, i)).join("")}</div>`;
+  const fav = tuiles.find(t => t.eq.id === monEquipe);
+  const tChamp = tuiles.filter(t => !t.eq.coupe && t !== fav), tCoupe = tuiles.filter(t => t.eq.coupe && t !== fav);
+  const choix = D.equipes.length > 1 ? `<button class="choix-equipe" id="choisir-equipe">${ICO.etoile} ${fav ? "Changer mon équipe" : "Choisir mon équipe"}</button>` : "";
+  if (fav) h += `<h2 class="titre-fav">${ICO.etoile} Mon équipe ${choix}</h2><div class="tableau">${tuile(fav, 0)}</div>`;
+  if (tChamp.length) h += `<h2 class="titre-fav">${fav ? "Les autres équipes" : "Nos équipes"}${fav ? "" : choix}</h2>${bilan}<div class="tableau">${tChamp.map((t, i) => tuile(t, i + 1)).join("")}</div>`;
   if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map((t, i) => tuile(t, i + tChamp.length)).join("")}</div>`;
   h += `<h2>Actus</h2>` + (autres.length ? autres.map(carteNews).join("") : (epinglees.length ? `<p class="vide">Pas d'autre actu pour le moment.</p>` : `<p class="vide">Pas encore d'actu.</p>`));
   return h;
@@ -556,7 +603,16 @@ function vueResultats() {
   const l = tousLesMatchs().filter(m => m.joue).sort((a, b) => b.quand - a.quand);
   if (!l.length) return alertes() + `<p class="vide">Pas encore de résultat cette saison.</p>`;
   const v = l.filter(m => m.victoire).length;
-  return alertes() + `<h2>${l.length} match${l.length > 1 ? "s" : ""} joué${l.length > 1 ? "s" : ""} · ${v} victoire${v > 1 ? "s" : ""} · ${l.length - v} défaite${l.length - v > 1 ? "s" : ""}</h2>` + l.map(m => carteMatch(m)).join("");
+  // regroupement par semaine (du lundi au dimanche), la plus récente en haut
+  const lundi = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const semaines = [];
+  for (const m of l) { const k = lundi(m.quand).getTime(); let s = semaines.find(x => x.k === k); if (!s) semaines.push(s = { k, matchs: [] }); s.matchs.push(m); }
+  return alertes() + `<div class="bilan-saison">Saison : <b>${l.length}</b> match${l.length > 1 ? "s" : ""} · <b class="v">${v} V</b> · <b class="d">${l.length - v} D</b></div>`
+    + semaines.map(s => {
+      const sv = s.matchs.filter(m => m.victoire).length, sd = s.matchs.length - sv;
+      return `<h2 class="titre-semaine"><span>Semaine du ${esc(new Date(s.k).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</span><span class="bilan-sem"><b class="v">${sv} V</b> · <b class="d">${sd} D</b></span></h2>`
+        + s.matchs.map(m => carteMatch(m)).join("");
+    }).join("");
 }
 
 function vueClassement() {
@@ -614,8 +670,9 @@ document.addEventListener("click", e => {
   const puce = e.target.closest(".puce");
   if (puce) { filtre = puce.dataset.f; afficher(); return; }
   const ph = e.target.closest("[data-photo]");
-  if (ph) { const v = document.getElementById("visionneuse"); v.querySelector("img").src = ph.dataset.photo; v.hidden = false; return; }
+  if (ph) { const v = document.getElementById("visionneuse"), im = v.querySelector("img"); im.src = ph.dataset.photo; im.alt = ph.querySelector("img")?.alt || ""; v.hidden = false; return; }
   if (e.target.closest("#visionneuse")) { document.getElementById("visionneuse").hidden = true; return; }
+  if (e.target.closest("#choisir-equipe")) { e.preventDefault(); ouvrirChoixEquipe(); return; }
   if (e.target.closest("#abonner")) { ouvrirAbonnement(); return; }
   const adv = e.target.closest("[data-adv]");
   if (adv) { e.preventDefault(); const [id, code] = adv.dataset.adv.split("|"); ouvrirAdversaire(id, code); return; }
@@ -730,6 +787,42 @@ function ouvrirAdversaire(idEq, code) {
   document.getElementById("voile").hidden = false;
 }
 
+// ---------- touche de saison (réglée dans l'admin) ----------
+function toucheDeSaison() {
+  const choix = D.reglages?.saison || "auto", mois = new Date().getMonth();
+  const theme = choix === "auto" ? (mois === 11 ? "neige" : mois === 5 ? "confettis" : "") : choix === "aucune" ? "" : choix;
+  if (!theme || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const zone = document.createElement("div"); zone.className = "saison saison-" + theme; zone.setAttribute("aria-hidden", "true");
+  const n = theme === "neige" ? 26 : 40, couleurs = ["#f5c400", "#2f6bff", "#e0234e", "#35c77a", "#ffffff"];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.animationDelay = (theme === "neige" ? -Math.random() * 14 : Math.random() * 1.5) + "s";
+    p.style.animationDuration = (theme === "neige" ? 9 + Math.random() * 8 : 2.6 + Math.random() * 1.6) + "s";
+    p.style.setProperty("--t", (theme === "neige" ? 3 + Math.random() * 5 : 6 + Math.random() * 6) + "px");
+    if (theme === "confettis") p.style.background = couleurs[i % couleurs.length];
+    zone.appendChild(p);
+  }
+  document.body.appendChild(zone);
+  if (theme === "confettis") setTimeout(() => zone.remove(), 5500);
+}
+
+// ---------- Mon équipe ----------
+function ouvrirChoixEquipe() {
+  document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
+    <h3 id="fiche-titre">${ICO.etoile} Mon équipe</h3>
+    <p class="ss">Ton équipe s'affiche en premier sur l'accueil, et l'agenda, les résultats et le classement s'ouvrent directement sur elle. Ce choix reste sur ton appareil.</p>
+    <div class="liste-choix">${D.equipes.map(e => `<button type="button" class="ch${e.id === monEquipe ? " actif" : ""}" style="${varEq(e)}" data-fav="${esc(e.id)}"><i></i>${nomEq(e)}</button>`).join("")}
+      ${monEquipe ? `<button type="button" class="ch aucune" data-fav="">Ne plus suivre d'équipe en particulier</button>` : ""}</div>
+    <div class="btns"><button type="button" class="large" id="fermer-fiche">Fermer</button></div>`;
+  document.getElementById("voile").hidden = false;
+}
+function choisirEquipe(id) {
+  monEquipe = id || null;
+  try { id ? localStorage.setItem("veec-mon-equipe", id) : localStorage.removeItem("veec-mon-equipe"); } catch {}
+  filtre = monEquipe || "toutes"; fermerFiche(); afficher();
+}
+
 // ---------- abonnement aux calendriers ----------
 function lienCal(id) { return location.origin + location.pathname.replace(/[^/]*$/, "") + `data/cal/${id}.ics`; }
 function remplirAbo(id) {
@@ -759,6 +852,7 @@ function ouvrirAbonnement() {
 const fermerFiche = () => { document.getElementById("voile").hidden = true; };
 document.getElementById("voile").addEventListener("click", async e => {
   if (e.target.id === "voile" || e.target.id === "fermer-fiche") return fermerFiche();
+  const f = e.target.closest("[data-fav]"); if (f) return choisirEquipe(f.dataset.fav);
   if (e.target.id === "abo-copier") {
     const t = document.getElementById("abo-lien").textContent;
     try { await navigator.clipboard.writeText(t); e.target.textContent = "✔ Lien copié"; }

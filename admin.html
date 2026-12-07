@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&display=swap">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -75,6 +76,26 @@
   @media (max-width: 560px) { .rappel { flex-wrap: wrap; } .rappel .t { flex: 1 1 calc(100% - 50px); } .rappel .fermer { order: 2; } .rappel [data-rappel] { order: 3; flex: 1 1 100%; } }
   .rappel .fermer { background: none; color: #8a7400; padding: 6px 8px; font-size: 18px; line-height: 1; }
   .bloc-img.cible { box-shadow: 0 0 0 3px #f5c400; transition: box-shadow .4s; }
+  .apercu-site { background: #08090c; border-radius: 12px; padding: 12px; }
+  .apercu-site article { background: #13151b; border: 1px solid #262a35; border-radius: 14px; padding: 14px 16px; color: #f3f4f8; font-size: 15px; line-height: 1.45; }
+  .apercu-site article.epinglee { border: 1.5px solid #f5c400; background: linear-gradient(180deg, rgba(245,196,0,.10), #13151b 70%); }
+  .apercu-site .meta { font-size: 13px; color: #9aa1b5; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .apercu-site .ep { background: #f5c400; color: #2b2300; font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px; }
+  .apercu-site .nv { background: #35c77a; color: #032312; font-weight: 800; font-size: 11.5px; border-radius: 6px; padding: 2px 7px; text-transform: uppercase; }
+  .apercu-site .prog { background: #2f6bff; color: #fff; font-weight: 800; font-size: 11.5px; border-radius: 6px; padding: 2px 7px; }
+  .apercu-site h3 { margin: 0 0 6px; font-size: 21px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; }
+  .apercu-site img { display: block; width: 100%; max-width: 420px; max-height: 220px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; margin: 8px 0 10px; }
+  .apercu-site p { margin: 0; white-space: pre-line; color: #d9dce6; }
+  .apercu-site p b { color: #fff; } .apercu-site a { color: #f5c400; }
+  .apercu-site .vide-ap { color: #9aa1b5; font-size: 14px; text-align: center; padding: 10px; }
+  .badge-prog { background: #e6ecff; color: #1f3f99; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; margin-left: 6px; }
+  .etat-site { display: grid; gap: 6px; }
+  .etat-site .l { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; padding: 8px 10px; border-radius: 9px; background: #f6f7fb; }
+  .etat-site .l b { font-weight: 700; }
+  .etat-site .ok { color: var(--vert); } .etat-site .ko { color: var(--rouge); } .etat-site .att { color: #9a5b00; }
+  .alerte-jeton { background: #fde8ec; border: 1.5px solid #e0234e; color: #7a0f24; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14px; }
+  .alerte-jeton.bientot { background: #fff4e5; border-color: #f3a33a; color: #6b3d00; }
+  .alerte-jeton b { display: block; font-size: 15px; }
   details summary { cursor: pointer; font-weight: 600; color: var(--bleu); }
 </style>
 </head>
@@ -95,6 +116,7 @@
 </section>
 
 <div id="espace" hidden>
+<div id="alerte-jeton"></div>
 <div id="rappel-admin"></div>
 <nav class="onglets" role="tablist">
   <button data-onglet="equipes" role="tab"><span class="ic">👥</span> Équipes</button>
@@ -139,9 +161,14 @@
     <label for="n-titre">Titre</label><input id="n-titre" type="text">
     <label for="n-texte">Texte</label><textarea id="n-texte" placeholder="Les liens (https://…) sont cliquables. **texte** = gras, _texte_ = italique, [Agenda] = lien vers l'onglet Agenda."></textarea>
     <div class="grille">
-      <div><label for="n-date">Date</label><input id="n-date" type="date"></div>
-      <div><label class="case" style="margin-top:34px"><input id="n-epingle" type="checkbox"> 📌 Épingler en haut</label></div>
+      <div><label for="n-date">Date affichée</label><input id="n-date" type="date"></div>
+      <div><label for="n-publication">Publier à partir du <span style="font-weight:500;color:var(--doux)">(facultatif)</span></label><input id="n-publication" type="date"></div>
     </div>
+    <div class="grille" style="align-items:end">
+      <div><label class="case" style="margin-top:14px"><input id="n-epingle" type="checkbox"> 📌 Épingler en haut</label></div>
+      <div id="bloc-fin-epingle"><label for="n-fin-epingle">Épinglée jusqu'au <span style="font-weight:500;color:var(--doux)">(facultatif)</span></label><input id="n-fin-epingle" type="date"></div>
+    </div>
+    <div class="aide">Laisse « Publier à partir du » vide pour publier tout de suite. Après la date de fin d'épinglage, l'actu redescend toute seule avec les autres.</div>
     <label for="n-image">Photo (facultatif)</label>
     <input id="n-image" type="file" accept="image/*" style="font-size:14px">
     <div class="aide">Elle est réduite automatiquement avant l'envoi. Tu peux prendre une photo depuis ton téléphone.</div>
@@ -149,6 +176,11 @@
       <img id="n-image-img" alt="" style="width:100%;border-radius:10px;display:block">
       <button type="button" class="danger" id="n-image-retirer" style="margin-top:6px">Retirer la photo</button>
     </div>
+    <div id="bloc-alt" hidden><label for="n-alt">Description de la photo <span style="font-weight:500;color:var(--doux)">(conseillé)</span></label>
+      <input id="n-alt" type="text" placeholder="ex. L'équipe Val d'Europe 4 après sa victoire contre Mitry">
+      <div class="aide">Lue par les lecteurs d'écran des personnes malvoyantes, et affichée si la photo ne se charge pas.</div></div>
+    <label style="margin-top:14px">Aperçu sur le site</label>
+    <div id="n-apercu" class="apercu-site"></div>
     <div class="actions"><button id="valider-news">Ajouter l'actu</button><button class="second" id="annuler-news" hidden>Annuler</button></div>
   </details>
   <div class="actions"><button id="enregistrer-news">💾 Enregistrer les actus</button></div>
@@ -222,7 +254,23 @@
 </section>
 
 <section data-onglet="reglages">
-  <h2>Occupation d'un gymnase <span class="modif" id="modif-reglages">● non enregistré</span></h2>
+  <h2>État du site</h2>
+  <div id="etat-site" class="etat-site"><p class="intro">Chargement…</p></div>
+  <label for="jeton-exp" style="margin-top:12px">Date d'expiration de ton jeton GitHub</label>
+  <input id="jeton-exp" type="date" style="max-width:220px">
+  <div class="aide">Elle s'affiche sur GitHub dans la liste de tes jetons (Settings → Developer settings → Fine-grained tokens). L'admin te prévient un mois avant.</div>
+
+  <h2 style="margin-top:22px">Touche de saison</h2>
+  <p class="intro">Une petite animation discrète sur le site public (désactivée automatiquement pour les visiteurs qui limitent les animations).</p>
+  <select id="saison" style="width:100%;max-width:360px;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
+    <option value="auto">Automatique : neige en décembre, confettis en juin</option>
+    <option value="neige">Neige ❄️ (toujours)</option>
+    <option value="confettis">Confettis 🎉 (à l'ouverture du site)</option>
+    <option value="aucune">Aucune</option>
+  </select>
+  <div class="actions"><button id="enregistrer-saison">💾 Enregistrer</button></div>
+
+  <h2 style="margin-top:22px">Occupation d'un gymnase <span class="modif" id="modif-reglages">● non enregistré</span></h2>
   <p class="intro">Affiche sur le site le nombre de terrains libres selon nos matchs, par exemple au gymnase de Coupvray le jeudi.</p>
   <label class="case"><input id="o-actif" type="checkbox"> Activer le suivi des terrains</label>
   <div id="o-champs">
@@ -262,6 +310,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
+const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const CFG_CLE = "veec-admin";
 let cfg = JSON.parse(localStorage.getItem(CFG_CLE) || "{}");
 let equipes = [], news = [], evenements = [], sha = {}, edition = null;
@@ -313,7 +362,7 @@ $("connecter").onclick = async () => {
     reglages = await lireJson("data/reglages.json").catch(() => { delete sha["data/reglages.json"]; return {}; });
     $("espace").hidden = false; $("sec-connexion").hidden = true;
     $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil.`;
-    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements(); afficherOccupation(); afficherRappelAdmin();
+    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements(); afficherOccupation(); afficherRappelAdmin(); initEtatSite();
     const lienPartage = location.hash.match(/^#partage-(resultats|semaine|terrains)$/);
     if (lienPartage) { history.replaceState(null, "", location.pathname); setTimeout(() => allerPartage(lienPartage[1]), 300); }
     ouvrirOnglet(localStorage.getItem("veec-admin-onglet") || "equipes");
@@ -418,7 +467,7 @@ function afficherNews() {
   $("liste-news").innerHTML = triees.length ? triees.map(({ n, i }) => `
     <div class="item">
       ${n.image || imagesEnAttente[n.id] ? `<img src="${esc(imagesEnAttente[n.id] || n.image)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none">` : ""}
-      <div class="txt" style="flex:1"><b>${esc(n.titre)}${n.epingle ? '<span class="epingle">📌 épinglée</span>' : ""}</b><small>${esc(n.date || "")} · ${esc((n.texte || "").slice(0, 90))}${(n.texte || "").length > 90 ? "…" : ""}</small></div>
+      <div class="txt" style="flex:1"><b>${esc(n.titre)}${n.epingle ? `<span class="epingle">📌 épinglée${n.finEpingle ? " → " + esc(n.finEpingle.slice(8) + "/" + n.finEpingle.slice(5, 7)) : ""}</span>` : ""}${n.publication && n.publication > isoLocal(new Date()) ? `<span class="badge-prog">⏳ publiée le ${esc(n.publication.slice(8) + "/" + n.publication.slice(5, 7))}</span>` : ""}</b><small>${esc(n.date || "")} · ${esc((n.texte || "").slice(0, 90))}${(n.texte || "").length > 90 ? "…" : ""}</small></div>
       <div class="btns">
         <button class="second" data-n-epingle="${i}" title="Épingler / désépingler">${n.epingle ? "Désépingler" : "📌"}</button>
         <button class="second" data-n-wa="${i}" title="Partager sur WhatsApp" style="background:#25d366;color:#04260f">WhatsApp</button>
@@ -432,6 +481,7 @@ let imageForm = null;         // { data: dataURL } nouvelle image, ou { garder: 
 function afficherImageForm() {
   const src = imageForm?.data || imageForm?.garder;
   $("n-image-apercu").hidden = !src; if (src) $("n-image-img").src = src;
+  if (typeof apercuNews === "function" && $("n-apercu")) apercuNews();
 }
 async function reduireImage(fichier, max = 1400) {
   const url = URL.createObjectURL(fichier);
@@ -452,14 +502,19 @@ $("n-image-retirer").onclick = () => { imageForm = null; $("n-image").value = ""
 function resetFormNews() {
   imageForm = null; $("n-image").value = ""; afficherImageForm();
   edition = null; $("n-titre").value = ""; $("n-texte").value = ""; $("n-epingle").checked = false;
-  $("n-date").value = new Date().toISOString().slice(0, 10);
+  $("n-publication").value = ""; $("n-fin-epingle").value = ""; $("n-alt").value = "";
+  $("n-date").value = isoLocal(new Date());
   $("valider-news").textContent = "Ajouter l'actu"; $("titre-form-news").textContent = "➕ Nouvelle actu"; $("annuler-news").hidden = true;
+  if ($("n-apercu")) apercuNews();
 }
 resetFormNews();
 $("valider-news").onclick = () => {
   const titre = $("n-titre").value.trim();
   if (!titre) return statut("Il faut au moins un titre.", "err");
   const item = { id: edition !== null ? news[edition].id : "n" + Date.now().toString(36), titre, texte: $("n-texte").value.trim(), date: $("n-date").value, epingle: $("n-epingle").checked };
+  if ($("n-publication").value) item.publication = $("n-publication").value;
+  if (item.epingle && $("n-fin-epingle").value) item.finEpingle = $("n-fin-epingle").value;
+  if ($("n-alt").value.trim()) item.alt = $("n-alt").value.trim();
   delete imagesEnAttente[item.id];
   if (imageForm?.data) imagesEnAttente[item.id] = imageForm.data;
   else if (imageForm?.garder) item.image = imageForm.garder;
@@ -475,8 +530,9 @@ $("liste-news").onclick = e => {
   if (d.nEdit !== undefined) {
     const n = news[d.nEdit]; edition = +d.nEdit;
     $("n-titre").value = n.titre; $("n-texte").value = n.texte || ""; $("n-date").value = n.date || ""; $("n-epingle").checked = !!n.epingle;
+    $("n-publication").value = n.publication || ""; $("n-fin-epingle").value = n.finEpingle || ""; $("n-alt").value = n.alt || "";
     $("n-image").value = ""; imageForm = imagesEnAttente[n.id] ? { data: imagesEnAttente[n.id] } : n.image ? { garder: n.image } : null; afficherImageForm();
-    $("valider-news").textContent = "Valider la modification"; $("titre-form-news").textContent = "✏️ Modifier l'actu"; $("annuler-news").hidden = false;
+    $("valider-news").textContent = "Valider la modification"; $("titre-form-news").textContent = "✏️ Modifier l'actu"; $("annuler-news").hidden = false; apercuNews();
     $("form-news").open = true; $("form-news").scrollIntoView({ behavior: "smooth" });
   }
 };
@@ -516,7 +572,6 @@ function joli(nom) {
     return m.charAt(0).toUpperCase() + m.slice(1);
   }).join(" ").replace(/-(\p{L})/gu, (_, l) => "-" + l.toUpperCase());
 }
-const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const jourLong = d => `${JOURS_L[d.getDay()]} ${d.getDate()} ${MOIS_L[d.getMonth()]}`;
 const MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const jourCourt = d => `${JOURS_L[d.getDay()].slice(0, 3)}. ${d.getDate()} ${MOIS_C[d.getMonth()]}`;
@@ -1073,6 +1128,87 @@ $("rappel-admin").addEventListener("click", e => {
   if (e.target.dataset.rappel) allerPartage(e.target.dataset.rappel);
   if (e.target.dataset.rappelFermer) { try { localStorage.setItem(e.target.dataset.rappelFermer, "1"); } catch {} afficherRappelAdmin(); }
 });
+
+// ---------- Aperçu de l'actu (rendu comme sur le site) ----------
+function lienneurSite(txt) {
+  return esc(txt).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,!?]|$)/gm, "$1<i>$2</i>")
+    .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, '<a href="#">$1</a>');
+}
+function apercuNews() {
+  $("bloc-fin-epingle").style.visibility = $("n-epingle").checked ? "visible" : "hidden";
+  const src = imageForm?.data || imageForm?.garder;
+  $("bloc-alt").hidden = !src;
+  const titre = $("n-titre").value.trim(), texte = $("n-texte").value.trim();
+  if (!titre && !texte && !src) { $("n-apercu").innerHTML = `<div class="vide-ap">L'aperçu apparaîtra ici pendant que tu écris.</div>`; return; }
+  const pub = $("n-publication").value, auj = isoLocal(new Date());
+  const d = $("n-date").value ? new Date($("n-date").value + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  $("n-apercu").innerHTML = `<article class="${$("n-epingle").checked ? "epinglee" : ""}">
+    <div class="meta">${$("n-epingle").checked ? `<span class="ep">📌 Épinglé${$("n-fin-epingle").value ? " jusqu'au " + esc(new Date($("n-fin-epingle").value + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) : ""}</span>` : ""}
+      ${pub && pub > auj ? `<span class="prog">Publiée le ${esc(new Date(pub + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</span>` : `<span class="nv">Nouveau</span>`}<span>${esc(d)}</span></div>
+    <h3>${esc(titre || "Titre de l'actu")}</h3>
+    ${src ? `<img src="${esc(src)}" alt="${esc($("n-alt").value)}">` : ""}
+    ${texte ? `<p>${lienneurSite(texte)}</p>` : ""}</article>`;
+}
+["n-titre", "n-texte", "n-date", "n-publication", "n-epingle", "n-fin-epingle", "n-alt"].forEach(id => $(id).addEventListener("input", apercuNews));
+$("n-epingle").addEventListener("change", apercuNews);
+
+// ---------- État du site + expiration du jeton ----------
+let expirationJeton = null; // date ISO
+async function lireExpirationJeton() {
+  // GitHub indique l'expiration dans un en-tête de réponse ; selon le navigateur il n'est pas toujours lisible
+  try {
+    const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`, { headers: { Authorization: `Bearer ${cfg.jeton}`, Accept: "application/vnd.github+json" } });
+    const h = r.headers.get("github-authentication-token-expiration");
+    if (h) { const d = new Date(h.replace(" UTC", "Z").replace(" ", "T")); if (!isNaN(d)) return isoLocal(d); }
+  } catch {}
+  try { return localStorage.getItem("veec-jeton-exp") || null; } catch { return null; }
+}
+function joursAvant(iso) { return Math.ceil((new Date(iso + "T23:59") - new Date()) / 864e5); }
+function afficherAlerteJeton() {
+  if (!expirationJeton) { $("alerte-jeton").innerHTML = ""; return; }
+  const j = joursAvant(expirationJeton);
+  $("alerte-jeton").innerHTML = j < 0 ? `<div class="alerte-jeton"><b>🔑 Ton jeton GitHub a expiré</b>Crée un nouveau jeton et reconnecte-toi (Réglages → Se déconnecter).</div>`
+    : j <= 30 ? `<div class="alerte-jeton bientot"><b>🔑 Ton jeton GitHub expire dans ${j} jour${j > 1 ? "s" : ""}</b>Pense à le renouveler sur GitHub avant le ${esc(jourLong(new Date(expirationJeton + "T12:00")))}.</div>` : "";
+}
+async function afficherEtatSite() {
+  const lignes = [];
+  const res = resultatsCache || await chargerResultats().catch(() => null);
+  if (res?.majLe) {
+    const d = new Date(res.majLe), h = (Date.now() - d) / 36e5;
+    lignes.push(`<div class="l"><span>Dernière mise à jour des résultats</span><b class="${h > 26 ? "att" : "ok"}">${esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))} à ${esc(d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }))}</b></div>`);
+  }
+  try {
+    const runs = await gh(`/actions/workflows/maj.yml/runs?per_page=1`);
+    const r = runs.workflow_runs?.[0];
+    if (r) {
+      const etat = r.status !== "completed" ? ["⏳ en cours", "att"] : r.conclusion === "success" ? ["✅ réussie", "ok"] : ["❌ échouée", "ko"];
+      lignes.push(`<div class="l"><span>Dernière mise à jour GitHub</span><b class="${etat[1]}"><a href="${esc(r.html_url)}" target="_blank" rel="noopener" style="color:inherit">${etat[0]}</a> · ${esc(new Date(r.created_at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</b></div>`);
+    }
+  } catch { lignes.push(`<div class="l"><span>Dernière mise à jour GitHub</span><b class="att">non disponible</b></div>`); }
+  const enErreur = equipes.filter(e => e.actif !== false && res?.equipes?.[e.id]?.erreur);
+  lignes.push(`<div class="l"><span>Équipes</span><b class="${enErreur.length ? "ko" : "ok"}">${enErreur.length ? "⚠ " + enErreur.map(e => esc(e.nom)).join(", ") + " en erreur" : `✅ ${equipes.filter(e => e.actif !== false).length} équipes à jour`}</b></div>`);
+  if (expirationJeton) { const j = joursAvant(expirationJeton);
+    lignes.push(`<div class="l"><span>Jeton GitHub</span><b class="${j < 0 ? "ko" : j <= 30 ? "att" : "ok"}">${j < 0 ? "expiré" : `expire le ${esc(new Date(expirationJeton + "T12:00").toLocaleDateString("fr-FR"))} (${j} j)`}</b></div>`); }
+  else lignes.push(`<div class="l"><span>Jeton GitHub</span><b class="att">date d'expiration inconnue : renseigne-la ci-dessous</b></div>`);
+  $("etat-site").innerHTML = lignes.join("");
+}
+$("jeton-exp").addEventListener("change", () => {
+  expirationJeton = $("jeton-exp").value || null;
+  try { expirationJeton ? localStorage.setItem("veec-jeton-exp", expirationJeton) : localStorage.removeItem("veec-jeton-exp"); } catch {}
+  afficherAlerteJeton(); afficherEtatSite(); statut("Date d'expiration mémorisée sur cet appareil ✔", "ok");
+});
+async function initEtatSite() {
+  expirationJeton = await lireExpirationJeton();
+  $("jeton-exp").value = expirationJeton || "";
+  afficherAlerteJeton(); afficherEtatSite();
+  $("saison").value = reglages.saison || "auto";
+}
+$("enregistrer-saison").onclick = async () => {
+  try { statut("Enregistrement…", "", 0); reglages = { ...reglages, saison: $("saison").value };
+        await ecrireJson("data/reglages.json", reglages, "Touche de saison"); statut("Enregistré ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
+  catch (e) { statut("Échec : " + e.message, "err", 6000); }
+};
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
 </script>

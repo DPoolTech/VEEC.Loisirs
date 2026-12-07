@@ -82,6 +82,14 @@ Dans l'agenda, « Adversaire » ouvre sa place au classement, sa forme sur 5 mat
 
 À chaque mise à jour, le script crée `data/cal/<équipe>.ics` et `data/cal/toutes.ics` (publiés avec le site, pas enregistrés dans le dépôt). Sur le site, onglet Agenda → « 🔔 S'abonner au calendrier » (iPhone/Mac, Google Agenda, Outlook ou lien à copier).
 
+## Petits plus du site
+
+- **Mon équipe** : chaque visiteur choisit son équipe (⭐ sur l'accueil) ; elle s'affiche en premier et sert de filtre par défaut. Mémorisé sur son appareil.
+- **Actus** : badge « Nouveau » (moins de 3 jours), date relative, publication programmée et fin d'épinglage automatique, description des photos.
+- **Résultats** regroupés par semaine avec le bilan V/D.
+- **Touche de saison** (Réglages) : neige en décembre, confettis en juin, ou au choix.
+- **État du site** (Réglages) : dernière mise à jour, équipes en erreur, expiration du jeton GitHub avec alerte un mois avant.
+
 ## Rappels de publication
 
 `.github/workflows/rappels.yml` + `scripts/rappels.mjs` : samedi 10h (résultats), dimanche 19h (semaine à venir) et lundi 9h (terrains), GitHub crée une « issue » de rappel (notification de l'appli GitHub + e-mail) avec un lien qui ouvre l'admin directement sur la bonne image et la génère. Le rappel précédent se ferme tout seul, et il n'y a pas de rappel s'il n'y a rien à publier. Pour tester : onglet Actions → « Rappels de publication WhatsApp » → Run workflow (type : resultats, semaine ou terrains). Dans l'admin, un bandeau rappelle aussi la publication du moment.
