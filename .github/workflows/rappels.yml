@@ -1,0 +1,33 @@
+name: Rappels de publication WhatsApp
+
+# Samedi 10h (résultats), dimanche 19h (semaine à venir), lundi 9h (terrains), heure de Paris.
+# GitHub ne connaît que l'heure UTC : chaque rappel est programmé aux deux horaires possibles
+# (heure d'hiver et heure d'été) et le script ne garde que le bon.
+on:
+  schedule:
+    - cron: "0 8,9 * * 6"     # samedi
+    - cron: "0 17,18 * * 0"   # dimanche
+    - cron: "0 7,8 * * 1"     # lundi
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "Tester un rappel tout de suite (resultats, semaine ou terrains)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  rappel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Envoyer le rappel si c'est le moment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/rappels.mjs ${{ github.event.inputs.type }}
