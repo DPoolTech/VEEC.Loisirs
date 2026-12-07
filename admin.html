@@ -196,6 +196,20 @@
         <div class="actions"><button class="partager" style="background:#25d366;color:#04260f" hidden>📤 Partager</button><a class="telecharger" download><button type="button" class="second">⬇️ Télécharger</button></a></div>
       </div>
     </div>
+    <div class="bloc-img">
+      <h3>🏟️ Terrains disponibles <small>à publier en début de semaine</small></h3>
+      <div class="aide" id="t-info" style="margin:0 0 6px"></div>
+      <div class="grille">
+        <div><label for="t-depuis">À partir du</label><input id="t-depuis" type="date"></div>
+        <div><label for="t-nb">Nombre de semaines</label><select id="t-nb" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
+          <option value="1" selected>1 (cette semaine)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+      </div>
+      <div class="actions"><button data-generer="terrains">🖼️ Générer l'image des terrains</button></div>
+      <div class="zone-img" id="zone-terrains" hidden>
+        <img alt="Image des terrains disponibles">
+        <div class="actions"><button class="partager" style="background:#25d366;color:#04260f" hidden>📤 Partager</button><a class="telecharger" download><button type="button" class="second">⬇️ Télécharger</button></a></div>
+      </div>
+    </div>
   </div>
   <div class="aide" style="margin-top:12px">Sur téléphone, « Partager » puis WhatsApp. Sur ordinateur, télécharge l'image puis glisse-la dans WhatsApp Web.</div>
 </section>
@@ -702,9 +716,10 @@ async function genererImage(type) {
   const bouton = document.querySelector(`[data-generer="${type}"]`), zone = $("zone-" + type);
   try {
     bouton.disabled = true; statut("Création de l'image…", "", 0);
-    const cv = await dessinerVisuel(await chargerResultats(), type);
+    const res = await chargerResultats();
+    const cv = type === "terrains" ? await dessinerTerrains(res) : await dessinerVisuel(res, type);
     const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const url = URL.createObjectURL(blob), nom = `veec-${type === "resultats" ? "resultats" : "semaine"}-${isoLocal(new Date())}.png`;
+    const url = URL.createObjectURL(blob), nom = `veec-${type}-${isoLocal(new Date())}.png`;
     zone.querySelector("img").src = url;
     const a = zone.querySelector(".telecharger"); a.href = url; a.download = nom;
     fichiersImages[type] = new File([blob], nom, { type: "image/png" });
@@ -714,7 +729,7 @@ async function genererImage(type) {
   finally { bouton.disabled = false; }
 }
 document.querySelectorAll("[data-generer]").forEach(b => b.onclick = () => genererImage(b.dataset.generer));
-["resultats", "semaine"].forEach(type => $("zone-" + type).querySelector(".partager").onclick = async () => {
+["resultats", "semaine", "terrains"].forEach(type => $("zone-" + type).querySelector(".partager").onclick = async () => {
   try { await navigator.share({ files: [fichiersImages[type]] }); }
   catch (e) { if (e.name !== "AbortError") statut("Partage impossible, utilise « Télécharger ».", "err"); }
 });
@@ -725,6 +740,7 @@ function initDatesImages() {
   const du = new Date(auj); du.setDate(auj.getDate() + (auj.getDay() === 0 ? 1 : 0));
   const au = new Date(du); au.setDate(du.getDate() + 6);
   $("r-depuis").value = isoLocal(depuis); $("s-du").value = isoLocal(du); $("s-au").value = isoLocal(au);
+  $("t-depuis").value = isoLocal(auj);
 }
 $("r-depuis").addEventListener("focus", () => document.querySelector('input[name="r-mode"][value="periode"]').checked = true);
 
@@ -835,6 +851,7 @@ async function afficherOccupation() {
   $("o-actif").checked = !!o.actif; $("o-libelle").value = o.libelle || "Gymnase de Coupvray";
   $("o-jour").value = String(o.jour ?? 4); $("o-terrains").value = o.terrains || 3; $("o-sansnom").checked = !!o.sansNom;
   apercuOccupation();
+  infoTerrains();
 }
 function apercuOccupation() {
   $("o-champs").style.opacity = $("o-actif").checked ? 1 : .5;
@@ -856,6 +873,119 @@ $("enregistrer-reglages").onclick = async () => {
     modifie("reglages", false); statut("Réglages enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000);
   } catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
+
+// ---------- Image « Terrains disponibles » ----------
+// coupe un texte en lignes (max lignes, « … » si trop long)
+function couperLignes(c, txt, max, nbMax) {
+  const mots = String(txt || "").split(/\s+/), lignes = [];
+  let l = "";
+  for (const m of mots) {
+    const essai = l ? l + " " + m : m;
+    if (c.measureText(essai).width <= max || !l) l = essai; else { lignes.push(l); l = m; }
+  }
+  if (l) lignes.push(l);
+  if (lignes.length > nbMax) { const reste = lignes.slice(nbMax - 1).join(" "); lignes.length = nbMax - 1; lignes.push(ajuster(c, reste, max)); }
+  return lignes.map(x => ajuster(c, x, max));
+}
+const melangeT = (hex, pct) => { const n = parseInt(hex.slice(1), 16), f = [0x17, 0x1a, 0x22];
+  return `rgb(${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v * pct + f[i] * (1 - pct))).join(",")})`; };
+
+function joursOccupation(o, res) {
+  const depuis = new Date($("t-depuis").value + "T00:00"), nb = +$("t-nb").value || 1;
+  const parDate = {};
+  for (const m of matchsDuJour(o, res)) (parDate[m.date] ||= []).push(m);
+  const nos = equipes.filter(e => e.actif !== false);
+  const d = new Date(depuis); while (d.getDay() !== o.jour) d.setDate(d.getDate() + 1);
+  const jours = [];
+  for (let i = 0; i < nb; i++) {
+    const iso = isoLocal(d);
+    const ms = (parDate[iso] || []).sort((a, b) => (a.heure || "").localeCompare(b.heure || ""))
+      .map(m => ({ ...m, eq: nos.find(e => norm(e.nomFFVB) === norm(m.domicile)) || nos.find(e => norm(e.nomFFVB) === norm(m.exterieur)) }));
+    jours.push({ date: new Date(d), matchs: ms, libres: Math.max(0, o.terrains - ms.length) });
+    d.setDate(d.getDate() + 7);
+  }
+  return jours;
+}
+async function dessinerTerrains(res) {
+  const o = lireFormOccupation();
+  if (!o.gymnase) throw new Error("choisis d'abord le gymnase dans l'onglet Réglages");
+  const jours = joursOccupation(o, res);
+  const W = 1080, P = 52, HB = Math.round(W * 538 / 1600), nbT = Math.max(o.terrains, ...jours.map(j => j.matchs.length));
+  const hT = nbT > 4 ? 250 : 280, hBloc = 96 + hT + 30, gap = 26;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = Math.max(1080, HB + 170 + jours.length * (hBloc + gap) + 160);
+  const c = cv.getContext("2d");
+  c.fillStyle = "#08090c"; c.fillRect(0, 0, W, cv.height);
+  const halo = c.createRadialGradient(W / 2, HB + 200, 50, W / 2, HB + 200, 700); halo.addColorStop(0, "rgba(53,199,122,.12)"); halo.addColorStop(1, "rgba(53,199,122,0)");
+  c.fillStyle = halo; c.fillRect(0, HB, W, 1000);
+  try { const b = await chargerImage("img/bandeau.jpg"); c.drawImage(b, 0, 0, W, HB); } catch { c.fillStyle = "#000"; c.fillRect(0, 0, W, HB); }
+  const fondu = c.createLinearGradient(0, HB - 60, 0, HB); fondu.addColorStop(0, "rgba(8,9,12,0)"); fondu.addColorStop(1, "rgba(8,9,12,1)");
+  c.fillStyle = fondu; c.fillRect(0, HB - 60, W, 60);
+  c.fillStyle = "#1a3fb0"; c.fillRect(0, HB, W, 6); c.fillStyle = "#f5c400"; c.fillRect(W * .3, HB, W * .4, 6);
+  let y = HB + 74;
+  c.textAlign = "left"; c.textBaseline = "alphabetic";
+  c.fillStyle = "#fff"; c.font = `900 46px ${POLICE}`; c.fillText("Terrains disponibles", P, y);
+  c.fillStyle = "#9aa1b5"; c.font = `500 26px ${POLICE}`; c.fillText(`${o.libelle} · ${o.terrains} terrains · le ${JOURS_NOMS[o.jour]}`, P, y + 40);
+  y += 92;
+  for (const j of jours) {
+    // en-tête du jour
+    c.fillStyle = "#fff"; c.font = `800 34px ${POLICE}`; c.fillText(cap(jourLong(j.date)), P, y + 34);
+    const etat = j.libres === 0 ? ["COMPLET", "#ff5c80", "rgba(224,35,78,.2)"] : j.libres === 1 ? ["1 TERRAIN LIBRE", "#ffb35c", "rgba(255,138,31,.18)"] : [`${j.libres} TERRAINS LIBRES`, "#35c77a", "rgba(53,199,122,.18)"];
+    c.font = `900 26px ${POLICE}`; const wp = c.measureText(etat[0]).width + 36;
+    arrondi(c, W - P - wp, y + 2, wp, 46, 23); c.fillStyle = etat[2]; c.fill();
+    c.fillStyle = etat[1]; c.textAlign = "center"; c.fillText(etat[0], W - P - wp / 2, y + 35); c.textAlign = "left";
+    // terrains
+    const yt = y + 74, gx = 20, wT = (W - 2 * P - gx * (nbT - 1)) / nbT;
+    for (let i = 0; i < nbT; i++) {
+      const x = P + i * (wT + gx), m = j.matchs[i];
+      if (m) {
+        const col = /^#[0-9a-f]{6}$/i.test(m.eq?.couleur || "") ? m.eq.couleur : "#2f6bff";
+        const n = parseInt(col.slice(1), 16), lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+        const surCouleur = lum > .62 ? "#14120a" : "#ffffff";
+        const hBande = 62, adv = joli(norm(m.domicile) === norm(m.eq?.nomFFVB) ? m.exterieur : m.domicile);
+        // carte pleine et contrastée : bande de couleur avec l'heure, puis le match sur fond sombre
+        arrondi(c, x, yt, wT, hT, 16); c.fillStyle = "#171a22"; c.fill();
+        c.save(); arrondi(c, x, yt, wT, hT, 16); c.clip();
+        c.fillStyle = col; c.fillRect(x, yt, wT, hBande);
+        const reflet = c.createLinearGradient(x, yt + hBande, x, yt + hT); reflet.addColorStop(0, melangeT(col, .22)); reflet.addColorStop(1, melangeT(col, .06));
+        c.fillStyle = reflet; c.fillRect(x, yt + hBande, wT, hT - hBande);
+        c.restore();
+        c.strokeStyle = col; c.lineWidth = 3; arrondi(c, x + 1.5, yt + 1.5, wT - 3, hT - 3, 15); c.stroke();
+        c.textAlign = "center";
+        c.fillStyle = surCouleur; c.font = `900 ${nbT > 3 ? 34 : 40}px ${POLICE}`; c.fillText(heureH(m.heure) || "—", x + wT / 2, yt + hBande / 2 + (nbT > 3 ? 12 : 14));
+        const tNom = nbT > 3 ? 27 : 32, tAdv = nbT > 3 ? 21 : 24, maxW = wT - 30;
+        c.font = `800 ${tNom}px ${POLICE}`; const lNom = couperLignes(c, m.eq?.nom || joli(m.domicile), maxW, 2);
+        c.font = `600 ${tAdv}px ${POLICE}`; const lAdv = couperLignes(c, adv, maxW - 10, 2);
+        const hTexte = lNom.length * (tNom + 6) + 14 + tAdv + 4 + lAdv.length * (tAdv + 6);
+        let ty = yt + hBande + (hT - hBande - hTexte) / 2 + tNom;
+        c.fillStyle = "#ffffff"; c.font = `800 ${tNom}px ${POLICE}`;
+        for (const l of lNom) { c.fillText(l, x + wT / 2, ty); ty += tNom + 6; }
+        ty += 6; c.fillStyle = "#f5c400"; c.font = `800 ${tAdv - 2}px ${POLICE}`; c.fillText("CONTRE", x + wT / 2, ty); ty += tAdv + 6;
+        c.fillStyle = "#e4e6ee"; c.font = `600 ${tAdv}px ${POLICE}`;
+        for (const l of lAdv) { c.fillText(l, x + wT / 2, ty); ty += tAdv + 6; }
+        c.textAlign = "left";
+      } else {
+        arrondi(c, x, yt, wT, hT, 16); c.fillStyle = "rgba(53,199,122,.08)"; c.fill();
+        c.setLineDash([12, 9]); c.strokeStyle = "rgba(53,199,122,.75)"; c.lineWidth = 3; arrondi(c, x + 1.5, yt + 1.5, wT - 3, hT - 3, 15); c.stroke();
+        // filet au milieu, interrompu derrière le mot « LIBRE »
+        c.beginPath(); c.moveTo(x + wT / 2, yt + 14); c.lineTo(x + wT / 2, yt + hT / 2 - 38); c.moveTo(x + wT / 2, yt + hT / 2 + 34); c.lineTo(x + wT / 2, yt + hT - 14);
+        c.strokeStyle = "rgba(53,199,122,.45)"; c.stroke(); c.setLineDash([]);
+        c.textAlign = "center"; c.fillStyle = "#35c77a"; c.font = `900 ${nbT > 3 ? 32 : 40}px ${POLICE}`; c.fillText("LIBRE", x + wT / 2, yt + hT / 2 + 14); c.textAlign = "left";
+      }
+      c.fillStyle = "#7d8396"; c.font = `700 18px ${POLICE}`; c.textAlign = "center"; c.fillText(`Terrain ${i + 1}`, x + wT / 2, yt + hT + 26); c.textAlign = "left";
+    }
+    y += hBloc + gap;
+  }
+  const yb = cv.height - 70;
+  c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.textAlign = "center"; c.fillText("Résultats, agenda et classements", W / 2, yb - 34);
+  c.fillStyle = "#f5c400"; c.font = `800 28px ${POLICE}`; c.fillText(urlSite().replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, yb + 2); c.textAlign = "left";
+  c.fillStyle = "#1a3fb0"; c.fillRect(0, cv.height - 10, W, 10); c.fillStyle = "#f5c400"; c.fillRect(W * .3, cv.height - 10, W * .4, 10);
+  return cv;
+}
+function infoTerrains() {
+  const o = lireFormOccupation();
+  $("t-info").textContent = o.gymnase ? `${o.libelle} (${joli(o.gymnase)}) · ${o.terrains} terrains · ${JOURS_NOMS[o.jour]}. Réglable dans l'onglet Réglages.` : "Choisis d'abord le gymnase et le jour dans l'onglet Réglages.";
+}
+document.querySelector('.onglets').addEventListener("click", e => { if (e.target.closest('button[data-onglet="partage"]')) infoTerrains(); });
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
 </script>
