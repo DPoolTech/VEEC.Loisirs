@@ -253,8 +253,13 @@
   .occupation { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; margin-bottom: 14px; }
   .occ-titre { display: flex; align-items: center; gap: 7px; font-family: var(--sport); font-size: 16px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff; margin-bottom: 8px; }
   .occ-titre .ico-svg { color: var(--vert); }
-  .occ-ligne { display: grid; grid-template-columns: 112px auto 1fr; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--trait); }
-  .occ-ligne:first-of-type { border-top: 0; }
+  .occ-ligne { display: grid; grid-template-columns: 112px auto 1fr 16px; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--trait); }
+  .occupation > .occ-ligne:first-of-type, .occupation > .occ-titre + .occ-ligne, .occupation > .occ-titre + .occ-jour > .occ-ligne { border-top: 0; }
+  .occ-jour > summary { list-style: none; cursor: pointer; }
+  .occ-jour > summary::-webkit-details-marker { display: none; }
+  .occ-chev { width: 8px; height: 8px; border-right: 2px solid var(--doux); border-bottom: 2px solid var(--doux); transform: rotate(45deg); justify-self: center; margin-top: -4px; transition: transform .2s; }
+  .occ-chev.cache { visibility: hidden; }
+  .occ-jour[open] .occ-chev { transform: rotate(-135deg); margin-top: 4px; }
   .occ-date { font-size: 14px; color: #d3d6e0; font-weight: 600; }
   .occ-terrains { display: inline-flex; gap: 5px; vertical-align: middle; }
   .terrain { width: 26px; height: 16px; border-radius: 3px; position: relative; }
@@ -264,10 +269,17 @@
   .terrain.pris { background: var(--eq); box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.25); }
   .occ-libre { justify-self: end; font-family: var(--sport); font-size: 16px; font-weight: 800; letter-spacing: .02em; }
   .occ-libre.ok { color: var(--vert); } .occ-libre.juste { color: #ffb35c; } .occ-libre.plein { color: #ff5c80; }
-  .occ-matchs { font-size: 12.5px; color: var(--doux); margin: -2px 0 4px 122px; }
+  .occ-detail { list-style: none; margin: 0 0 8px; padding: 0 0 0 4px; display: grid; gap: 4px; }
+  .occ-detail li { display: grid; grid-template-columns: 26px 44px 1fr; align-items: center; gap: 8px; font-size: 13px; color: var(--doux);
+                   background: var(--carte2); border-left: 3px solid var(--eq); border-radius: 6px; padding: 5px 8px; }
+  .occ-t { font-family: var(--sport); font-weight: 800; font-size: 13px; color: var(--doux); }
+  .occ-h { font-family: var(--sport); font-weight: 800; font-size: 15px; color: #fff; }
+  .occ-eq { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .occ-eq b { color: #e4e6ee; font-weight: 700; } .occ-eq em { font-style: normal; }
+  .occ-aide { font-size: 11.5px; color: var(--doux); opacity: .7; margin-top: 4px; }
   .occ-bandeau { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; color: #e4e6ee; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(245,196,0,.35); }
   .occ-bandeau .ico-svg { color: var(--vert); }
-  @media (max-width: 520px) { .occ-ligne { grid-template-columns: 1fr auto; } .occ-terrains { grid-column: 1; } .occ-date { grid-column: 1 / -1; margin-bottom: -4px; } .occ-libre { grid-row: 2; grid-column: 2; } .occ-matchs { margin-left: 0; } }
+  @media (max-width: 520px) { .occ-ligne { grid-template-columns: 92px auto 1fr 14px; gap: 8px; } .terrain { width: 22px; height: 14px; } .occ-date { font-size: 13px; } }
   /* actu ciblée par un lien partagé */
   .carte.news { scroll-margin-top: 70px; }
   .carte.news.cible { box-shadow: 0 0 0 2px var(--jaune), 0 0 30px -6px rgba(245,196,0,.6); transition: box-shadow .4s; }
@@ -632,9 +644,17 @@ function blocOccupation() {
   const r = occupationGymnase(); if (!r) return "";
   const { o, jours } = r;
   return `<div class="occupation"><div class="occ-titre">${ICO.terrain} ${esc(o.libelle || "Gymnase")} · terrains libres le ${["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][+o.jour]}</div>
-    ${jours.map(j => `<div class="occ-ligne"><span class="occ-date">${esc(dateCourte(j.date))}</span><span class="occ-terrains">${terrains(j, o.terrains)}</span>
-      <span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span></div>
-      ${j.matchs.length ? `<div class="occ-matchs">${j.matchs.map(m => `${esc(m.heure ? m.heure.replace(":", "h") : "")} ${esc(m.eq?.nom || joli(m.domicile))} – ${esc(joli(m.exterieur))}`).join(" · ")}</div>` : ""}`).join("")}</div>`;
+    ${jours.map(j => {
+      const ligne = `<span class="occ-date">${esc(dateCourte(j.date))}</span><span class="occ-terrains">${terrains(j, o.terrains)}</span>
+        <span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span>`;
+      if (!j.matchs.length) return `<div class="occ-ligne">${ligne}<span class="occ-chev cache"></span></div>`;
+      // détail replié par défaut : un appui sur la ligne montre qui joue sur quel terrain
+      return `<details class="occ-jour"><summary class="occ-ligne">${ligne}<span class="occ-chev" aria-hidden="true"></span></summary>
+        <ul class="occ-detail">${j.matchs.map((m, i) => `<li style="--eq:${esc(m.eq?.couleur || "#9aa1b5")}">
+          <span class="occ-t">T${i + 1}</span><span class="occ-h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>
+          <span class="occ-eq"><b>${esc(m.eq?.nom || joli(m.domicile))}</b> <em>vs ${esc(joli(norm(m.domicile) === norm(m.eq?.nomFFVB) ? m.exterieur : m.domicile))}</em></span></li>`).join("")}</ul></details>`;
+    }).join("")}
+    <div class="occ-aide">Touchez un jour pour voir qui occupe les terrains.</div></div>`;
 }
 
 // ---------- bandeau « Jour de match » ----------
