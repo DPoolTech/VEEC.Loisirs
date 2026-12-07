@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Calendrier à imprimer – VEEC Volley Loisirs</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+  /* Feuilles A4 blanches, une équipe par page */
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #15171f; background: #e9ebf1; font-size: 12.5px; }
+  .barre-outils { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #000; color: #fff; padding: 10px 14px; }
+  .barre-outils b { margin-right: auto; font-size: 15px; }
+  .barre-outils select, .barre-outils button, .barre-outils a { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 12px; border: 0; }
+  .barre-outils select { background: #fff; color: #15171f; }
+  .barre-outils button { background: #f5c400; color: #1d1600; font-weight: 700; cursor: pointer; }
+  .barre-outils a { background: #262a35; color: #fff; text-decoration: none; }
+  .feuille { width: 210mm; min-height: 297mm; margin: 14px auto; background: #fff; padding: 12mm; box-shadow: 0 2px 14px rgba(0,0,0,.15); page-break-after: always; break-after: page; }
+  .feuille:last-child { page-break-after: auto; break-after: auto; }
+  .bandeau { display: block; width: 100%; height: 34mm; object-fit: cover; object-position: 30% 50%; border-radius: 6px; }
+  .bande { height: 5px; background: linear-gradient(90deg, #1a3fb0 0 30%, #f5c400 30% 70%, #1a3fb0 70%); margin: 0 0 8mm; }
+  h1 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 30px; margin: 0; line-height: 1.05; display: flex; align-items: center; gap: 10px; }
+  h1 .pastille { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+  h1 em { font-style: italic; font-weight: 700; color: #a27f00; font-size: 22px; }
+  .sous { color: #5d6378; margin: 3px 0 6mm; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: #5d6378; border-bottom: 2px solid #15171f; padding: 5px 6px; }
+  td { padding: 6px; border-bottom: 1px solid #dfe2ea; vertical-align: middle; }
+  tr:nth-child(even) td { background: #f7f8fb; }
+  .date { font-weight: 700; white-space: nowrap; }
+  .heure, .lieu-tag { white-space: nowrap; }
+  .lieu-tag { font-size: 10.5px; font-weight: 800; border-radius: 4px; padding: 1px 5px; }
+  .dom { background: #e6ecff; color: #1f3f99; } .ext { background: #eceef3; color: #3b4054; }
+  .score { font-weight: 800; white-space: nowrap; }
+  .score.v { color: #157a43; } .score.d { color: #b3163b; }
+  .gym { color: #5d6378; font-size: 11.5px; }
+  .evt td { background: #fff8db !important; }
+  .evt .titre-evt { font-weight: 700; }
+  .pied { margin-top: 6mm; display: flex; justify-content: space-between; color: #5d6378; font-size: 10.5px; }
+  .vide { color: #5d6378; text-align: center; padding: 20px; }
+  @media print {
+    body { background: #fff; }
+    .barre-outils { display: none; }
+    .feuille { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 0; }
+    tr { break-inside: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen and (max-width: 820px) { .feuille { width: auto; min-height: auto; margin: 10px; padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="barre-outils">
+  <b>🖨️ Calendrier à imprimer</b>
+  <select id="choix" aria-label="Équipe"><option value="toutes">Toutes les équipes (une par page)</option></select>
+  <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="avec-joues" checked> Matchs déjà joués</label>
+  <button id="imprimer">Imprimer / PDF</button>
+  <a href="./#agenda">← Retour au site</a>
+</div>
+<div id="pages"><p class="vide">Chargement…</p></div>
+
+<script>
+{
+  const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
+  const joli = nom => String(nom || "").toLowerCase().split(" ").map((m, i) => {
+    if (i > 0 && ["de", "des", "du", "la", "le", "les", "et", "sur", "en", "aux"].includes(m)) return m;
+    if (/\d/.test(m) && /[a-z]/.test(m)) return m.toUpperCase();
+    if (/^d'./.test(m)) return "d'" + m[2].toUpperCase() + m.slice(3);
+    return m.charAt(0).toUpperCase() + m.slice(1);
+  }).join(" ").replace(/-(\p{L})/gu, (_, l) => "-" + l.toUpperCase());
+  const formatEq = e => { const m = String(e.poule || "").match(/^L(\d)/i); return m ? +m[1] : 4; };
+  const ordreEq = (a, b) => (!!a.coupe - !!b.coupe) || (formatEq(a) - formatEq(b)) || String(a.nomFFVB || a.nom).localeCompare(String(b.nomFFVB || b.nom), "fr", { numeric: true, sensitivity: "base" });
+  const charger = n => fetch(`data/${n}.json?v=${Date.now()}`).then(r => r.ok ? r.json() : Promise.reject(n));
+  let D;
+
+  function feuille(eq) {
+    const r = D.resultats.equipes?.[eq.id] || {};
+    const avecJoues = document.getElementById("avec-joues").checked;
+    const auj = new Date(); auj.setHours(0, 0, 0, 0);
+    const lignes = (r.matchs || []).map(m => {
+      const dom = norm(m.domicile) === norm(eq.nomFFVB);
+      return { ...m, dom, adv: joli(dom ? m.exterieur : m.domicile), nos: dom ? m.setsDom : m.setsExt, leurs: dom ? m.setsExt : m.setsDom, quand: new Date(`${m.date}T${m.heure || "20:00"}:00`) };
+    }).filter(m => avecJoues || !m.joue || m.quand >= auj);
+    const evts = (D.evenements || []).filter(v => !v.equipes?.length || v.equipes.includes(eq.id))
+      .map(v => ({ evt: true, ...v, quand: new Date(`${v.date}T${v.heure || "00:00"}:00`) })).filter(v => v.quand >= auj);
+    const tout = [...lignes, ...evts].sort((a, b) => a.quand - b.quand);
+    const c = (r.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
+    const corps = tout.length ? tout.map(m => {
+      const d = m.quand, date = `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+      if (m.evt) return `<tr class="evt"><td class="date">${esc(date)}</td><td class="heure">${esc(m.heure ? m.heure.replace(":", "h") : "")}</td><td>★</td><td colspan="2"><span class="titre-evt">${esc(m.titre)}</span>${m.lieu ? ` <span class="gym">· ${esc(m.lieu)}</span>` : ""}</td><td></td></tr>`;
+      return `<tr><td class="date">${esc(date)}</td><td class="heure">${esc(m.heure ? m.heure.replace(":", "h") : "")}</td>
+        <td><span class="lieu-tag ${m.dom ? "dom" : "ext"}">${m.dom ? "DOM" : "EXT"}</span></td>
+        <td>${esc(m.adv)}</td><td class="gym">${esc(m.gymnase ? joli(m.gymnase) : "")}</td>
+        <td>${m.joue ? `<span class="score ${m.nos > m.leurs ? "v" : "d"}">${m.nos > m.leurs ? "V" : "D"} ${m.nos}-${m.leurs}</span>` : ""}</td></tr>`;
+    }).join("") : `<tr><td colspan="6" class="vide">Aucun match à afficher.</td></tr>`;
+    return `<section class="feuille">
+      <img class="bandeau" src="img/bandeau.jpg" alt="Val d'Europe Esbly Coupvray Volley-Ball Loisirs"><div class="bande"></div>
+      <h1><span class="pastille" style="background:${esc(eq.couleur || "#2f6bff")}"></span>${esc(eq.nom)}${eq.surnom ? ` <em>${esc(eq.surnom)}</em>` : ""}</h1>
+      <div class="sous">${[eq.competition, eq.capitaine ? `Capitaine : ${eq.capitaine}` : "", c ? `Classement : ${c.rang}${c.rang === 1 ? "er" : "e"}, ${c.points} pts` : ""].filter(Boolean).map(esc).join(" · ")}</div>
+      <table><thead><tr><th>Date</th><th>Heure</th><th></th><th>Adversaire</th><th>Gymnase</th><th>Score</th></tr></thead><tbody>${corps}</tbody></table>
+      <div class="pied"><span>Saison ${esc(eq.saison || "")} · mis à jour le ${esc(new Date(D.resultats.majLe || Date.now()).toLocaleDateString("fr-FR"))}</span><span>${esc(location.host + location.pathname.replace(/[^/]*$/, ""))}</span></div>
+    </section>`;
+  }
+  function rendre() {
+    const id = document.getElementById("choix").value;
+    const eqs = id === "toutes" ? D.equipes : D.equipes.filter(e => e.id === id);
+    document.getElementById("pages").innerHTML = eqs.map(feuille).join("") || `<p class="vide">Aucune équipe.</p>`;
+    document.title = `Calendrier ${id === "toutes" ? "des équipes loisirs" : eqs[0]?.nom || ""} – VEEC`;
+  }
+  Promise.all([charger("equipes"), charger("resultats"), charger("evenements").catch(() => [])]).then(([equipes, resultats, evenements]) => {
+    D = { equipes: equipes.filter(e => e.actif !== false).sort(ordreEq), resultats, evenements };
+    const sel = document.getElementById("choix");
+    sel.innerHTML += D.equipes.map(e => `<option value="${esc(e.id)}">${esc(e.nom)}${e.surnom ? " – " + esc(e.surnom) : ""}</option>`).join("");
+    const voulu = new URLSearchParams(location.search).get("equipe");
+    if (voulu && D.equipes.some(e => e.id === voulu)) sel.value = voulu;
+    rendre();
+  }).catch(() => { document.getElementById("pages").innerHTML = `<p class="vide">Impossible de charger les données.</p>`; });
+  document.getElementById("choix").onchange = rendre;
+  document.getElementById("avec-joues").onchange = rendre;
+  document.getElementById("imprimer").onclick = () => window.print();
+}
+</script>
+</body>
+</html>

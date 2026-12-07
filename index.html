@@ -148,7 +148,7 @@
   .sous { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
   .vide { text-align: center; color: var(--doux); padding: 26px 10px; }
   .alerte { background: rgba(245,160,0,.12); border: 1px solid rgba(245,160,0,.5); color: #ffcf7a; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
-  .liens-club { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) 46px; gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
+  .liens-club { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)) 46px 46px; gap: 10px; max-width: 900px; margin: 0 auto 22px; padding: 0 14px; }
   .lien-club { display: flex; align-items: center; gap: 12px; background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; color: var(--texte); text-decoration: none; transition: border-color .15s, transform .15s; }
   .lien-club:hover, .lien-club:focus-visible { border-color: var(--jaune); transform: translateY(-1px); outline: none; }
   .lien-club .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; background: rgba(245,196,0,.14); }
@@ -159,7 +159,8 @@
   .cadenas svg { width: 18px; height: 18px; fill: var(--doux); }
   .cadenas:hover, .cadenas:focus-visible { opacity: 1; outline: none; }
   .lien-club.site .ico { background: rgba(47,107,255,.2); } .lien-club.ffvb .ico { background: rgba(224,35,78,.16); }
-  @media (max-width: 760px) { .liens-club { grid-template-columns: minmax(0,1fr) 46px; } .liens-club .lien-club { grid-column: 1; } .cadenas { grid-row: 1 / span 3; grid-column: 2; } }
+  @media (max-width: 760px) { .liens-club { grid-template-columns: minmax(0,1fr) 46px; } .liens-club .lien-club { grid-column: 1; } .cadenas { grid-column: 2; align-self: start; } .aide-btn { grid-row: 1; } .cadenas:not(.aide-btn) { grid-row: 2; } }
+  .aide-btn { cursor: pointer; opacity: .8; } .aide-btn svg { fill: var(--jaune) !important; }
   .jour-match { position: relative; overflow: hidden; border-radius: var(--rayon); padding: 12px 14px 12px 16px; margin-bottom: 14px; border: 1.5px solid rgba(245,196,0,.55);
                 background: linear-gradient(100deg, rgba(245,196,0,.20), rgba(47,107,255,.10) 70%), var(--carte); }
   .jour-match .titre { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--jaune); margin-bottom: 6px; }
@@ -322,6 +323,20 @@
   @keyframes tombe { to { transform: translate3d(30px, 105vh, 0); } }
   .saison-confettis i { border-radius: 2px; height: calc(var(--t) * .45); opacity: 1; animation: confetti ease-in forwards; }
   @keyframes confetti { 0% { transform: translate3d(0, 0, 0) rotate(0); } 100% { transform: translate3d(calc(60px - 120px * var(--r, .5)), 105vh, 0) rotate(720deg); opacity: .2; } }
+  .abo.discret { border-color: var(--trait); background: transparent; color: var(--doux); text-decoration: none; }
+  .abo.discret:hover { color: #fff; background: var(--carte); }
+  .etapes { list-style: none; counter-reset: e; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+  .etapes li { counter-increment: e; position: relative; background: var(--carte2); border-radius: 12px; padding: 11px 12px 11px 46px; }
+  .etapes li::before { content: counter(e); position: absolute; left: 12px; top: 11px; width: 24px; height: 24px; border-radius: 50%; background: var(--jaune); color: #1d1600; font: 800 14px var(--sport); display: grid; place-items: center; }
+  .etapes li > b { display: flex; align-items: center; gap: 6px; color: #fff; font-size: 15px; }
+  .etapes span b { color: #fff; }
+  .etapes span { display: block; color: #c9cdd9; font-size: 13.5px; margin-top: 3px; }
+  .etapes .mini { margin-top: 8px; font: 700 13px system-ui, sans-serif; color: #1d1600; background: var(--jaune); border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .astuce { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 35; width: min(560px, calc(100% - 20px)); display: flex; align-items: center; gap: 8px; background: #1b1e27; border: 1px solid rgba(245,196,0,.5); color: #e4e6ee; border-radius: 14px; padding: 10px 10px 10px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font-size: 14px; animation: monteAstuce .4s ease-out both; }
+  @keyframes monteAstuce { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .astuce span { flex: 1; }
+  .astuce button { font: 700 13px system-ui, sans-serif; border: 0; border-radius: 999px; padding: 8px 12px; background: var(--jaune); color: #1d1600; cursor: pointer; white-space: nowrap; }
+  .astuce .x { background: transparent; color: var(--doux); font-size: 16px; padding: 6px 8px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -346,6 +361,7 @@
     <span class="ico" style="color:var(--jaune)"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg></span><span><b>Boutique du club</b><small>Tenues et goodies sur HelloAsso</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
   <a class="lien-club ffvb" href="https://www.ffvolley.org/" target="_blank" rel="noopener">
     <span class="ico" style="color:#ff6b8a"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>FFVolley</b><small>Fédération française de volley</small></span><span class="fl"><svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></span></a>
+  <button type="button" class="cadenas aide-btn" id="ouvrir-aide" title="Mode d'emploi" aria-label="Mode d'emploi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 13.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm.1-10.2c-2.3 0-4 1.4-4.2 3.5l2 .3c.1-1.1.9-1.8 2.1-1.8 1.2 0 2 .7 2 1.6 0 .7-.4 1.1-1.3 1.7-1.2.8-1.8 1.6-1.8 3v.4h2v-.3c0-.8.3-1.2 1.2-1.8 1.1-.7 1.9-1.6 1.9-3.1 0-2-1.6-3.5-3.9-3.5Z"/></svg></button>
   <a class="cadenas" href="admin.html" title="Espace admin" aria-label="Espace admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg></a>
 </div>
 <footer id="pied"></footer>
@@ -363,6 +379,8 @@ const ICO = {
   fleche: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg>',
   etoile: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 2.8Z"/></svg>',
   terrain: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><path d="M3 9.5h3.5v5H3M21 9.5h-3.5v5H21"/></svg>',
+  imprimante: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
+  aide: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>',
   feu: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.5c.4 3.1-1.3 4.6-2.9 6.2C8.2 10.2 7 11.8 7 14.4a5 5 0 0 0 10 0c0-1.9-.8-3.3-1.7-4.4-.2 1.3-.8 2.2-1.8 2.7.4-3.6-.4-7-0.9-10.2Z"/></svg>',
 };
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -402,6 +420,8 @@ async function init() {
   afficher();
   allerActu(location.hash.slice(1));
   toucheDeSaison();
+  chargerStats();
+  setTimeout(astucePremiereVisite, 1500);
 }
 
 // ---------- utilitaires ----------
@@ -475,7 +495,7 @@ function afficher() {
   const puces = vue === "actus" ? "" :
     (D.equipes.length > 1 ? [`<button class="puce" data-f="toutes" aria-pressed="${filtre === "toutes"}">Toutes</button>`]
       .concat(D.equipes.map(e => `<button class="puce${e.id === monEquipe ? " fav" : ""}" style="${varEq(e)}" data-f="${esc(e.id)}" aria-pressed="${filtre === e.id}">${e.id === monEquipe ? ICO.etoile : e.coupe ? TROPHEE : "<i></i>"}${esc(e.surnom || e.nom)}</button>`)).join("") : "");
-  const abo = vue === "agenda" ? `<button class="abo" id="abonner">${ICO.cloche} S'abonner au calendrier</button>` : "";
+  const abo = vue === "agenda" ? `<button class="abo" id="abonner">${ICO.cloche} S'abonner au calendrier</button><a class="abo discret" href="imprimer.html${filtre !== "toutes" ? "?equipe=" + encodeURIComponent(filtre) : ""}">${ICO.imprimante} Imprimer</a>` : "";
   barre.innerHTML = puces + abo;
   barre.hidden = !puces && !abo;
   document.getElementById("jour-match").innerHTML = bandeauJourMatch();
@@ -664,7 +684,7 @@ function telechargerIcs(idEq, code) {
 // ---------- événements ----------
 document.addEventListener("click", e => {
   const onglet = e.target.closest("nav button");
-  if (onglet) { vue = onglet.dataset.vue; history.replaceState(null, "", "#" + vue); afficher(); window.scrollTo({ top: 0 }); return; }
+  if (onglet) { vue = onglet.dataset.vue; history.replaceState(null, "", "#" + vue); afficher(); window.scrollTo({ top: 0 }); compterVue(); return; }
   const t = e.target.closest(".tuile");
   if (t) { filtre = t.dataset.equipe; vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); window.scrollTo({ top: 0 }); return; }
   const puce = e.target.closest(".puce");
@@ -673,6 +693,7 @@ document.addEventListener("click", e => {
   if (ph) { const v = document.getElementById("visionneuse"), im = v.querySelector("img"); im.src = ph.dataset.photo; im.alt = ph.querySelector("img")?.alt || ""; v.hidden = false; return; }
   if (e.target.closest("#visionneuse")) { document.getElementById("visionneuse").hidden = true; return; }
   if (e.target.closest("#choisir-equipe")) { e.preventDefault(); ouvrirChoixEquipe(); return; }
+  if (e.target.closest("#ouvrir-aide")) { ouvrirAide(); return; }
   if (e.target.closest("#abonner")) { ouvrirAbonnement(); return; }
   const adv = e.target.closest("[data-adv]");
   if (adv) { e.preventDefault(); const [id, code] = adv.dataset.adv.split("|"); ouvrirAdversaire(id, code); return; }
@@ -806,6 +827,61 @@ function toucheDeSaison() {
   document.body.appendChild(zone);
   if (theme === "confettis") setTimeout(() => zone.remove(), 5500);
 }
+
+// ---------- Mode d'emploi ----------
+let invitationInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); invitationInstall = e; });
+function ouvrirAide() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), android = /android/i.test(navigator.userAgent);
+  const installe = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ecran = installe ? "✅ C'est déjà fait sur cet appareil !"
+    : ios ? "Dans Safari, appuie sur <b>Partager</b> (le carré avec une flèche ↑), puis <b>Sur l'écran d'accueil</b>."
+    : android ? "Dans Chrome, appuie sur <b>⋮</b> en haut à droite, puis <b>Ajouter à l'écran d'accueil</b> (ou <b>Installer l'application</b>)."
+    : "Sur ton téléphone : <b>Partager → Sur l'écran d'accueil</b> (iPhone) ou <b>⋮ → Ajouter à l'écran d'accueil</b> (Android).";
+  document.getElementById("fiche").innerHTML = `<div class="poignee"></div>
+    <h3 id="fiche-titre">${ICO.aide} Mode d'emploi</h3>
+    <p class="ss">Trois réglages d'une minute pour profiter du site.</p>
+    <ol class="etapes">
+      <li><b>${ICO.etoile} Choisis ton équipe</b><span>Elle s'affiche en premier et l'agenda s'ouvre directement sur ses matchs.</span>
+        <button type="button" class="mini" data-aide="equipe">Choisir mon équipe</button></li>
+      <li><b>${ICO.cloche} Ajoute tes matchs à ton agenda</b><span>Ils se mettent à jour tout seuls : horaires, scores, nouvelles poules.</span>
+        <button type="button" class="mini" data-aide="agenda">S'abonner au calendrier</button></li>
+      <li><b>📱 Mets le site sur ton écran d'accueil</b><span>${ecran}</span>
+        ${invitationInstall && !installe ? `<button type="button" class="mini" data-aide="installer">Installer l'appli</button>` : ""}</li>
+    </ol>
+    <div class="btns"><button type="button" class="large" id="fermer-fiche">J'ai compris</button></div>`;
+  document.getElementById("voile").hidden = false;
+  try { localStorage.setItem("veec-aide-vue", "1"); } catch {}
+  document.querySelector(".astuce")?.remove();
+}
+// petite astuce à la première visite
+function astucePremiereVisite() {
+  let vue_ = false; try { vue_ = localStorage.getItem("veec-aide-vue") === "1"; } catch {}
+  if (vue_) return;
+  const a = document.createElement("div"); a.className = "astuce";
+  a.innerHTML = `<span>👋 Première visite ? Découvre comment suivre ton équipe.</span><button type="button" data-aide="ouvrir">Mode d'emploi</button><button type="button" class="x" aria-label="Fermer" data-aide="fermer-astuce">✕</button>`;
+  document.body.appendChild(a);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-aide]"); if (!b) return;
+  const a = b.dataset.aide;
+  if (a === "ouvrir") return ouvrirAide();
+  if (a === "fermer-astuce") { try { localStorage.setItem("veec-aide-vue", "1"); } catch {} return b.closest(".astuce").remove(); }
+  if (a === "equipe") return ouvrirChoixEquipe();
+  if (a === "agenda") { fermerFiche(); vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); return ouvrirAbonnement(); }
+  if (a === "installer" && invitationInstall) { invitationInstall.prompt(); invitationInstall = null; fermerFiche(); }
+});
+
+// ---------- Statistiques de visite (GoatCounter, sans cookie) ----------
+function chargerStats() {
+  const code = String(D.reglages?.goatcounter || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+  if (!code) return;
+  window.goatcounter = { path: p => location.pathname + (location.hash || "#actus") };
+  const sc = document.createElement("script"); sc.async = true; sc.src = "https://gc.zgo.at/count.js";
+  sc.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
+  document.head.appendChild(sc);
+}
+function compterVue() { try { window.goatcounter?.count?.({ path: location.pathname + "#" + vue, title: vue }); } catch {} }
 
 // ---------- Mon équipe ----------
 function ouvrirChoixEquipe() {

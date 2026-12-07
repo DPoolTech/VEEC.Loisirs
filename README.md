@@ -7,6 +7,7 @@ Site des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball : actus (é
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Le site public (onglets Actus, Agenda, Résultats, Classement ; l'accueil montre une tuile par équipe) |
+| `imprimer.html` | Calendrier à imprimer (une équipe par page, ou PDF) |
 | `admin.html` | Page d'admin en onglets : équipes, actus (photos, épinglage), événements, images WhatsApp, réglages |
 | `data/equipes.json` | Liste des équipes suivies |
 | `data/news.json` | Les actus |
@@ -89,6 +90,12 @@ Dans l'agenda, « Adversaire » ouvre sa place au classement, sa forme sur 5 mat
 - **Résultats** regroupés par semaine avec le bilan V/D.
 - **Touche de saison** (Réglages) : neige en décembre, confettis en juin, ou au choix.
 - **État du site** (Réglages) : dernière mise à jour, équipes en erreur, expiration du jeton GitHub avec alerte un mois avant.
+
+## Aide, statistiques et impression
+
+- **Mode d'emploi** : bouton « ? » en bas du site (et astuce à la première visite) : choisir son équipe, s'abonner au calendrier, ajouter le site à l'écran d'accueil.
+- **Statistiques de visite** : crée un compte gratuit sur goatcounter.com et indique ton code dans Réglages. Sans cookie, l'admin n'est jamais comptée.
+- **Calendrier à imprimer** : `imprimer.html` (lien « Imprimer » dans l'Agenda et dans l'onglet Partage de l'admin) ; une équipe par page A4, ou PDF via « Imprimer ».
 
 ## Rappels de publication
 

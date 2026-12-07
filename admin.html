@@ -251,6 +251,7 @@
     </div>
   </div>
   <div class="aide" style="margin-top:12px">Sur téléphone, « Partager » puis WhatsApp. Sur ordinateur, télécharge l'image puis glisse-la dans WhatsApp Web.</div>
+  <div class="actions"><a href="imprimer.html" target="_blank" rel="noopener" class="lien-btn"><button type="button" class="second">🖨️ Calendrier à imprimer (une équipe par page)</button></a></div>
 </section>
 
 <section data-onglet="reglages">
@@ -269,6 +270,14 @@
     <option value="aucune">Aucune</option>
   </select>
   <div class="actions"><button id="enregistrer-saison">💾 Enregistrer</button></div>
+
+  <h2 style="margin-top:22px">Statistiques de visite</h2>
+  <p class="intro">Avec <a href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">GoatCounter</a> (gratuit, sans cookie, pas de bandeau RGPD) : crée un compte, choisis un code (par exemple <i>veec-loisirs</i>) et indique-le ici. Les pages de l'admin ne sont jamais comptées.</p>
+  <div class="grille" style="align-items:end">
+    <div><label for="gc-code">Code GoatCounter</label><input id="gc-code" type="text" placeholder="veec-loisirs" autocapitalize="off"></div>
+    <div><a id="gc-lien" href="#" target="_blank" rel="noopener" style="display:none;font-size:14px;margin-bottom:10px">📊 Voir les statistiques</a></div>
+  </div>
+  <div class="actions"><button id="enregistrer-gc">💾 Enregistrer</button></div>
 
   <h2 style="margin-top:22px">Occupation d'un gymnase <span class="modif" id="modif-reglages">● non enregistré</span></h2>
   <p class="intro">Affiche sur le site le nombre de terrains libres selon nos matchs, par exemple au gymnase de Coupvray le jeudi.</p>
@@ -1203,10 +1212,21 @@ async function initEtatSite() {
   $("jeton-exp").value = expirationJeton || "";
   afficherAlerteJeton(); afficherEtatSite();
   $("saison").value = reglages.saison || "auto";
+  $("gc-code").value = reglages.goatcounter || ""; majLienGC();
 }
 $("enregistrer-saison").onclick = async () => {
   try { statut("Enregistrement…", "", 0); reglages = { ...reglages, saison: $("saison").value };
         await ecrireJson("data/reglages.json", reglages, "Touche de saison"); statut("Enregistré ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
+  catch (e) { statut("Échec : " + e.message, "err", 6000); }
+};
+
+// ---------- Statistiques de visite ----------
+const codeGC = () => $("gc-code").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
+function majLienGC() { const c = codeGC(); $("gc-lien").style.display = c ? "inline" : "none"; $("gc-lien").href = c ? `https://${c}.goatcounter.com` : "#"; }
+$("gc-code").addEventListener("input", majLienGC);
+$("enregistrer-gc").onclick = async () => {
+  try { statut("Enregistrement…", "", 0); reglages = { ...reglages, goatcounter: codeGC() };
+        await ecrireJson("data/reglages.json", reglages, "Statistiques de visite"); majLienGC(); statut("Enregistré ✔ Le comptage démarre dans 1 à 2 minutes.", "ok", 6000); }
   catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
 
