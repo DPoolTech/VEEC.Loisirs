@@ -229,6 +229,15 @@
       <div><label for="o-terrains">Nombre de terrains</label><input id="o-terrains" type="number" min="1" max="10" value="3" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px"></div>
     </div>
     <label class="case"><input id="o-sansnom" type="checkbox"> Compter aussi nos matchs à domicile ce jour-là quand la FFVolley ne précise pas le gymnase</label>
+    <label style="margin-top:14px">Fermetures du gymnase</label>
+    <div class="aide" style="margin:-2px 0 6px">Vacances scolaires, événement de la mairie… Les jours concernés s'afficheront « Fermé » sur le site et sur l'image.</div>
+    <div id="liste-fermetures"></div>
+    <div class="grille" style="align-items:end">
+      <div><label for="f-du">Du</label><input id="f-du" type="date"></div>
+      <div><label for="f-au">Au (facultatif)</label><input id="f-au" type="date"></div>
+    </div>
+    <label for="f-motif">Motif (facultatif)</label><input id="f-motif" type="text" placeholder="ex. Vacances de Noël">
+    <div class="actions" style="margin-top:8px"><button type="button" class="second" id="ajouter-fermeture">➕ Ajouter la fermeture</button></div>
     <div id="o-apercu" class="aide" style="margin-top:8px"></div>
   </div>
   <div class="actions"><button id="enregistrer-reglages">💾 Enregistrer</button></div>
@@ -824,10 +833,33 @@ async function partagerActu(n) {
 // ---------- Réglages : occupation d'un gymnase ----------
 let reglages = {};
 const JOURS_NOMS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+let fermetures = [];
 function lireFormOccupation() {
   return { actif: $("o-actif").checked, libelle: $("o-libelle").value.trim() || "Gymnase", gymnase: $("o-gymnase").value,
-           jour: +$("o-jour").value, terrains: Math.max(1, +$("o-terrains").value || 3), sansNom: $("o-sansnom").checked };
+           jour: +$("o-jour").value, terrains: Math.max(1, +$("o-terrains").value || 3), sansNom: $("o-sansnom").checked,
+           fermetures: fermetures.filter(f => f.du).sort((a, b) => a.du.localeCompare(b.du)) };
 }
+const fermeLe = (o, iso) => (o.fermetures || []).find(f => iso >= f.du && iso <= (f.au || f.du));
+function afficherFermetures() {
+  const auj = isoLocal(new Date());
+  const l = fermetures.map((f, i) => ({ f, i })).sort((a, b) => a.f.du.localeCompare(b.f.du));
+  $("liste-fermetures").innerHTML = l.length ? l.map(({ f, i }) => `<div class="item ${(f.au || f.du) < auj ? "off" : ""}" style="padding:6px 0">
+      <div class="txt" style="flex:1"><b>🚫 ${esc(jourLong(new Date(f.du + "T12:00")))}${f.au && f.au !== f.du ? " → " + esc(jourLong(new Date(f.au + "T12:00"))) : ""}</b>${f.motif ? `<small>${esc(f.motif)}</small>` : ""}</div>
+      <div class="btns"><button type="button" class="danger" data-f-suppr="${i}">✕</button></div></div>`).join("")
+    : `<p style="color:var(--doux);font-size:14px;margin:0 0 6px">Aucune fermeture prévue.</p>`;
+}
+$("ajouter-fermeture").onclick = () => {
+  const du = $("f-du").value, au = $("f-au").value;
+  if (!du) return statut("Indique au moins la date de début.", "err");
+  if (au && au < du) return statut("La date de fin est avant la date de début.", "err");
+  fermetures.push({ du, au: au && au !== du ? au : "", motif: $("f-motif").value.trim() });
+  $("f-du").value = ""; $("f-au").value = ""; $("f-motif").value = "";
+  afficherFermetures(); modifie("reglages"); apercuOccupation(); statut("Fermeture ajoutée — pense à enregistrer.");
+};
+$("liste-fermetures").onclick = e => {
+  const i = e.target.dataset.fSuppr; if (i === undefined) return;
+  fermetures.splice(+i, 1); afficherFermetures(); modifie("reglages"); apercuOccupation();
+};
 function matchsDuJour(o, res) {
   const nos = new Set(equipes.map(e => norm(e.nomFFVB)));
   const vus = new Map();
@@ -850,6 +882,7 @@ async function afficherOccupation() {
   $("o-gymnase").innerHTML = [...gyms.values()].sort((a, b) => a.localeCompare(b, "fr")).map(g => `<option value="${esc(g)}"${o.gymnase && norm(o.gymnase) === norm(g) ? " selected" : ""}>${esc(joli(g))}</option>`).join("") || `<option value="">(aucun gymnase trouvé)</option>`;
   $("o-actif").checked = !!o.actif; $("o-libelle").value = o.libelle || "Gymnase de Coupvray";
   $("o-jour").value = String(o.jour ?? 4); $("o-terrains").value = o.terrains || 3; $("o-sansnom").checked = !!o.sansNom;
+  fermetures = (o.fermetures || []).map(f => ({ ...f })); afficherFermetures();
   apercuOccupation();
   infoTerrains();
 }
@@ -858,11 +891,13 @@ function apercuOccupation() {
   const o = lireFormOccupation(), auj = isoLocal(new Date());
   const parJour = {};
   for (const m of matchsDuJour(o, resultatsCache)) if (m.date >= auj) (parJour[m.date] ||= []).push(m);
-  const jours = Object.keys(parJour).sort().slice(0, 4);
-  $("o-apercu").innerHTML = jours.length ? "Prochains " + JOURS_NOMS[o.jour] + "s : " + jours.map(j => {
-    const n = parJour[j].length, libres = Math.max(0, o.terrains - n);
-    return `<b>${esc(jourLong(new Date(j + "T12:00")))}</b> : ${n} match${n > 1 ? "s" : ""} → ${libres} terrain${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}`;
-  }).join(" · ") : `Aucun match prévu un ${JOURS_NOMS[o.jour]} dans ce gymnase pour le moment (les terrains seront affichés tous libres).`;
+  const jours = [], d = new Date(); d.setHours(12, 0, 0, 0);
+  while (d.getDay() !== o.jour) d.setDate(d.getDate() + 1);
+  for (let i = 0; i < 4; i++) { jours.push(isoLocal(d)); d.setDate(d.getDate() + 7); }
+  $("o-apercu").innerHTML = "Aperçu des 4 prochains " + JOURS_NOMS[o.jour] + "s : " + jours.map(j => {
+    const f = fermeLe(o, j), n = (parJour[j] || []).length, libres = Math.max(0, o.terrains - n);
+    return `<b>${esc(jourLong(new Date(j + "T12:00")))}</b> : ${f ? `🚫 fermé${f.motif ? " (" + esc(f.motif) + ")" : ""}${n ? ` ⚠ ${n} match${n > 1 ? "s" : ""} prévu${n > 1 ? "s" : ""}` : ""}` : `${n} match${n > 1 ? "s" : ""} → ${libres} libre${libres > 1 ? "s" : ""}`}`;
+  }).join(" · ");
 }
 ["o-actif", "o-libelle", "o-gymnase", "o-jour", "o-terrains", "o-sansnom"].forEach(id => $(id).addEventListener("input", () => { modifie("reglages"); apercuOccupation(); }));
 $("enregistrer-reglages").onclick = async () => {
@@ -901,7 +936,8 @@ function joursOccupation(o, res) {
     const iso = isoLocal(d);
     const ms = (parDate[iso] || []).sort((a, b) => (a.heure || "").localeCompare(b.heure || ""))
       .map(m => ({ ...m, eq: nos.find(e => norm(e.nomFFVB) === norm(m.domicile)) || nos.find(e => norm(e.nomFFVB) === norm(m.exterieur)) }));
-    jours.push({ date: new Date(d), matchs: ms, libres: Math.max(0, o.terrains - ms.length) });
+    const ferme = fermeLe(o, iso);
+    jours.push({ date: new Date(d), matchs: ms, libres: ferme ? 0 : Math.max(0, o.terrains - ms.length), ferme });
     d.setDate(d.getDate() + 7);
   }
   return jours;
@@ -929,12 +965,22 @@ async function dessinerTerrains(res) {
   for (const j of jours) {
     // en-tête du jour
     c.fillStyle = "#fff"; c.font = `800 34px ${POLICE}`; c.fillText(cap(jourLong(j.date)), P, y + 34);
-    const etat = j.libres === 0 ? ["COMPLET", "#ff5c80", "rgba(224,35,78,.2)"] : j.libres === 1 ? ["1 TERRAIN LIBRE", "#ffb35c", "rgba(255,138,31,.18)"] : [`${j.libres} TERRAINS LIBRES`, "#35c77a", "rgba(53,199,122,.18)"];
+    const etat = j.ferme ? ["GYMNASE FERMÉ", "#ff5c80", "rgba(224,35,78,.2)"] : j.libres === 0 ? ["COMPLET", "#ff5c80", "rgba(224,35,78,.2)"] : j.libres === 1 ? ["1 TERRAIN LIBRE", "#ffb35c", "rgba(255,138,31,.18)"] : [`${j.libres} TERRAINS LIBRES`, "#35c77a", "rgba(53,199,122,.18)"];
     c.font = `900 26px ${POLICE}`; const wp = c.measureText(etat[0]).width + 36;
     arrondi(c, W - P - wp, y + 2, wp, 46, 23); c.fillStyle = etat[2]; c.fill();
     c.fillStyle = etat[1]; c.textAlign = "center"; c.fillText(etat[0], W - P - wp / 2, y + 35); c.textAlign = "left";
     // terrains
     const yt = y + 74, gx = 20, wT = (W - 2 * P - gx * (nbT - 1)) / nbT;
+    if (j.ferme) {
+      const wF = W - 2 * P;
+      arrondi(c, P, yt, wF, hT, 16); c.fillStyle = "#1a1014"; c.fill();
+      c.save(); arrondi(c, P, yt, wF, hT, 16); c.clip(); c.strokeStyle = "rgba(224,35,78,.16)"; c.lineWidth = 14;
+      for (let k = -hT; k < wF; k += 38) { c.beginPath(); c.moveTo(P + k, yt + hT); c.lineTo(P + k + hT, yt); c.stroke(); } c.restore();
+      c.strokeStyle = "rgba(224,35,78,.75)"; c.lineWidth = 3; arrondi(c, P + 1.5, yt + 1.5, wF - 3, hT - 3, 15); c.stroke();
+      c.textAlign = "center"; c.fillStyle = "#ff5c80"; c.font = `900 52px ${POLICE}`; c.fillText("FERMÉ", W / 2, yt + hT / 2 + (j.ferme.motif ? 0 : 18));
+      if (j.ferme.motif) { c.fillStyle = "#ffd1dc"; c.font = `600 28px ${POLICE}`; c.fillText(ajuster(c, j.ferme.motif, wF - 60), W / 2, yt + hT / 2 + 46); }
+      c.textAlign = "left"; y += hBloc + gap; continue;
+    }
     for (let i = 0; i < nbT; i++) {
       const x = P + i * (wT + gx), m = j.matchs[i];
       if (m) {

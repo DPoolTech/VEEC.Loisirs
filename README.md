@@ -59,11 +59,12 @@ Dans `admin.html`, le formulaire d'actu a un champ « Photo » : elle est rédui
 
 Onglet « Partage » de `admin.html` : deux images à générer puis partager (téléphone) ou télécharger (ordinateur) :
 - **Résultats** (à publier le samedi) : matchs joués depuis une date (par défaut le dimanche précédent) ou dernier match de chaque équipe, avec le score de chaque set et la place au classement ;
-- **Semaine à venir** (à publier le dimanche soir) : matchs prévus entre deux dates, avec le gymnase.
+- **Semaine à venir** (à publier le dimanche soir) : matchs prévus entre deux dates, avec le gymnase ;
+- **Terrains disponibles** (à publier en début de semaine) : terrains libres ou occupés du gymnase suivi (réglé dans l'onglet Réglages), sur 1 à 4 semaines.
 
 ## Occupation d'un gymnase
 
-Onglet « Réglages » de `admin.html` : choisis le gymnase (nom FFVolley), le jour et le nombre de terrains. Le site affiche alors dans l'Agenda les terrains libres pour les 4 prochains jours concernés (et dans le bandeau du jour J). Enregistré dans `data/reglages.json`.
+Onglet « Réglages » de `admin.html` : choisis le gymnase (nom FFVolley), le jour et le nombre de terrains. Le site affiche alors dans l'Agenda les terrains libres pour les 4 prochains jours concernés (et dans le bandeau du jour J). Tu peux aussi y indiquer des **fermetures** (une date ou une période, avec un motif) : les jours concernés s'affichent « Fermé » sur le site, dans le bandeau et sur l'image « Terrains disponibles ». Enregistré dans `data/reglages.json`.
 
 ## Partager une actu
 

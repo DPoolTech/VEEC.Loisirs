@@ -269,6 +269,11 @@
   .terrain.pris { background: var(--eq); box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.25); }
   .occ-libre { justify-self: end; font-family: var(--sport); font-size: 16px; font-weight: 800; letter-spacing: .02em; }
   .occ-libre.ok { color: var(--vert); } .occ-libre.juste { color: #ffb35c; } .occ-libre.plein { color: #ff5c80; }
+  .terrain.ferme { background: repeating-linear-gradient(45deg, rgba(224,35,78,.35) 0 3px, transparent 3px 6px); border: 1.5px solid rgba(224,35,78,.6); }
+  .terrain.ferme::after { display: none; }
+  .occ-libre.ferme { color: #ff5c80; }
+  .occ-ferme { font-size: 13px; color: #ffb3c2; background: rgba(224,35,78,.1); border-left: 3px solid #e0234e; border-radius: 6px; padding: 7px 10px; margin: 0 0 8px; }
+  .occ-ferme b { color: #ffd1a3; font-weight: 700; }
   .occ-detail { list-style: none; margin: 0 0 8px; padding: 0 0 0 4px; display: grid; gap: 4px; }
   .occ-detail li { display: grid; grid-template-columns: 26px 44px 1fr; align-items: center; gap: 8px; font-size: 13px; color: var(--doux);
                    background: var(--carte2); border-left: 3px solid var(--eq); border-radius: 6px; padding: 5px 8px; }
@@ -627,12 +632,14 @@ function occupationGymnase(nbJours = 4) {
   for (let i = 0; i < nbJours; i++) {
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const ms = [...(parDate[iso]?.values() || [])].sort((a, b) => (a.heure || "").localeCompare(b.heure || ""));
-    jours.push({ date: new Date(d), iso, matchs: ms, libres: Math.max(0, o.terrains - ms.length) });
+    const ferme = (o.fermetures || []).find(f => f.du && iso >= f.du && iso <= (f.au || f.du));
+    jours.push({ date: new Date(d), iso, matchs: ms, libres: ferme ? 0 : Math.max(0, o.terrains - ms.length), ferme });
     d.setDate(d.getDate() + 7);
   }
   return { o, jours };
 }
 function terrains(j, total) {
+  if (j.ferme) return Array.from({ length: total }, () => `<span class="terrain ferme" title="Gymnase fermé"></span>`).join("");
   return Array.from({ length: Math.max(total, j.matchs.length) }, (_, i) => {
     const m = j.matchs[i];
     return m ? `<span class="terrain pris" style="--eq:${esc(m.eq?.couleur || "#9aa1b5")}" title="${esc((m.eq?.nom || joli(m.domicile)) + " – " + joli(m.exterieur) + (m.heure ? " · " + m.heure : ""))}"></span>`
@@ -645,8 +652,10 @@ function blocOccupation() {
   const { o, jours } = r;
   return `<div class="occupation"><div class="occ-titre">${ICO.terrain} ${esc(o.libelle || "Gymnase")} · terrains libres le ${["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][+o.jour]}</div>
     ${jours.map(j => {
-      const ligne = `<span class="occ-date">${esc(dateCourte(j.date))}</span><span class="occ-terrains">${terrains(j, o.terrains)}</span>
-        <span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span>`;
+      const etat = j.ferme ? `<span class="occ-libre ferme">Fermé</span>` : `<span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span>`;
+      const ligne = `<span class="occ-date">${esc(dateCourte(j.date))}</span><span class="occ-terrains">${terrains(j, o.terrains)}</span>${etat}`;
+      if (j.ferme) return `<details class="occ-jour"><summary class="occ-ligne">${ligne}<span class="occ-chev" aria-hidden="true"></span></summary>
+        <div class="occ-ferme">🚫 Gymnase fermé${j.ferme.motif ? ` : ${esc(j.ferme.motif)}` : ""}${j.matchs.length ? `<br><b>⚠ ${j.matchs.length} match${j.matchs.length > 1 ? "s" : ""} prévu${j.matchs.length > 1 ? "s" : ""} ce jour-là : vérifiez le lieu.</b>` : ""}</div></details>`;
       if (!j.matchs.length) return `<div class="occ-ligne">${ligne}<span class="occ-chev cache"></span></div>`;
       // détail replié par défaut : un appui sur la ligne montre qui joue sur quel terrain
       return `<details class="occ-jour"><summary class="occ-ligne">${ligne}<span class="occ-chev" aria-hidden="true"></span></summary>
@@ -654,7 +663,7 @@ function blocOccupation() {
           <span class="occ-t">T${i + 1}</span><span class="occ-h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>
           <span class="occ-eq"><b>${esc(m.eq?.nom || joli(m.domicile))}</b> <em>vs ${esc(joli(norm(m.domicile) === norm(m.eq?.nomFFVB) ? m.exterieur : m.domicile))}</em></span></li>`).join("")}</ul></details>`;
     }).join("")}
-    <div class="occ-aide">Touchez un jour pour voir qui occupe les terrains.</div></div>`;
+    <div class="occ-aide">Touchez un jour pour voir le détail.</div></div>`;
 }
 
 // ---------- bandeau « Jour de match » ----------
@@ -669,7 +678,9 @@ function bandeauJourMatch() {
   if (!l.length && !evts.length) return "";
   const titre = l.length ? `Jour de match${l.length > 1 ? ` · ${l.length} matchs` : ""}` : "Aujourd'hui";
   const occ = occupationGymnase(1), occJ = occ && occ.jours[0].date.getTime() === auj.getTime() && occ.jours[0];
-  const ligneOcc = occJ ? `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <span class="occ-terrains">${terrains(occJ, occ.o.terrains)}</span> <b class="occ-libre ${etatLibres(occJ.libres)}">${occJ.libres === 0 ? "complet" : `${occJ.libres} terrain${occJ.libres > 1 ? "s" : ""} libre${occJ.libres > 1 ? "s" : ""}`}</b></div>` : "";
+  const ligneOcc = !occJ ? "" : occJ.ferme
+    ? `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <b class="occ-libre ferme">fermé</b>${occJ.ferme.motif ? ` <span style="color:var(--doux)">(${esc(occJ.ferme.motif)})</span>` : ""}</div>`
+    : `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <span class="occ-terrains">${terrains(occJ, occ.o.terrains)}</span> <b class="occ-libre ${etatLibres(occJ.libres)}">${occJ.libres === 0 ? "complet" : `${occJ.libres} terrain${occJ.libres > 1 ? "s" : ""} libre${occJ.libres > 1 ? "s" : ""}`}</b></div>`;
   return `<div class="jour-match"><div class="titre"><i></i>${titre}</div><ul>${evts.map(v => `
     <li style="--eq:var(--jaune)"><span class="pt"></span><span class="h">${esc(v.heure ? v.heure.replace(":", "h") : "")}</span><span><b>${esc(v.titre)}</b></span>${v.lieu ? `<span style="color:var(--doux);font-size:13px">${esc(v.lieu)}</span>` : ""}</li>`).join("")}${l.map(m => `
     <li style="${varEq(m.eq)}"><span class="pt"></span><span class="h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>
