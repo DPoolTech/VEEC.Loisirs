@@ -60,8 +60,15 @@
   .news h3 { margin: 0 0 4px; font-size: 17px; }
   .news .meta { font-size: 13px; color: var(--doux); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
   .news .epingle { background: var(--jaune); color: #2b2300; font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px; }
-  .news .photo { display: block; margin: 8px 0 10px; border-radius: 10px; overflow: hidden; background: var(--carte2); }
-  .news .photo img { display: block; width: 100%; max-height: 520px; object-fit: cover; }
+  /* photo d'actu : aperçu compact (max 220 px de haut, 420 px de large), cliquable pour l'agrandir */
+  .news .photo { position: relative; display: block; width: 100%; max-width: 420px; margin: 8px 0 10px; border-radius: 10px; overflow: hidden; background: var(--carte2); cursor: zoom-in; border: 0; padding: 0; }
+  .news .photo img { display: block; width: 100%; height: 100%; max-height: 220px; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .3s; }
+  .news .photo:hover img { transform: scale(1.03); }
+  .news .photo .loupe { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 9px; backdrop-filter: blur(4px); }
+  .visionneuse { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+  .visionneuse[hidden] { display: none; }
+  .visionneuse img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 50px rgba(0,0,0,.6); }
+  .visionneuse button { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 22px; cursor: pointer; }
   .news p { margin: 0; white-space: pre-line; color: #d9dce6; }
   .news a { color: var(--jaune); }
   .news p b { color: #fff; }
@@ -315,6 +322,7 @@
   <a class="cadenas" href="admin.html" title="Espace admin" aria-label="Espace admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg></a>
 </div>
 <footer id="pied"></footer>
+<div class="visionneuse" id="visionneuse" hidden role="dialog" aria-modal="true" aria-label="Photo en grand"><img alt=""><button type="button" aria-label="Fermer">✕</button></div>
 <div class="voile" id="voile" hidden><div class="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" id="fiche"></div></div>
 
 <script>
@@ -447,7 +455,7 @@ function vueActus() {
     <article class="carte news ${n.epingle ? "epinglee" : ""}" id="actu-${esc(n.id)}">
       <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
       <h3>${esc(n.titre)}</h3>
-      ${n.image ? `<a class="photo" href="${esc(n.image)}" target="_blank" rel="noopener"><img src="${esc(n.image)}" alt="" loading="lazy"></a>` : ""}
+      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="" loading="lazy"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
       ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
     </article>`;
   const tous = tousLesMatchs(), auj = aujourdhui();
@@ -605,6 +613,9 @@ document.addEventListener("click", e => {
   if (t) { filtre = t.dataset.equipe; vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); window.scrollTo({ top: 0 }); return; }
   const puce = e.target.closest(".puce");
   if (puce) { filtre = puce.dataset.f; afficher(); return; }
+  const ph = e.target.closest("[data-photo]");
+  if (ph) { const v = document.getElementById("visionneuse"); v.querySelector("img").src = ph.dataset.photo; v.hidden = false; return; }
+  if (e.target.closest("#visionneuse")) { document.getElementById("visionneuse").hidden = true; return; }
   if (e.target.closest("#abonner")) { ouvrirAbonnement(); return; }
   const adv = e.target.closest("[data-adv]");
   if (adv) { e.preventDefault(); const [id, code] = adv.dataset.adv.split("|"); ouvrirAdversaire(id, code); return; }
@@ -754,7 +765,7 @@ document.getElementById("voile").addEventListener("click", async e => {
     catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("abo-lien")); getSelection().removeAllRanges(); getSelection().addRange(r); e.target.textContent = "Sélectionné, copie-le"; }
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") fermerFiche(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { fermerFiche(); document.getElementById("visionneuse").hidden = true; } });
 
 // lien partagé vers une actu précise : #actu-<id>
 function allerActu(h) {
