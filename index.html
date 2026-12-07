@@ -249,6 +249,28 @@
   .carte.evt .evt-texte { margin: 6px 0 0; font-size: 14px; color: #d3d6e0; white-space: pre-line; }
   .carte.evt .evt-texte b { color: #fff; } .carte.evt .evt-texte a { color: var(--jaune); }
   @media (max-width: 520px) { .carte.evt { grid-template-columns: 50px 1fr; } }
+  /* occupation du gymnase */
+  .occupation { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; margin-bottom: 14px; }
+  .occ-titre { display: flex; align-items: center; gap: 7px; font-family: var(--sport); font-size: 16px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff; margin-bottom: 8px; }
+  .occ-titre .ico-svg { color: var(--vert); }
+  .occ-ligne { display: grid; grid-template-columns: 112px auto 1fr; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--trait); }
+  .occ-ligne:first-of-type { border-top: 0; }
+  .occ-date { font-size: 14px; color: #d3d6e0; font-weight: 600; }
+  .occ-terrains { display: inline-flex; gap: 5px; vertical-align: middle; }
+  .terrain { width: 26px; height: 16px; border-radius: 3px; position: relative; }
+  .terrain::after { content: ""; position: absolute; left: 50%; top: 2px; bottom: 2px; width: 1.5px; background: rgba(255,255,255,.55); transform: translateX(-50%); }
+  .terrain.libre { border: 1.5px dashed rgba(53,199,122,.7); background: rgba(53,199,122,.08); }
+  .terrain.libre::after { background: rgba(53,199,122,.45); }
+  .terrain.pris { background: var(--eq); box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.25); }
+  .occ-libre { justify-self: end; font-family: var(--sport); font-size: 16px; font-weight: 800; letter-spacing: .02em; }
+  .occ-libre.ok { color: var(--vert); } .occ-libre.juste { color: #ffb35c; } .occ-libre.plein { color: #ff5c80; }
+  .occ-matchs { font-size: 12.5px; color: var(--doux); margin: -2px 0 4px 122px; }
+  .occ-bandeau { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; color: #e4e6ee; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(245,196,0,.35); }
+  .occ-bandeau .ico-svg { color: var(--vert); }
+  @media (max-width: 520px) { .occ-ligne { grid-template-columns: 1fr auto; } .occ-terrains { grid-column: 1; } .occ-date { grid-column: 1 / -1; margin-bottom: -4px; } .occ-libre { grid-row: 2; grid-column: 2; } .occ-matchs { margin-left: 0; } }
+  /* actu ciblée par un lien partagé */
+  .carte.news { scroll-margin-top: 70px; }
+  .carte.news.cible { box-shadow: 0 0 0 2px var(--jaune), 0 0 30px -6px rgba(245,196,0,.6); transition: box-shadow .4s; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -288,6 +310,7 @@ const ICO = {
   ballon: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1 4 0 7 3 9M21 12c-4-1-7 0-9 3M7.5 19.8C9 16 12 14 16.5 13.8M3.2 10.5C7 9.5 10 10.5 12 12M7 4.5c3 2 4.5 4.5 5 7.5"/></svg>',
   fleche: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg>',
   etoile: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 2.8Z"/></svg>',
+  terrain: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><path d="M3 9.5h3.5v5H3M21 9.5h-3.5v5H21"/></svg>',
   feu: '<svg class="ico-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.5c.4 3.1-1.3 4.6-2.9 6.2C8.2 10.2 7 11.8 7 14.4a5 5 0 0 0 10 0c0-1.9-.8-3.3-1.7-4.4-.2 1.3-.8 2.2-1.8 2.7.4-3.6-.4-7-0.9-10.2Z"/></svg>',
 };
 const JOURS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
@@ -312,7 +335,7 @@ const nettoyerGymnases = r => { for (const e of Object.values(r?.equipes || {}))
 async function init() {
   try {
     const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
-    D = { equipes, news, resultats: nettoyerGymnases(resultats), evenements: await charger("evenements").catch(() => []) };
+    D = { equipes, news, resultats: nettoyerGymnases(resultats), evenements: await charger("evenements").catch(() => []), reglages: await charger("reglages").catch(() => ({})) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
@@ -322,6 +345,7 @@ async function init() {
     .sort(ordreEq);
   if (!["actus", "agenda", "resultats", "classement"].includes(vue)) vue = "actus";
   afficher();
+  allerActu(location.hash.slice(1));
 }
 
 // ---------- utilitaires ----------
@@ -403,7 +427,7 @@ function vueActus() {
   const news = [...(D.news || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const epinglees = news.filter(n => n.epingle), autres = news.filter(n => !n.epingle);
   const carteNews = n => `
-    <article class="carte news ${n.epingle ? "epinglee" : ""}">
+    <article class="carte news ${n.epingle ? "epinglee" : ""}" id="actu-${esc(n.id)}">
       <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}<span>${n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : ""}</span></div>
       <h3>${esc(n.titre)}</h3>
       ${n.image ? `<a class="photo" href="${esc(n.image)}" target="_blank" rel="noopener"><img src="${esc(n.image)}" alt="" loading="lazy"></a>` : ""}
@@ -492,8 +516,8 @@ function carteEvenement(v, i = 0) {
 }
 function vueAgenda() {
   const l = [...tousLesMatchs().filter(m => !m.joue && m.quand >= aujourdhui()), ...evenementsAVenir()].sort((a, b) => a.quand - b.quand);
-  if (!l.length) return alertes() + `<p class="vide">Aucun match à venir.</p>`;
-  let h = alertes(), moisCourant = "", premier = true;
+  if (!l.length) return alertes() + blocOccupation() + `<p class="vide">Aucun match à venir.</p>`;
+  let h = alertes() + (filtre === "toutes" ? blocOccupation() : ""), moisCourant = "", premier = true;
   l.forEach((m, i) => {
     const cle = m.quand.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
     if (cle !== moisCourant) { h += `<h2>${esc(cle)}</h2>`; moisCourant = cle; }
@@ -574,6 +598,45 @@ document.addEventListener("click", e => {
 
 
 
+// ---------- occupation d'un gymnase (réglée dans l'admin) ----------
+function occupationGymnase(nbJours = 4) {
+  const o = D.reglages?.occupation;
+  if (!o?.actif || !o.gymnase) return null;
+  const nos = new Set(D.equipes.map(e => norm(e.nomFFVB)));
+  const parDate = {};
+  for (const eq of D.equipes) for (const m of D.resultats.equipes?.[eq.id]?.matchs || []) {
+    const ok = (m.gymnase && norm(m.gymnase) === norm(o.gymnase)) || (o.sansNom && !m.gymnase && nos.has(norm(m.domicile)));
+    if (!ok || new Date(m.date + "T12:00").getDay() !== +o.jour) continue;
+    (parDate[m.date] ||= new Map()).set(m.code, { ...m, eq: D.equipes.find(e => norm(e.nomFFVB) === norm(m.domicile)) || eq });
+  }
+  // les prochains jours concernés (même sans match : tous les terrains libres)
+  const jours = [], d = aujourdhui();
+  while (d.getDay() !== +o.jour) d.setDate(d.getDate() + 1);
+  for (let i = 0; i < nbJours; i++) {
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const ms = [...(parDate[iso]?.values() || [])].sort((a, b) => (a.heure || "").localeCompare(b.heure || ""));
+    jours.push({ date: new Date(d), iso, matchs: ms, libres: Math.max(0, o.terrains - ms.length) });
+    d.setDate(d.getDate() + 7);
+  }
+  return { o, jours };
+}
+function terrains(j, total) {
+  return Array.from({ length: Math.max(total, j.matchs.length) }, (_, i) => {
+    const m = j.matchs[i];
+    return m ? `<span class="terrain pris" style="--eq:${esc(m.eq?.couleur || "#9aa1b5")}" title="${esc((m.eq?.nom || joli(m.domicile)) + " – " + joli(m.exterieur) + (m.heure ? " · " + m.heure : ""))}"></span>`
+             : `<span class="terrain libre" title="Terrain libre"></span>`;
+  }).join("");
+}
+const etatLibres = (n) => n === 0 ? "plein" : n === 1 ? "juste" : "ok";
+function blocOccupation() {
+  const r = occupationGymnase(); if (!r) return "";
+  const { o, jours } = r;
+  return `<div class="occupation"><div class="occ-titre">${ICO.terrain} ${esc(o.libelle || "Gymnase")} · terrains libres le ${["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][+o.jour]}</div>
+    ${jours.map(j => `<div class="occ-ligne"><span class="occ-date">${esc(dateCourte(j.date))}</span><span class="occ-terrains">${terrains(j, o.terrains)}</span>
+      <span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span></div>
+      ${j.matchs.length ? `<div class="occ-matchs">${j.matchs.map(m => `${esc(m.heure ? m.heure.replace(":", "h") : "")} ${esc(m.eq?.nom || joli(m.domicile))} – ${esc(joli(m.exterieur))}`).join(" · ")}</div>` : ""}`).join("")}</div>`;
+}
+
 // ---------- bandeau « Jour de match » ----------
 function bandeauJourMatch() {
   const f = filtre; filtre = "toutes";
@@ -585,12 +648,14 @@ function bandeauJourMatch() {
   filtre = f;
   if (!l.length && !evts.length) return "";
   const titre = l.length ? `Jour de match${l.length > 1 ? ` · ${l.length} matchs` : ""}` : "Aujourd'hui";
+  const occ = occupationGymnase(1), occJ = occ && occ.jours[0].date.getTime() === auj.getTime() && occ.jours[0];
+  const ligneOcc = occJ ? `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <span class="occ-terrains">${terrains(occJ, occ.o.terrains)}</span> <b class="occ-libre ${etatLibres(occJ.libres)}">${occJ.libres === 0 ? "complet" : `${occJ.libres} terrain${occJ.libres > 1 ? "s" : ""} libre${occJ.libres > 1 ? "s" : ""}`}</b></div>` : "";
   return `<div class="jour-match"><div class="titre"><i></i>${titre}</div><ul>${evts.map(v => `
     <li style="--eq:var(--jaune)"><span class="pt"></span><span class="h">${esc(v.heure ? v.heure.replace(":", "h") : "")}</span><span><b>${esc(v.titre)}</b></span>${v.lieu ? `<span style="color:var(--doux);font-size:13px">${esc(v.lieu)}</span>` : ""}</li>`).join("")}${l.map(m => `
     <li style="${varEq(m.eq)}"><span class="pt"></span><span class="h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>
       <span>${m.joue ? `<b>${esc(m.eq.nom)}</b> ${m.nos}-${m.leurs} ${esc(joli(m.adversaire))} ${m.victoire ? "✅" : "❌"}`
         : `<b>${esc(m.eq.nom)}</b> vs ${esc(joli(m.adversaire))}`}</span>
-      <span class="tag ${m.dom ? "dom" : "ext"}">${m.dom ? "DOM" : "EXT"}</span>${!m.joue && m.gymnase ? `<span style="color:var(--doux);font-size:13px">${esc(joli(m.gymnase))}</span>` : ""}</li>`).join("")}</ul></div>`;
+      <span class="tag ${m.dom ? "dom" : "ext"}">${m.dom ? "DOM" : "EXT"}</span>${!m.joue && m.gymnase ? `<span style="color:var(--doux);font-size:13px">${esc(joli(m.gymnase))}</span>` : ""}</li>`).join("")}</ul>${ligneOcc}</div>`;
 }
 
 // ---------- fiche adversaire ----------
@@ -660,8 +725,15 @@ document.getElementById("voile").addEventListener("click", async e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fermerFiche(); });
 
+// lien partagé vers une actu précise : #actu-<id>
+function allerActu(h) {
+  if (!/^actu-/.test(h)) return;
+  if (vue !== "actus") { vue = "actus"; afficher(); }
+  setTimeout(() => { const el = document.getElementById(h); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("cible"); setTimeout(() => el.classList.remove("cible"), 2600); } }, 250);
+}
 window.addEventListener("hashchange", () => {
   const v = location.hash.slice(1);
+  if (/^actu-/.test(v)) return allerActu(v);
   if (["actus", "agenda", "resultats", "classement"].includes(v) && v !== vue) { vue = v; afficher(); }
 });
 

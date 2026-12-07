@@ -10,6 +10,7 @@ Site des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball : actus (é
 | `admin.html` | Page d'admin en onglets : équipes, actus (photos, épinglage), événements, images WhatsApp, réglages |
 | `data/equipes.json` | Liste des équipes suivies |
 | `data/news.json` | Les actus |
+| `data/reglages.json` | Réglages (occupation du gymnase) créés par l'admin |
 | `data/evenements.json` | Les événements loisirs (créé par l'admin) |
 | `data/resultats.json` | Généré automatiquement (ne pas modifier à la main) |
 | `scripts/maj-resultats.mjs` | Script qui lit les pages des poules FFVolley |
@@ -59,6 +60,14 @@ Dans `admin.html`, le formulaire d'actu a un champ « Photo » : elle est rédui
 Onglet « Partage » de `admin.html` : deux images à générer puis partager (téléphone) ou télécharger (ordinateur) :
 - **Résultats** (à publier le samedi) : matchs joués depuis une date (par défaut le dimanche précédent) ou dernier match de chaque équipe, avec le score de chaque set et la place au classement ;
 - **Semaine à venir** (à publier le dimanche soir) : matchs prévus entre deux dates, avec le gymnase.
+
+## Occupation d'un gymnase
+
+Onglet « Réglages » de `admin.html` : choisis le gymnase (nom FFVolley), le jour et le nombre de terrains. Le site affiche alors dans l'Agenda les terrains libres pour les 4 prochains jours concernés (et dans le bandeau du jour J). Enregistré dans `data/reglages.json`.
+
+## Partager une actu
+
+Dans l'onglet « Actus » de `admin.html`, le bouton « WhatsApp » d'une actu prépare le message (titre, texte, lien direct vers l'actu sur le site). Sur téléphone, la photo de l'actu est jointe quand c'est possible.
 
 ## Événements loisirs
 

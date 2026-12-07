@@ -201,7 +201,25 @@
 </section>
 
 <section data-onglet="reglages">
-  <h2>Résultats</h2>
+  <h2>Occupation d'un gymnase <span class="modif" id="modif-reglages">● non enregistré</span></h2>
+  <p class="intro">Affiche sur le site le nombre de terrains libres selon nos matchs, par exemple au gymnase de Coupvray le jeudi.</p>
+  <label class="case"><input id="o-actif" type="checkbox"> Activer le suivi des terrains</label>
+  <div id="o-champs">
+    <div class="grille">
+      <div><label for="o-libelle">Nom affiché</label><input id="o-libelle" type="text" placeholder="Gymnase de Coupvray"></div>
+      <div><label for="o-gymnase">Gymnase (nom FFVolley)</label><select id="o-gymnase" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff"></select></div>
+    </div>
+    <div class="grille">
+      <div><label for="o-jour">Jour</label><select id="o-jour" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
+        <option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4" selected>Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></div>
+      <div><label for="o-terrains">Nombre de terrains</label><input id="o-terrains" type="number" min="1" max="10" value="3" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px"></div>
+    </div>
+    <label class="case"><input id="o-sansnom" type="checkbox"> Compter aussi nos matchs à domicile ce jour-là quand la FFVolley ne précise pas le gymnase</label>
+    <div id="o-apercu" class="aide" style="margin-top:8px"></div>
+  </div>
+  <div class="actions"><button id="enregistrer-reglages">💾 Enregistrer</button></div>
+
+  <h2 style="margin-top:22px">Résultats</h2>
   <p class="intro">Les résultats se mettent à jour tout seuls vers 23h45 et 7h15. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
   <div class="actions"><button id="maj">🔄 Mettre à jour les résultats maintenant</button></div>
   <h2 style="margin-top:22px">Connexion</h2>
@@ -262,9 +280,10 @@ $("connecter").onclick = async () => {
     [equipes, news] = await Promise.all([lireJson("data/equipes.json"), lireJson("data/news.json")]);
     localStorage.setItem(CFG_CLE, JSON.stringify(cfg));
     evenements = await lireJson("data/evenements.json").catch(() => { delete sha["data/evenements.json"]; return []; });
+    reglages = await lireJson("data/reglages.json").catch(() => { delete sha["data/reglages.json"]; return {}; });
     $("espace").hidden = false; $("sec-connexion").hidden = true;
     $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil.`;
-    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements();
+    afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements(); afficherOccupation();
     ouvrirOnglet(localStorage.getItem("veec-admin-onglet") || "equipes");
     statut("Connecté ✔", "ok");
   } catch (e) { statut("Connexion impossible : " + e.message, "err", 6000); }
@@ -370,6 +389,7 @@ function afficherNews() {
       <div class="txt" style="flex:1"><b>${esc(n.titre)}${n.epingle ? '<span class="epingle">📌 épinglée</span>' : ""}</b><small>${esc(n.date || "")} · ${esc((n.texte || "").slice(0, 90))}${(n.texte || "").length > 90 ? "…" : ""}</small></div>
       <div class="btns">
         <button class="second" data-n-epingle="${i}" title="Épingler / désépingler">${n.epingle ? "Désépingler" : "📌"}</button>
+        <button class="second" data-n-wa="${i}" title="Partager sur WhatsApp" style="background:#25d366;color:#04260f">WhatsApp</button>
         <button class="second" data-n-edit="${i}">Modifier</button>
         <button class="danger" data-n-suppr="${i}">✕</button>
       </div>
@@ -417,6 +437,7 @@ $("valider-news").onclick = () => {
 $("annuler-news").onclick = () => { resetFormNews(); $("form-news").open = false; };
 $("liste-news").onclick = e => {
   const d = e.target.dataset;
+  if (d.nWa !== undefined) { partagerActu(news[d.nWa]); return; }
   if (d.nEpingle !== undefined) { news[d.nEpingle].epingle = !news[d.nEpingle].epingle; afficherNews(); modifie("news"); }
   if (d.nSuppr !== undefined && confirm("Supprimer cette actu ?")) { delete imagesEnAttente[news[d.nSuppr].id]; news.splice(d.nSuppr, 1); afficherNews(); modifie("news"); }
   if (d.nEdit !== undefined) {
@@ -760,6 +781,80 @@ $("enregistrer-evenements").onclick = async () => {
   try { statut("Enregistrement…", "", 0); await ecrireJson("data/evenements.json", evenements, "Mise à jour des événements loisirs");
         modifie("evenements", false); statut("Événements enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
   catch (e) { statut("Échec : " + e.message, "err", 6000); }
+};
+
+// ---------- Partager une actu sur WhatsApp ----------
+const urlSite = () => location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
+function texteWhatsAppActu(n) {
+  const corps = (n.texte || "")
+    .replace(/\*\*([^*\n]+?)\*\*/g, "*$1*")                 // **gras** du site -> *gras* WhatsApp
+    .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, "$1");
+  return [`📣 *${n.titre}*`, "", corps, "", `👉 À lire sur le site : ${urlSite()}#actu-${n.id}`].join("\n").replace(/\n{3,}/g, "\n\n");
+}
+async function partagerActu(n) {
+  if (imagesEnAttente[n.id]) return statut("Enregistre d'abord les actus (la photo n'est pas encore en ligne).", "err", 5000);
+  const texte = texteWhatsAppActu(n);
+  // Sur téléphone : partage avec la photo si possible
+  if (n.image && navigator.canShare) {
+    try {
+      const blob = await (await fetch(n.image, { cache: "no-store" })).blob();
+      const f = new File([blob], n.image.split("/").pop() || "actu.jpg", { type: blob.type || "image/jpeg" });
+      if (navigator.canShare({ files: [f], text: texte })) { await navigator.share({ files: [f], text: texte }); return; }
+    } catch (e) { if (e.name === "AbortError") return; }
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(texte), "_blank");
+}
+
+// ---------- Réglages : occupation d'un gymnase ----------
+let reglages = {};
+const JOURS_NOMS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+function lireFormOccupation() {
+  return { actif: $("o-actif").checked, libelle: $("o-libelle").value.trim() || "Gymnase", gymnase: $("o-gymnase").value,
+           jour: +$("o-jour").value, terrains: Math.max(1, +$("o-terrains").value || 3), sansNom: $("o-sansnom").checked };
+}
+function matchsDuJour(o, res) {
+  const nos = new Set(equipes.map(e => norm(e.nomFFVB)));
+  const vus = new Map();
+  for (const e of Object.values(res?.equipes || {})) for (const m of e.matchs || []) {
+    const d = new Date(m.date + "T12:00");
+    if (d.getDay() !== o.jour) continue;
+    const ok = (m.gymnase && norm(m.gymnase) === norm(o.gymnase)) || (o.sansNom && !m.gymnase && nos.has(norm(m.domicile)));
+    if (ok) vus.set(m.code, m);
+  }
+  return [...vus.values()];
+}
+async function afficherOccupation() {
+  const res = resultatsCache || await chargerResultats().catch(() => null);
+  const nos = new Set(equipes.map(e => norm(e.nomFFVB)));
+  const gyms = new Map();
+  for (const e of Object.values(res?.equipes || {})) for (const m of e.matchs || [])
+    if (m.gymnase && nos.has(norm(m.domicile))) gyms.set(norm(m.gymnase), m.gymnase);
+  const o = reglages.occupation || {};
+  if (o.gymnase && !gyms.has(norm(o.gymnase))) gyms.set(norm(o.gymnase), o.gymnase);
+  $("o-gymnase").innerHTML = [...gyms.values()].sort((a, b) => a.localeCompare(b, "fr")).map(g => `<option value="${esc(g)}"${o.gymnase && norm(o.gymnase) === norm(g) ? " selected" : ""}>${esc(joli(g))}</option>`).join("") || `<option value="">(aucun gymnase trouvé)</option>`;
+  $("o-actif").checked = !!o.actif; $("o-libelle").value = o.libelle || "Gymnase de Coupvray";
+  $("o-jour").value = String(o.jour ?? 4); $("o-terrains").value = o.terrains || 3; $("o-sansnom").checked = !!o.sansNom;
+  apercuOccupation();
+}
+function apercuOccupation() {
+  $("o-champs").style.opacity = $("o-actif").checked ? 1 : .5;
+  const o = lireFormOccupation(), auj = isoLocal(new Date());
+  const parJour = {};
+  for (const m of matchsDuJour(o, resultatsCache)) if (m.date >= auj) (parJour[m.date] ||= []).push(m);
+  const jours = Object.keys(parJour).sort().slice(0, 4);
+  $("o-apercu").innerHTML = jours.length ? "Prochains " + JOURS_NOMS[o.jour] + "s : " + jours.map(j => {
+    const n = parJour[j].length, libres = Math.max(0, o.terrains - n);
+    return `<b>${esc(jourLong(new Date(j + "T12:00")))}</b> : ${n} match${n > 1 ? "s" : ""} → ${libres} terrain${libres > 1 ? "s" : ""} libre${libres > 1 ? "s" : ""}`;
+  }).join(" · ") : `Aucun match prévu un ${JOURS_NOMS[o.jour]} dans ce gymnase pour le moment (les terrains seront affichés tous libres).`;
+}
+["o-actif", "o-libelle", "o-gymnase", "o-jour", "o-terrains", "o-sansnom"].forEach(id => $(id).addEventListener("input", () => { modifie("reglages"); apercuOccupation(); }));
+$("enregistrer-reglages").onclick = async () => {
+  try {
+    statut("Enregistrement…", "", 0);
+    reglages = { ...reglages, occupation: lireFormOccupation() };
+    await ecrireJson("data/reglages.json", reglages, "Mise à jour des réglages (occupation du gymnase)");
+    modifie("reglages", false); statut("Réglages enregistrés ✔ En ligne dans 1 à 2 minutes.", "ok", 6000);
+  } catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
 
 if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
