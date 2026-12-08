@@ -337,6 +337,53 @@
   .astuce span { flex: 1; }
   .astuce button { font: 700 13px system-ui, sans-serif; border: 0; border-radius: 999px; padding: 8px 12px; background: var(--jaune); color: #1d1600; cursor: pointer; white-space: nowrap; }
   .astuce .x { background: transparent; color: var(--doux); font-size: 16px; padding: 6px 8px; }
+  /* ===== retouches visuelles ===== */
+  /* 6. rythme régulier */
+  h2 { margin: 26px 2px 10px; } h2:first-child { margin-top: 2px; }
+  .carte, .tuile { border-radius: 14px; }
+  /* 2. un seul élément lumineux : le bandeau du jour J ; le reste plus sobre */
+  .prochain { box-shadow: none; border-color: rgba(245,196,0,.45); }
+  .tuile.est-fav { box-shadow: none; border-color: rgba(245,196,0,.4); }
+  .news.epinglee { background: var(--carte); border: 1px solid rgba(245,196,0,.55); }
+  .tuile .rang.or strong { text-shadow: none; }
+  .tuile.est-coupe::after { opacity: .6; }
+  /* 1. neige douce, derrière les cartes */
+  .saison { z-index: 0; }
+  header, nav, main, .liens-club, footer { position: relative; z-index: 1; }
+  nav { z-index: 10; }
+  .saison i { width: calc(var(--t) * .6); height: calc(var(--t) * .6); opacity: .35; filter: blur(.4px); }
+  /* 4. icônes d'action discrètes */
+  .equipes .infos { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .actions-ico { display: inline-flex; gap: 6px; flex: none; }
+  .ico-btn { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 8px; color: var(--doux); background: var(--carte2); border: 1px solid var(--trait); }
+  .ico-btn:hover { color: var(--jaune); border-color: rgba(245,196,0,.5); }
+  .ico-btn .ico-svg { width: 16px; height: 16px; vertical-align: 0; }
+  .carte.match.a-venir { grid-template-columns: 58px 1fr; }
+  @media (max-width: 520px) { .carte.match.a-venir { grid-template-columns: 50px 1fr; } }
+  /* 3. événements compacts + tuiles compactes */
+  .evts-compacts { display: grid; gap: 6px; }
+  .evt-ligne { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 10px; text-decoration: none; color: #e4e6ee; background: var(--carte); border: 1px solid var(--trait); border-left: 4px solid var(--jaune); border-radius: 12px; padding: 7px 12px 7px 8px; }
+  .evt-date { text-align: center; line-height: 1; font-size: 10.5px; color: var(--doux); text-transform: uppercase; font-weight: 700; }
+  .evt-date b { display: block; font-family: var(--sport); font-size: 22px; color: #fff; }
+  .evt-titre { display: flex; align-items: center; gap: 6px; min-width: 0; } .evt-titre .ico-svg { color: var(--jaune); flex: none; }
+  .evt-titre b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  .evt-h { font-family: var(--sport); font-weight: 800; font-size: 16px; color: #fff; }
+  .tableau.liste { grid-template-columns: 1fr; gap: 6px; }
+  .tuile.compacte { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 10px; padding: 8px 12px; }
+  .tc-g { display: grid; gap: 3px; min-width: 0; }
+  .tc-ligne { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tc-ligne .pastil { font-size: 14px !important; padding: 0 6px !important; }
+  .tc-nom { font-family: var(--sport); font-weight: 800; font-size: 18px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-proch { font-size: 12.5px; color: var(--doux); white-space: nowrap; }
+  .tuile.compacte .rang { text-align: right; } .tuile.compacte .rang strong { font-size: 17px !important; }
+  .tableau.un { grid-template-columns: 1fr; }
+  /* 5. deux colonnes sur grand écran */
+  @media (min-width: 1000px) {
+    main { max-width: 1180px; }
+    .accueil-2col { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+    .accueil-2col .tableau { grid-template-columns: 1fr; }
+    .accueil-2col .col > h2:first-child { margin-top: 2px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -524,7 +571,8 @@ function vueActus() {
       ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="${esc(n.alt || "")}" loading="lazy"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
       ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
     </article>`;
-  const tous = tousLesMatchs(), auj = aujourdhui();
+  // l'accueil montre toujours toutes les équipes, quel que soit le filtre (« Mon équipe »)
+  const fAcc = filtre; filtre = "toutes"; const tous = tousLesMatchs(); filtre = fAcc; const auj = aujourdhui();
   const tuiles = D.equipes.map(eq => {
     const r = D.resultats.equipes?.[eq.id];
     const c = (r?.classement || []).find(x => norm(x.equipe) === norm(eq.nomFFVB));
@@ -535,6 +583,13 @@ function vueActus() {
     return { eq, c, dernier, prochain, serie };
   });
   const jc = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+  // version compacte (une ligne) pour les autres équipes quand « Mon équipe » est choisie
+  const tuileCompacte = ({ eq, c, dernier, prochain }, i) => `
+    <button class="tuile compacte" style="${varEq(eq)};--i:${i}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
+      <span class="tc-g"><span class="tc-nom">${esc(eq.nom)}${eq.coupe ? ` <span class="coupe" style="width:18px;height:18px">${TROPHEE}</span>` : ""}</span>
+        <span class="tc-ligne">${dernier ? `<span class="pastil ${dernier.victoire ? "v" : "d"}">${dernier.victoire ? "V" : "D"} ${dernier.nos}-${dernier.leurs}</span>` : ""}<span class="tc-proch">${prochain ? `Prochain : ${jc(prochain.quand)}` : "Fin de saison"}</span></span></span>
+      ${c ? `<span class="rang ${["", "or", "argent", "cuivre"][c.rang] || ""}"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong></span>` : `<span></span>`}
+    </button>`;
   const tuile = ({ eq, c, dernier, prochain, serie }, i) => `
     <button class="tuile ${eq.coupe ? "est-coupe" : ""}${eq.id === monEquipe ? " est-fav" : ""}" style="${varEq(eq)};--i:${i}" data-equipe="${esc(eq.id)}" aria-label="Voir les matchs de ${esc(eq.nom)}">
       <div class="haut"><b>${nomEq(eq)}</b>${c ? `<span class="rang ${["", "or", "argent", "cuivre"][c.rang] || ""}"><strong>${c.rang}${c.rang === 1 ? "er" : "e"}</strong> · ${c.points} pts</span>` : ""}</div>
@@ -558,15 +613,19 @@ function vueActus() {
   let h = epinglees.map(carteNews).join("");
   const fSave = filtre; filtre = "toutes";
   const evts = evenementsAVenir(auj, new Date(auj.getTime() + 31 * 864e5)); filtre = fSave;
-  if (evts.length) h += `<h2>Événements loisirs</h2>` + evts.slice(0, 4).map(carteEvenement).join("");
+  const blocEvts = evts.length ? `<h2>Événements loisirs</h2><div class="evts-compacts">${evts.slice(0, 4).map(v => `<a class="evt-ligne" href="#agenda"><span class="evt-date"><b>${v.quand.getDate()}</b>${MOIS[v.quand.getMonth()]}</span><span class="evt-titre">${ICO.etoile}<b>${esc(v.titre)}</b></span><span class="evt-h">${esc(v.heure ? v.heure.replace(":", "h") : "")}</span></a>`).join("")}</div>` : "";
   const fav = tuiles.find(t => t.eq.id === monEquipe);
   const tChamp = tuiles.filter(t => !t.eq.coupe && t !== fav), tCoupe = tuiles.filter(t => t.eq.coupe && t !== fav);
   const choix = D.equipes.length > 1 ? `<button class="choix-equipe" id="choisir-equipe">${ICO.etoile} ${fav ? "Changer mon équipe" : "Choisir mon équipe"}</button>` : "";
-  if (fav) h += `<h2 class="titre-fav">${ICO.etoile} Mon équipe ${choix}</h2><div class="tableau">${tuile(fav, 0)}</div>`;
-  if (tChamp.length) h += `<h2 class="titre-fav">${fav ? "Les autres équipes" : "Nos équipes"}${fav ? "" : choix}</h2>${bilan}<div class="tableau">${tChamp.map((t, i) => tuile(t, i + 1)).join("")}</div>`;
-  if (tCoupe.length) h += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau">${tCoupe.map((t, i) => tuile(t, i + tChamp.length)).join("")}</div>`;
-  h += `<h2>Actus</h2>` + (autres.length ? autres.map(carteNews).join("") : (epinglees.length ? `<p class="vide">Pas d'autre actu pour le moment.</p>` : `<p class="vide">Pas encore d'actu.</p>`));
-  return h;
+  const rendu = fav ? tuileCompacte : tuile;
+  let eqs = "";
+  if (fav) eqs += `<h2 class="titre-fav">${ICO.etoile} Mon équipe ${choix}</h2><div class="tableau un">${tuile(fav, 0)}</div>`;
+  if (tChamp.length) eqs += `<h2 class="titre-fav">${fav ? "Les autres équipes" : "Nos équipes"}${fav ? "" : choix}</h2>${bilan}<div class="tableau${fav ? " liste" : ""}">${tChamp.map((t, i) => rendu(t, i + 1)).join("")}</div>`;
+  if (tCoupe.length) eqs += `<h2 class="titre-coupe">${TROPHEE} Coupe de Seine-et-Marne</h2>${tChamp.length ? "" : bilan}<div class="tableau${fav ? " liste" : ""}">${tCoupe.map((t, i) => rendu(t, i + tChamp.length)).join("")}</div>`;
+  const blocActus = `<h2>Actus</h2>` + (autres.length ? autres.map(carteNews).join("") : (epinglees.length ? `<p class="vide">Pas d'autre actu pour le moment.</p>` : `<p class="vide">Pas encore d'actu.</p>`));
+  // 5. sur grand écran : actus à gauche, équipes et événements à droite
+  if (matchMedia("(min-width: 1000px)").matches) return `<div class="accueil-2col"><div class="col">${h}${blocActus}</div><div class="col">${eqs}${blocEvts}</div></div>`;
+  return h + blocEvts + eqs + blocActus;
 }
 
 function carteMatch(m, prochain = false) {
@@ -579,11 +638,12 @@ function carteMatch(m, prochain = false) {
   if (m.joue) {
     droite = `<div class="score"><span class="res ${m.victoire ? "v" : "d"}${m.victoire && recente(m) ? " recente" : ""}">${m.victoire ? "V" : "D"} ${m.nos}-${m.leurs}</span>${m.detail ? `<div class="sets">${setsNous(m).map(([a, b]) => a > b ? `<b>${a}</b>-${b}` : `${a}-<b>${b}</b>`).join(" · ")}</div>` : ""}</div>`;
   } else {
-    droite = `<div class="score actions-match"><a class="ics" href="#" data-ics="${esc(m.eq.id)}|${esc(m.code)}">${ICO.cal} Calendrier</a><a class="ics" href="#" data-adv="${esc(m.eq.id)}|${esc(m.code)}">${ICO.loupe} Adversaire</a></div>`;
+    droite = "";
   }
-  return `<div class="carte eqc match ${prochain ? "prochain" : ""}" style="${varEq(m.eq)};--i:${(carteMatch.n = (carteMatch.n || 0) + 1) % 12}">
+  const actions = m.joue ? "" : `<span class="actions-ico"><a href="#" class="ico-btn" data-ics="${esc(m.eq.id)}|${esc(m.code)}" title="Ajouter à mon agenda" aria-label="Ajouter à mon agenda">${ICO.cal}</a><a href="#" class="ico-btn" data-adv="${esc(m.eq.id)}|${esc(m.code)}" title="Voir l'adversaire" aria-label="Voir l'adversaire">${ICO.loupe}</a></span>`;
+  return `<div class="carte eqc match ${prochain ? "prochain" : ""}${m.joue ? "" : " a-venir"}" style="${varEq(m.eq)};--i:${(carteMatch.n = (carteMatch.n || 0) + 1) % 12}">
     <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
-    <div class="equipes"><div class="ligne">${ligne}</div><div class="infos">${lieu}${infos}</div></div>
+    <div class="equipes"><div class="ligne">${ligne}</div><div class="infos"><span>${lieu}${infos}</span>${actions}</div></div>
     ${droite}</div>`;
 }
 
@@ -957,6 +1017,7 @@ if ("IntersectionObserver" in window) {
   obs.observe(document.querySelector("header"));
 }
 
+matchMedia("(min-width: 1000px)").addEventListener?.("change", () => { if (vue === "actus") afficher(); });
 init();
 </script>
 </body>
