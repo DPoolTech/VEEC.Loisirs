@@ -5,6 +5,11 @@ on:
     - cron: "45 22 * * *"   # vers 23h45 (heure de Paris en hiver) : après les matchs du soir
     - cron: "15 6 * * *"    # vers 7h15 : rattrapage des scores saisis tard
   workflow_dispatch:         # bouton "Mettre à jour maintenant" (page admin ou onglet Actions)
+    inputs:
+      forcer:
+        description: "Forcer : accepter une forte baisse des données (à cocher seulement si le garde-fou s'est déclenché à tort)"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -30,16 +35,30 @@ jobs:
         with:
           node-version: 24
 
+      # La police Barlow Condensed est hébergée sur le site (plus d'appel à Google Fonts).
+      # Elle n'est téléchargée qu'une fois, puis enregistrée dans le dossier fonts/ du dépôt.
+      - name: Police du site
+        run: |
+          for f in latin-600-normal latin-700-normal latin-700-italic latin-800-normal; do
+            fichier="fonts/barlow-condensed-$f.woff2"
+            if [ ! -s "$fichier" ]; then
+              curl -fsSL --retry 3 -o "$fichier" "https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/files/barlow-condensed-$f.woff2" \
+                || { rm -f "$fichier"; echo "::warning::Police $f non téléchargée (le site utilisera une police de secours)."; }
+            fi
+          done
+
       - name: Récupérer les résultats FFVolley
         id: maj
+        env:
+          FORCER: ${{ inputs.forcer && '1' || '0' }}
         run: node scripts/maj-resultats.mjs
 
       - name: Enregistrer les nouveaux résultats
         run: |
-          if [ -n "$(git status --porcelain data/resultats.json)" ]; then
+          if [ -n "$(git status --porcelain data/resultats.json fonts)" ]; then
             git config user.name "robot-resultats"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add data/resultats.json
+            git add data/resultats.json fonts
             git commit -m "Résultats mis à jour"
             git pull --rebase origin main
             git push
@@ -47,15 +66,23 @@ jobs:
             echo "Pas de changement."
           fi
 
-      - uses: actions/configure-pages@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      # Pages de partage des actus (aperçu WhatsApp avec titre + photo), jamais enregistrées dans le dépôt
+      - name: Pages de partage des actus
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node scripts/pages-partage.mjs
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
       - id: deploiement
         uses: actions/deploy-pages@v5
 
-      # Échoue volontairement si une équipe n'a pas pu être mise à jour :
-      # GitHub envoie alors un e-mail d'alerte (le site a quand même été publié avec les dernières données).
+      # Échoue volontairement si une équipe n'a pas pu être mise à jour (ou si le garde-fou s'est déclenché) :
+      # GitHub envoie alors un e-mail d'alerte (le site a quand même été publié avec les dernières bonnes données).
       - name: Signaler une panne
         if: steps.maj.outputs.erreurs != '0'
         run: |
