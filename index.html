@@ -407,7 +407,7 @@ const nettoyerGymnases = r => { for (const e of Object.values(r?.equipes || {}))
 async function init() {
   try {
     const [equipes, news, resultats] = await Promise.all([charger("equipes"), charger("news"), charger("resultats")]);
-    D = { equipes, news, resultats: nettoyerGymnases(resultats), evenements: await charger("evenements").catch(() => []), reglages: await charger("reglages").catch(() => ({})) };
+    D = { equipes, news, resultats: nettoyerGymnases(resultats), evenements: await charger("evenements").catch(() => []), reglages: await charger("reglages").catch(() => ({})), etat: await charger("etat").catch(() => null) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
     else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
@@ -502,9 +502,11 @@ function afficher() {
   carteMatch.n = 0;
   const c = document.getElementById("contenu");
   c.innerHTML = { actus: vueActus, agenda: vueAgenda, resultats: vueResultats, classement: vueClassement }[vue]();
-  const maj = D.resultats.majLe ? new Date(D.resultats.majLe) : null;
+  // heure de la dernière vérification sur le site FFVolley (même s'il n'y avait rien de nouveau)
+  const maj = D.etat?.verifieLe ? new Date(D.etat.verifieLe) : D.resultats.majLe ? new Date(D.resultats.majLe) : null;
+  const fmt = d => `${d.toLocaleDateString("fr-FR")} à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
   document.getElementById("pied").innerHTML =
-    (maj ? `Résultats mis à jour le ${maj.toLocaleDateString("fr-FR")} à ${maj.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} · ` : "") +
+    (maj ? `Résultats vérifiés le ${fmt(maj)} · ` : "") +
     `Source : <a href="https://www.ffvbbeach.org/ffvbapp/resu/vbspo_home.php?saison=2026/2027&codent=PTIDF77" target="_blank" rel="noopener">FFVolley – Comité 77</a>`;
 }
 

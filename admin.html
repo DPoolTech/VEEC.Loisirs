@@ -562,10 +562,26 @@ $("enregistrer-news").onclick = async () => {
 
 // ---------- Mise à jour manuelle ----------
 $("maj").onclick = async () => {
-  try { $("maj").disabled = true; await gh("/actions/workflows/maj.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
-        statut("Mise à jour lancée ✔ Résultat visible sur le site d'ici 1 à 2 minutes.", "ok", 6000); }
-  catch (e) { statut("Échec : " + e.message, "err", 6000); }
-  finally { setTimeout(() => $("maj").disabled = false, 30000); }
+  const depart = Date.now();
+  try {
+    $("maj").disabled = true;
+    await gh("/actions/workflows/maj.yml/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
+    statut("Mise à jour lancée… je surveille son déroulement ⏳", "", 0);
+    // on suit la mise à jour jusqu'à la fin (3 minutes maximum)
+    for (let i = 0; i < 36; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      const r = (await gh(`/actions/workflows/maj.yml/runs?per_page=1&event=workflow_dispatch&t=${Date.now()}`)).workflow_runs?.[0];
+      if (!r || new Date(r.created_at).getTime() < depart - 60000) continue;
+      if (r.status !== "completed") { statut(`Mise à jour en cours (${r.status === "queued" ? "en attente" : "récupération des résultats"})… ⏳`, "", 0); continue; }
+      if (r.conclusion === "success") {
+        resultatsCache = null; afficherEtatSite();
+        statut("✔ Mise à jour terminée. S'il n'y avait pas de nouveau score sur la FFVolley, rien ne change sur le site (seule l'heure de vérification bouge).", "ok", 9000);
+      } else statut("✖ La mise à jour a échoué : regarde l'onglet Actions de GitHub.", "err", 9000);
+      return;
+    }
+    statut("La mise à jour prend du temps : regarde l'onglet Actions de GitHub.", "err", 8000);
+  } catch (e) { statut("Échec : " + e.message, "err", 6000); }
+  finally { $("maj").disabled = false; }
 };
 window.addEventListener("beforeunload", e => { if ([...document.querySelectorAll(".modif")].some(m => m.style.display === "inline")) e.preventDefault(); });
 
@@ -1183,9 +1199,14 @@ function afficherAlerteJeton() {
 async function afficherEtatSite() {
   const lignes = [];
   const res = resultatsCache || await chargerResultats().catch(() => null);
+  try {
+    const et = await (await fetch(`data/etat.json?v=${Date.now()}`)).json();
+    if (et?.verifieLe) { const d = new Date(et.verifieLe), h = (Date.now() - d) / 36e5;
+      lignes.push(`<div class="l"><span>Dernière vérification FFVolley</span><b class="${h > 13 ? "att" : "ok"}">${esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))} à ${esc(d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }))}</b></div>`); }
+  } catch {}
   if (res?.majLe) {
     const d = new Date(res.majLe), h = (Date.now() - d) / 36e5;
-    lignes.push(`<div class="l"><span>Dernière mise à jour des résultats</span><b class="${h > 26 ? "att" : "ok"}">${esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))} à ${esc(d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }))}</b></div>`);
+    lignes.push(`<div class="l"><span>Dernier nouveau résultat enregistré</span><b>${esc(d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))} à ${esc(d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }))}</b></div>`);
   }
   try {
     const runs = await gh(`/actions/workflows/maj.yml/runs?per_page=1`);

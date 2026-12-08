@@ -287,7 +287,10 @@ async function main() {
 
   // N'écrire que si le contenu a changé (évite un commit toutes les nuits pour rien)
   const sansDate = (o) => JSON.stringify({ ...o, majLe: undefined });
-  if (sansDate(sortie) === sansDate(ancien)) { console.log("Aucun changement."); return; }
+  const change = sansDate(sortie) !== sansDate(ancien);
+  // data/etat.json : heure de la dernière vérification, publiée avec le site mais jamais enregistrée dans le dépôt
+  await writeFile(path.join(RACINE, "data/etat.json"), JSON.stringify({ verifieLe: sortie.majLe, dernierChangement: change ? sortie.majLe : (ancien.majLe || sortie.majLe), erreurs }, null, 2) + "\n");
+  if (!change) { console.log("Aucun nouveau résultat depuis la dernière fois (vérification enregistrée)."); return; }
   await writeFile(cheminSortie, JSON.stringify(sortie, null, 2) + "\n");
   console.log(`data/resultats.json mis à jour (${erreurs} erreur(s)).`);
 }
