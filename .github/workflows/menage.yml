@@ -1,0 +1,48 @@
+name: Ménage des photos d'actus
+
+# Supprime les photos d'actus qui ne servent plus (actu supprimée ou photo remplacée).
+# Par sécurité, on garde toute photo utilisée dans une version de news.json des 30 derniers jours
+# (pour que le bouton « Restaurer » de l'admin retrouve toujours sa photo) et toute photo ajoutée il y a moins de 2 jours.
+
+on:
+  schedule:
+    - cron: "30 3 * * 0"    # le dimanche vers 4h30 (heure de Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maj-site
+  cancel-in-progress: false
+
+jobs:
+  menage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Supprimer les photos orphelines
+        run: |
+          [ -d img/news ] || { echo "Aucune photo d'actu."; exit 0; }
+          gardees=$( { cat data/news.json 2>/dev/null; git log --since="30 days ago" -p -- data/news.json; } | grep -o 'img/news/[A-Za-z0-9._-]*' | sort -u )
+          limite=$(( $(date +%s) - 2*24*3600 ))
+          n=0
+          for f in img/news/*; do
+            [ -f "$f" ] || continue
+            echo "$gardees" | grep -qxF "$f" && continue
+            ajout=$(git log -1 --format=%ct -- "$f")
+            [ -n "$ajout" ] && [ "$ajout" -gt "$limite" ] && continue
+            git rm -q "$f"; echo "🗑️ $f"; n=$((n+1))
+          done
+          if [ "$n" -gt 0 ]; then
+            git config user.name "robot-resultats"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "Ménage : $n photo(s) d'actu inutilisée(s)"
+            git pull --rebase origin main
+            git push
+          else
+            echo "Rien à supprimer."
+          fi
