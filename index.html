@@ -391,7 +391,7 @@
 </style>
 </head>
 <body>
-<a class="evitement" href="#contenu">Aller au contenu</a>
+<a class="evitement" href="#principal" onclick="event.preventDefault(); document.getElementById('principal').focus()">Aller au contenu</a>
 <header><a href="./"><img src="img/bandeau.jpg" srcset="img/bandeau-800.jpg 800w, img/bandeau.jpg 1600w" sizes="(max-width: 1100px) 100vw, 1100px" alt="Val d'Europe Esbly Coupvray Volley-Ball Loisirs" width="1600" height="538"></a></header>
 <nav id="nav"><div class="onglets" role="tablist">
   <a class="mini-logo" href="#" aria-label="Haut de page" tabindex="-1"><img src="img/icon-192.png" alt="" width="30" height="30"></a>
@@ -400,7 +400,7 @@
   <button role="tab" data-vue="resultats" aria-selected="false">Résultats</button>
   <button role="tab" data-vue="classement" aria-selected="false">Classement</button>
 </div></nav>
-<main id="contenu" tabindex="-1">
+<main id="principal" tabindex="-1">
   <div id="jour-match"></div>
   <div class="barre" id="barre"></div>
   <div id="contenu"><p class="vide">Chargement…</p></div>
