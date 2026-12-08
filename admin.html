@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="fonts/polices.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -93,6 +93,10 @@
   .etat-site .l { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; padding: 8px 10px; border-radius: 9px; background: #f6f7fb; }
   .etat-site .l b { font-weight: 700; }
   .etat-site .ok { color: var(--vert); } .etat-site .ko { color: var(--rouge); } .etat-site .att { color: #9a5b00; }
+  .champ-pin { width: 100%; max-width: 220px; padding: 10px 12px; border: 1.5px solid var(--trait); border-radius: 9px; font: inherit; font-size: 24px; letter-spacing: .4em; text-align: center; }
+  .hist { margin-top: 10px; }
+  .hist .item small { color: var(--doux); }
+  :focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
   .alerte-jeton { background: #fde8ec; border: 1.5px solid #e0234e; color: #7a0f24; border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; font-size: 14px; }
   .alerte-jeton.bientot { background: #fff4e5; border-color: #f3a33a; color: #6b3d00; }
   .alerte-jeton b { display: block; font-size: 15px; }
@@ -111,8 +115,18 @@
   </div>
   <label for="jeton">Jeton d'accès (fine-grained token)</label>
   <input id="jeton" type="password" placeholder="github_pat_…" autocomplete="off">
-  <div class="aide">Gardé uniquement sur cet appareil. Droits nécessaires sur ce dépôt : <i>Contents</i> et <i>Actions</i> en lecture/écriture.</div>
+  <div class="aide">Gardé uniquement sur cet appareil, chiffré par un code PIN que tu choisiras juste après. Droits nécessaires sur ce dépôt : <i>Contents</i> et <i>Actions</i> en lecture/écriture.</div>
   <div class="actions"><button id="connecter">Se connecter</button><button class="second" id="oublier">Oublier ce jeton</button></div>
+</section>
+
+<section id="sec-pin" hidden>
+  <h2 id="pin-titre">🔒 Admin verrouillé</h2>
+  <p class="intro" id="pin-texte"></p>
+  <label for="pin">Code PIN</label>
+  <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" class="champ-pin">
+  <div id="pin-conf-bloc" hidden><label for="pin2">Confirme le code</label>
+  <input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" class="champ-pin"></div>
+  <div class="actions"><button id="pin-ok">Déverrouiller</button><button class="second" id="pin-oubli">Code oublié ?</button></div>
 </section>
 
 <div id="espace" hidden>
@@ -309,9 +323,18 @@
   <h2 style="margin-top:22px">Résultats</h2>
   <p class="intro">Les résultats se mettent à jour tout seuls vers 23h45 et 7h15. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
   <div class="actions"><button id="maj">🔄 Mettre à jour les résultats maintenant</button></div>
+  <h2 style="margin-top:22px">Historique et restauration</h2>
+  <p class="intro">Une fausse manip ? Choisis ce que tu veux récupérer, puis restaure une version précédente. Rien n'est jamais perdu : restaurer crée simplement une nouvelle version (que tu peux elle-même annuler).</p>
+  <div class="grille" style="align-items:end">
+    <div><label for="h-fichier">Données</label><select id="h-fichier" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
+      <option value="data/news.json">📰 Actus</option><option value="data/equipes.json">👥 Équipes</option><option value="data/evenements.json">📅 Événements</option><option value="data/reglages.json">⚙️ Réglages (gymnase, saison, stats)</option></select></div>
+    <div><button class="second" id="h-voir" style="margin-bottom:2px">🕘 Voir les dernières modifications</button></div>
+  </div>
+  <div id="h-liste" class="hist"></div>
+
   <h2 style="margin-top:22px">Connexion</h2>
   <p class="intro" id="info-connexion"></p>
-  <div class="actions"><a href="./" class="lien-btn"><button type="button" class="second">← Voir le site</button></a><button class="danger" id="deconnecter">Se déconnecter et oublier le jeton</button></div>
+  <div class="actions"><a href="./" class="lien-btn"><button type="button" class="second">← Voir le site</button></a><button class="second" id="verrouiller">🔒 Verrouiller</button><button class="danger" id="deconnecter">Se déconnecter et oublier le jeton</button></div>
 </section>
 </div>
 </main>
@@ -360,27 +383,113 @@ async function ecrireJson(fichier, donnees, message) {
   sha[fichier] = d.content.sha;
 }
 
-$("connecter").onclick = async () => {
-  cfg = { owner: $("owner").value.trim(), repo: $("repo").value.trim(), jeton: $("jeton").value.trim() };
-  if (!cfg.owner || !cfg.repo || !cfg.jeton) return statut("Remplis les trois champs.", "err");
+// ---------- Connexion : le jeton n'est jamais stocké en clair ----------
+// Il est chiffré (AES-GCM) avec une clé dérivée du code PIN (PBKDF2, 310 000 tours) et ne reste en clair qu'en mémoire,
+// le temps que la page est ouverte. 5 codes faux d'affilée effacent le jeton de l'appareil.
+const PIN_ESSAIS = "veec-admin-essais", PIN_MAX = 5;
+const enB64 = u8 => { let b = ""; u8.forEach(x => b += String.fromCharCode(x)); return btoa(b); };
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function clePin(pin, sel) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sel, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function chiffrerJeton(jeton, pin) {
+  const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await clePin(pin, sel), new TextEncoder().encode(jeton)));
+  return { sel: enB64(sel), iv: enB64(iv), ct: enB64(ct) };
+}
+async function dechiffrerJeton(coffre, pin) {
+  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(coffre.iv) }, await clePin(pin, deB64(coffre.sel)), deB64(coffre.ct));
+  return new TextDecoder().decode(clair);
+}
+const sauverCfg = () => localStorage.setItem(CFG_CLE, JSON.stringify({ owner: cfg.owner, repo: cfg.repo, ...(cfg.coffre ? { coffre: cfg.coffre } : {}) }));
+const essaisPin = () => { try { return +localStorage.getItem(PIN_ESSAIS) || 0; } catch { return 0; } };
+
+let modePin = "ouvrir";
+function afficherPin(mode) {
+  modePin = mode;
+  $("sec-connexion").hidden = true; $("espace").hidden = true; $("sec-pin").hidden = false;
+  $("pin").value = ""; $("pin2").value = "";
+  $("pin-conf-bloc").hidden = mode !== "creer";
+  $("pin-oubli").hidden = mode === "creer";
+  $("pin-titre").textContent = mode === "creer" ? "🔐 Choisis un code PIN" : "🔒 Admin verrouillé";
+  $("pin-texte").textContent = mode === "creer"
+    ? "Ton jeton GitHub va être chiffré sur cet appareil avec ce code (4 à 8 chiffres, 6 conseillés). Il te sera demandé à chaque ouverture de l'admin : si quelqu'un utilise ton téléphone ou ton ordinateur, il ne pourra rien modifier."
+    : `Saisis ton code PIN pour accéder à l'admin de ${cfg.owner}/${cfg.repo}.`;
+  $("pin-ok").textContent = mode === "creer" ? "Enregistrer le code" : "Déverrouiller";
+  setTimeout(() => $("pin").focus(), 50);
+}
+
+async function chargerEspace() {
   try {
-    statut("Connexion…", "", 0);
+    statut("Chargement…", "", 0);
     [equipes, news] = await Promise.all([lireJson("data/equipes.json"), lireJson("data/news.json")]);
-    localStorage.setItem(CFG_CLE, JSON.stringify(cfg));
     evenements = await lireJson("data/evenements.json").catch(() => { delete sha["data/evenements.json"]; return []; });
     reglages = await lireJson("data/reglages.json").catch(() => { delete sha["data/reglages.json"]; return {}; });
     $("espace").hidden = false; $("sec-connexion").hidden = true;
-    $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil.`;
+    $("info-connexion").textContent = `Connecté au dépôt ${cfg.owner}/${cfg.repo}. Le jeton est gardé uniquement sur cet appareil, chiffré par ton code PIN.`;
     afficherEquipes(); afficherNews(); resetFormEq(); initDatesImages(); resetFormEvt(); afficherEvenements(); afficherOccupation(); afficherRappelAdmin(); initEtatSite();
     const lienPartage = location.hash.match(/^#partage-(resultats|semaine|terrains)$/);
     if (lienPartage) { history.replaceState(null, "", location.pathname); setTimeout(() => allerPartage(lienPartage[1]), 300); }
     ouvrirOnglet(localStorage.getItem("veec-admin-onglet") || "equipes");
     statut("Connecté ✔", "ok");
+  } catch (e) {
+    statut("Connexion impossible : " + e.message + (/refusé/.test(e.message) ? " — jeton expiré ? Saisis-en un nouveau." : ""), "err", 8000);
+    if ($("espace").hidden) { ["owner", "repo"].forEach(k => $(k).value = cfg[k] || ""); $("sec-connexion").hidden = false; }
+  }
+}
+
+$("connecter").onclick = async () => {
+  cfg = { owner: $("owner").value.trim(), repo: $("repo").value.trim(), jeton: $("jeton").value.trim() };
+  if (!cfg.owner || !cfg.repo || !cfg.jeton) return statut("Remplis les trois champs.", "err");
+  try {
+    statut("Vérification du jeton…", "", 0);
+    await gh("");
+    $("jeton").value = "";
+    statut("Jeton valide ✔", "ok");
+    afficherPin("creer");
   } catch (e) { statut("Connexion impossible : " + e.message, "err", 6000); }
 };
-const oublier = () => { localStorage.removeItem(CFG_CLE); $("jeton").value = ""; $("espace").hidden = true; $("sec-connexion").hidden = false; statut("Jeton effacé de cet appareil."); };
+
+$("pin-ok").onclick = async () => {
+  const pin = $("pin").value.trim();
+  if (!/^\d{4,8}$/.test(pin)) return statut("Le code doit faire 4 à 8 chiffres.", "err");
+  if (!crypto?.subtle) return statut("Ce navigateur ne permet pas le chiffrement (page non sécurisée ?).", "err", 6000);
+  $("pin-ok").disabled = true;
+  try {
+    if (modePin === "creer") {
+      if ($("pin2").value.trim() !== pin) return statut("Les deux codes ne sont pas identiques.", "err");
+      cfg.coffre = await chiffrerJeton(cfg.jeton, pin);
+      sauverCfg(); localStorage.removeItem(PIN_ESSAIS);
+      $("sec-pin").hidden = true; await chargerEspace(); statut("Code enregistré ✔ Le jeton est maintenant chiffré.", "ok", 5000);
+    } else {
+      try { cfg.jeton = await dechiffrerJeton(cfg.coffre, pin); }
+      catch {
+        const n = essaisPin() + 1;
+        if (n >= PIN_MAX) { oublier(); return statut(`${PIN_MAX} codes faux : par sécurité, le jeton a été effacé de cet appareil. Reconnecte-toi avec ton jeton GitHub.`, "err", 9000); }
+        localStorage.setItem(PIN_ESSAIS, n); $("pin").value = ""; $("pin").focus();
+        return statut(`Code incorrect (encore ${PIN_MAX - n} essai${PIN_MAX - n > 1 ? "s" : ""}).`, "err", 5000);
+      }
+      localStorage.removeItem(PIN_ESSAIS);
+      $("sec-pin").hidden = true; await chargerEspace();
+    }
+  } finally { $("pin-ok").disabled = false; }
+};
+["pin", "pin2"].forEach(id => $(id).addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (id === "pin" && modePin === "creer") return $("pin2").focus();
+  $("pin-ok").click();
+}));
+$("pin-oubli").onclick = () => { if (confirm("Code oublié : le jeton enregistré sera effacé et tu devras le saisir à nouveau. Continuer ?")) oublier(); };
+
+const oublier = () => {
+  cfg = { owner: cfg.owner, repo: cfg.repo }; sauverCfg(); localStorage.removeItem(PIN_ESSAIS);
+  ["owner", "repo"].forEach(k => $(k).value = cfg[k] || ""); $("jeton").value = "";
+  $("espace").hidden = true; $("sec-pin").hidden = true; $("sec-connexion").hidden = false; statut("Jeton effacé de cet appareil.");
+};
 $("oublier").onclick = oublier;
 $("deconnecter").onclick = () => { if (confirm("Se déconnecter et effacer le jeton de cet appareil ?")) oublier(); };
+$("verrouiller").onclick = () => { cfg.jeton = null; location.reload(); };
 function ouvrirOnglet(nom) {
   if (!document.querySelector(`section[data-onglet="${nom}"]`)) nom = "equipes";
   document.querySelectorAll("section[data-onglet]").forEach(x => x.classList.toggle("actif", x.dataset.onglet === nom));
@@ -903,7 +1012,7 @@ function texteWhatsAppActu(n) {
   const corps = (n.texte || "")
     .replace(/\*\*([^*\n]+?)\*\*/g, "*$1*")                 // **gras** du site -> *gras* WhatsApp
     .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, "$1");
-  return [`📣 *${n.titre}*`, "", corps, "", `👉 À lire sur le site : ${urlSite()}#actu-${n.id}`].join("\n").replace(/\n{3,}/g, "\n\n");
+  return [`📣 *${n.titre}*`, "", corps, "", `👉 À lire sur le site : ${urlSite()}actu/${String(n.id).replace(/[^\w-]/g, "")}.html`].join("\n").replace(/\n{3,}/g, "\n\n");
 }
 async function partagerActu(n) {
   if (imagesEnAttente[n.id]) return statut("Enregistre d'abord les actus (la photo n'est pas encore en ligne).", "err", 5000);
@@ -1251,7 +1360,51 @@ $("enregistrer-gc").onclick = async () => {
   catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
 
-if (cfg.owner && cfg.repo && cfg.jeton) $("connecter").click();
+// ---------- Historique et restauration ----------
+const DONNEES = {
+  "data/news.json": { nom: "actus", quoi: "news", recharger: d => { news = d; afficherNews(); } },
+  "data/equipes.json": { nom: "équipes", quoi: "equipes", recharger: d => { equipes = d; afficherEquipes(); resetFormEq(); } },
+  "data/evenements.json": { nom: "événements", quoi: "evenements", recharger: d => { evenements = d; afficherEvenements(); resetFormEvt(); } },
+  "data/reglages.json": { nom: "réglages", quoi: "reglages", recharger: d => { reglages = d; afficherOccupation(); $("saison").value = reglages.saison || "auto"; $("gc-code").value = reglages.goatcounter || ""; majLienGC(); } },
+};
+const quandFr = iso => { const d = new Date(iso); return `${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`; };
+$("h-voir").onclick = async () => {
+  const f = $("h-fichier").value;
+  $("h-liste").innerHTML = `<p class="aide">Chargement…</p>`;
+  try {
+    const commits = await gh(`/commits?path=${encodeURIComponent(f)}&sha=main&per_page=12&t=${Date.now()}`);
+    $("h-liste").innerHTML = commits.length ? commits.map((c, i) => `
+      <div class="item"><div class="txt"><b>${esc(c.commit.message.split("\n")[0])}</b>
+        <small>${esc(quandFr(c.commit.author.date))}${i === 0 ? " · <span style='color:var(--vert);font-weight:700'>version actuelle</span>" : ""}</small></div>
+        <div class="btns">${i ? `<button class="second" data-h-sha="${esc(c.sha)}" data-h-quand="${esc(quandFr(c.commit.author.date))}">↩️ Restaurer cette version</button>` : ""}</div></div>`).join("")
+      : `<p class="aide">Aucune modification trouvée pour ce fichier.</p>`;
+  } catch (e) { $("h-liste").innerHTML = `<p class="aide">Historique indisponible : ${esc(e.message)}</p>`; }
+};
+$("h-fichier").addEventListener("change", () => $("h-liste").innerHTML = "");
+$("h-liste").addEventListener("click", async e => {
+  const b = e.target.closest("[data-h-sha]"); if (!b) return;
+  const f = $("h-fichier").value, info = DONNEES[f];
+  const enCours = $("modif-" + info.quoi)?.style.display === "inline";
+  if (!confirm(`Remettre les ${info.nom} tels qu'ils étaient (${b.dataset.hQuand}) ?${enCours ? "\n\n⚠️ Tes modifications non enregistrées sur les " + info.nom + " seront perdues." : ""}\n\nLes changements faits depuis restent récupérables ici.`)) return;
+  try {
+    statut("Restauration…", "", 0);
+    const [ancien, actuel] = await Promise.all([gh(`/contents/${f}?ref=${b.dataset.hSha}`), gh(`/contents/${f}?ref=main&t=${Date.now()}`)]);
+    const d = await gh(`/contents/${f}`, { method: "PUT", body: JSON.stringify({
+      message: `Restauration des ${info.nom} (version du ${b.dataset.hQuand})`, branch: "main", sha: actuel.sha, content: ancien.content.replace(/\n/g, "") }) });
+    sha[f] = d.content.sha;
+    info.recharger(JSON.parse(b64dec(ancien.content)));
+    modifie(info.quoi, false);
+    statut("Restauré ✔ En ligne sur le site dans 1 à 2 minutes.", "ok", 6000);
+    $("h-voir").click();
+  } catch (err) { statut("Échec de la restauration : " + err.message, "err", 6000); }
+});
+
+// Démarrage : coffre chiffré → demande du code ; ancien jeton en clair (avant cette version) → on le chiffre tout de suite
+if (cfg.owner && cfg.repo && cfg.coffre) afficherPin("ouvrir");
+else if (cfg.owner && cfg.repo && cfg.jeton) {
+  gh("").then(() => { statut("Nouveau : protège ton jeton par un code PIN.", "ok", 6000); afficherPin("creer"); })
+        .catch(e => statut("Connexion impossible : " + e.message, "err", 6000));
+}
 </script>
 </body>
 </html>

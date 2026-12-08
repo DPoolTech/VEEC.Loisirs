@@ -14,7 +14,11 @@ Site des équipes loisirs du Val d'Europe Esbly Coupvray Volley-Ball : actus (é
 | `data/reglages.json` | Réglages (occupation du gymnase) créés par l'admin |
 | `data/evenements.json` | Les événements loisirs (créé par l'admin) |
 | `data/resultats.json` | Généré automatiquement (ne pas modifier à la main) |
-| `scripts/maj-resultats.mjs` | Script qui lit les pages des poules FFVolley |
+| `scripts/maj-resultats.mjs` | Script qui lit les pages des poules FFVolley (avec garde-fou anti-données vides) |
+| `scripts/pages-partage.mjs` | Génère à chaque publication une page par actu (`actu/<id>.html`) pour un bel aperçu WhatsApp |
+| `fonts/` | Police Barlow Condensed hébergée sur le site (téléchargée une fois par le robot) |
+| `404.html` | Page « Ballon dehors ! » et redirection des liens d'actu tout juste créés |
+| `.github/workflows/menage.yml` | Ménage hebdomadaire des photos d'actus qui ne servent plus |
 | `.github/workflows/maj.yml` | Mise à jour automatique chaque soir (~23h45) et chaque matin (~7h15) + publication du site |
 | `img/bandeau.jpg`, `img/bandeau-800.jpg` | Le bandeau (grand écran / téléphone) |
 
@@ -36,7 +40,9 @@ La page `admin.html` enregistre les modifications directement dans le dépôt. I
 3. *Permissions* : **Contents : Read and write** et **Actions : Read and write**.
 4. Copier le jeton (`github_pat_…`) et le coller dans `admin.html` avec ton compte et le nom du dépôt.
 
-Le jeton reste uniquement dans le navigateur de l'appareil utilisé (bouton « Oublier ce jeton » pour l'effacer). Donne une date d'expiration au jeton et renouvelle-le quand GitHub te prévient.
+Juste après, l'admin te demande de **choisir un code PIN** (4 à 8 chiffres) : le jeton est chiffré avec ce code et n'est jamais enregistré en clair. Le code est demandé à chaque ouverture de l'admin ; 5 codes faux d'affilée effacent le jeton de l'appareil (il suffit alors de le ressaisir). « Code oublié ? » efface le jeton pour repartir de zéro. Bouton « 🔒 Verrouiller » dans Réglages → Connexion.
+
+Donne une date d'expiration au jeton et renouvelle-le quand GitHub te prévient.
 
 ## Ajouter une équipe
 
@@ -69,7 +75,13 @@ Onglet « Réglages » de `admin.html` : choisis le gymnase (nom FFVolley), le j
 
 ## Partager une actu
 
-Dans l'onglet « Actus » de `admin.html`, le bouton « WhatsApp » d'une actu prépare le message (titre, texte, lien direct vers l'actu sur le site). Sur téléphone, la photo de l'actu est jointe quand c'est possible.
+Dans l'onglet « Actus » de `admin.html`, le bouton « WhatsApp » d'une actu prépare le message (titre, texte, lien vers l'actu). Sur téléphone, la photo de l'actu est jointe quand c'est possible.
+
+Le lien pointe vers `actu/<id>.html` : une petite page générée à chaque publication, qui donne dans WhatsApp un aperçu avec le titre, le début du texte et la photo de l'actu, puis renvoie vers l'actu sur le site. Le lien du site lui-même affiche l'image `img/og.jpg`.
+
+## Historique et restauration
+
+Admin → Réglages → « Historique et restauration » : choisis Actus, Équipes, Événements ou Réglages, puis « Restaurer cette version » sur la modification voulue. La restauration crée une nouvelle version : elle peut elle-même être annulée.
 
 ## Événements loisirs
 
@@ -104,6 +116,12 @@ Dans l'agenda, « Adversaire » ouvre sa place au classement, sa forme sur 5 mat
 ## Alerte en cas de panne
 
 Si une équipe n'a pas pu être mise à jour, la dernière étape du workflow (« Signaler une panne ») échoue : le site est quand même publié, et GitHub t'envoie un e-mail. Réglage : GitHub → photo de profil → Settings → Notifications → System → Actions → coche « Email » et « Only notify for failed workflows ».
+
+## Garde-fou sur les résultats
+
+Si la page FFVolley d'une poule renvoie soudain beaucoup moins de données qu'avant (plus aucun match, nombre de matchs divisé par 2, scores disparus, classement vidé), le robot **garde les anciennes données** de l'équipe et t'envoie l'alerte par e-mail. Le motif s'affiche dans Admin → Réglages → État du site. Un changement de poule (nouveau lien) n'est jamais bloqué.
+
+Si la baisse est normale : onglet *Actions → Mise à jour des résultats et du site → Run workflow*, coche « Forcer », puis *Run workflow*.
 
 ## Si quelque chose ne va pas
 

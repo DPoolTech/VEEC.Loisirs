@@ -10,9 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://dpooltech.github.io/VEEC.Loisirs/">
-<meta property="og:image" content="https://dpooltech.github.io/VEEC.Loisirs/img/bandeau-800.jpg">
-<meta property="og:image:width" content="800">
-<meta property="og:image:height" content="269">
+<meta property="og:site_name" content="VEEC Volley Loisirs">
+<meta property="og:image" content="https://dpooltech.github.io/VEEC.Loisirs/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Val d'Europe Esbly Coupvray Volley-Ball Loisirs : actus, agenda, résultats">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="img/favicon.ico" sizes="any">
@@ -23,9 +25,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&display=swap">
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/polices.css">
 <style>
   :root {
     --bleu: #2f6bff; --bleu-fonce: #1a3fb0; --jaune: #f5c400; --rouge: #e0234e;
@@ -45,7 +46,9 @@
   nav .onglets { display: flex; max-width: 900px; margin: 0 auto; overflow-x: auto; }
   nav button { flex: 1; min-width: 88px; background: none; border: 0; color: #a9afc2; font-family: inherit; font-weight: 700; font-size: 15px; padding: 15px 10px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; letter-spacing: .01em; }
   nav button[aria-selected="true"] { color: #fff; border-bottom-color: var(--jaune); }
-  nav button:focus-visible, .puce:focus-visible, .tuile:focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
+  nav button:focus-visible, .puce:focus-visible, .tuile:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--jaune); outline-offset: 2px; }
+  .evitement { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--jaune); color: #111; font-weight: 700; padding: 10px 14px; border-radius: 10px; text-decoration: none; }
+  .evitement:focus { top: 8px; }
   main { max-width: 900px; margin: 0 auto; padding: 18px 14px 20px; }
   .barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
   .puce { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--texte); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
@@ -388,6 +391,7 @@
 </style>
 </head>
 <body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
 <header><a href="./"><img src="img/bandeau.jpg" srcset="img/bandeau-800.jpg 800w, img/bandeau.jpg 1600w" sizes="(max-width: 1100px) 100vw, 1100px" alt="Val d'Europe Esbly Coupvray Volley-Ball Loisirs" width="1600" height="538"></a></header>
 <nav id="nav"><div class="onglets" role="tablist">
   <a class="mini-logo" href="#" aria-label="Haut de page" tabindex="-1"><img src="img/icon-192.png" alt="" width="30" height="30"></a>
@@ -396,7 +400,7 @@
   <button role="tab" data-vue="resultats" aria-selected="false">Résultats</button>
   <button role="tab" data-vue="classement" aria-selected="false">Classement</button>
 </div></nav>
-<main>
+<main id="contenu" tabindex="-1">
   <div id="jour-match"></div>
   <div class="barre" id="barre"></div>
   <div id="contenu"><p class="vide">Chargement…</p></div>
@@ -416,6 +420,7 @@
 <div class="voile" id="voile" hidden><div class="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" id="fiche"></div></div>
 
 <script>
+const DOUX = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const ICO = {
   cal: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   cloche: '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
@@ -568,7 +573,7 @@ function vueActus() {
     <article class="carte news ${n.epingle ? "epinglee" : ""}" id="actu-${esc(n.id)}">
       <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}${estNouvelle(n) ? `<span class="nouveau">Nouveau</span>` : ""}<span title="${esc(n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "")}">${esc(dateRelative(n.publication || n.date))}</span></div>
       <h3>${esc(n.titre)}</h3>
-      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="${esc(n.alt || "")}" loading="lazy"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
+      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="${esc(n.alt || "")}" loading="lazy" onerror="this.closest('.photo').remove()"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
       ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
     </article>`;
   // l'accueil montre toujours toutes les équipes, quel que soit le filtre (« Mon équipe »)
@@ -759,7 +764,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#abonner")) { ouvrirAbonnement(); return; }
   const adv = e.target.closest("[data-adv]");
   if (adv) { e.preventDefault(); const [id, code] = adv.dataset.adv.split("|"); ouvrirAdversaire(id, code); return; }
-  if (e.target.closest(".mini-logo")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (e.target.closest(".mini-logo")) { e.preventDefault(); window.scrollTo({ top: 0, behavior: DOUX }); return; }
   const ics = e.target.closest("[data-ics]");
   if (ics) { e.preventDefault(); const [id, code] = ics.dataset.ics.split("|"); telechargerIcs(id, code); }
 });
@@ -988,6 +993,25 @@ function ouvrirAbonnement() {
   document.getElementById("voile").hidden = false;
 }
 const fermerFiche = () => { document.getElementById("voile").hidden = true; };
+// Accessibilité des fenêtres (fiche, visionneuse) : le focus entre dans la fenêtre à l'ouverture,
+// reste dedans avec Tab, et revient sur le bouton d'origine à la fermeture.
+(() => {
+  let retour = null;
+  const SELECT = 'button:not([disabled]), a[href], select, input, textarea, [tabindex]:not([tabindex="-1"])';
+  const suivre = el => new MutationObserver(() => {
+    if (!el.hidden) { retour = document.activeElement; setTimeout(() => (el.querySelector(SELECT) || el).focus({ preventScroll: true }), 30); }
+    else if (retour && document.contains(retour)) { retour.focus({ preventScroll: true }); retour = null; }
+  }).observe(el, { attributes: true, attributeFilter: ["hidden"] });
+  ["voile", "visionneuse"].forEach(id => suivre(document.getElementById(id)));
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const fen = ["visionneuse", "voile"].map(id => document.getElementById(id)).find(x => !x.hidden); if (!fen) return;
+    const els = [...fen.querySelectorAll(SELECT)].filter(x => x.offsetParent !== null); if (!els.length) return;
+    const [premier, dernier] = [els[0], els.at(-1)];
+    if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+    else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+  });
+})();
 document.getElementById("voile").addEventListener("click", async e => {
   if (e.target.id === "voile" || e.target.id === "fermer-fiche") return fermerFiche();
   const f = e.target.closest("[data-fav]"); if (f) return choisirEquipe(f.dataset.fav);
@@ -1003,7 +1027,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { fermerFich
 function allerActu(h) {
   if (!/^actu-/.test(h)) return;
   if (vue !== "actus") { vue = "actus"; afficher(); }
-  setTimeout(() => { const el = document.getElementById(h); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("cible"); setTimeout(() => el.classList.remove("cible"), 2600); } }, 250);
+  setTimeout(() => { const el = document.getElementById(h); if (el) { el.scrollIntoView({ behavior: DOUX, block: "start" }); el.classList.add("cible"); setTimeout(() => el.classList.remove("cible"), 2600); } }, 250);
 }
 window.addEventListener("hashchange", () => {
   const v = location.hash.slice(1);

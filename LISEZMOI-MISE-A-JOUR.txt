@@ -1,0 +1,19 @@
+MISE À JOUR « SÉCURITÉ, PARTAGE ET CONFORT » — VEEC Loisirs
+===========================================================
+
+1) Sur GitHub : Add file → Upload files, glisse TOUT le contenu de ce zip
+   (sauf le dossier .github), puis « Commit changes ».
+   Nouveaux dossiers/fichiers : fonts/, scripts/pages-partage.mjs, img/og.jpg, 404.html
+
+2) Fichiers .github (cachés sur ton ordinateur) : à faire directement sur GitHub
+   a. Ouvre .github/workflows/maj.yml → crayon ✏️ → remplace tout par le contenu
+      de .github/workflows/maj.yml de ce zip → Commit.
+   b. Add file → Create new file → nom : .github/workflows/menage.yml
+      → colle le contenu de .github/workflows/menage.yml de ce zip → Commit.
+
+3) Ouvre l'admin : saisis ton jeton une dernière fois si demandé, puis choisis
+   ton code PIN (6 chiffres conseillés). C'est tout !
+
+Vérifications (après 2 minutes) :
+- Le site s'affiche avec sa police habituelle (elle vient maintenant du site lui-même).
+- Colle le lien du site dans une conversation WhatsApp : une belle vignette apparaît.

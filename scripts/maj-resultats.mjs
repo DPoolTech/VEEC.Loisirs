@@ -235,6 +235,21 @@ function normaliser(s) {
   return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
 }
 
+// Garde-fou : si la page FFVolley change de forme ou renvoie une page à moitié vide, on refuse
+// d'écraser les bonnes données d'une équipe (même poule qu'avant) par des données qui « fondent » d'un coup.
+// Renvoie un message d'erreur si la baisse est suspecte, sinon null. Contournable avec FORCER=1.
+export function controleCoherence(ancienEq, nouveau) {
+  if (!ancienEq || ancienEq.url !== nouveau.url) return null; // nouvelle équipe ou nouvelle poule : rien à comparer
+  const avM = (ancienEq.matchs || []).length, apM = (nouveau.matchs || []).length;
+  const avJ = (ancienEq.matchs || []).filter((m) => m.joue).length, apJ = (nouveau.matchs || []).filter((m) => m.joue).length;
+  const avC = (ancienEq.classement || []).length, apC = (nouveau.classement || []).length;
+  if (avM >= 2 && apM === 0) return `plus aucun match trouvé (il y en avait ${avM})`;
+  if (avM >= 6 && apM < avM / 2) return `nombre de matchs tombé de ${avM} à ${apM}`;
+  if (avJ - apJ >= 2) return `${avJ - apJ} scores ont disparu (${avJ} matchs joués avant, ${apJ} maintenant)`;
+  if (avC >= 3 && apC < avC / 2) return `classement tombé de ${avC} à ${apC} équipes`;
+  return null;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(`--${n}`); return i === -1 ? null : args[i + 1]; };
@@ -270,7 +285,12 @@ async function main() {
       if (!mesMatchs.length) console.warn(`⚠ ${eq.nom} : aucun match trouvé pour "${eq.nomFFVB}" — vérifier le nom exact.`);
       // matchs joués de toute la poule (forme des adversaires sur le site), en version compacte
       const matchsPoule = matchs.filter((m) => m.joue && !m.exempt).map(({ code, date, domicile, exterieur, setsDom, setsExt }) => ({ code, date, domicile, exterieur, setsDom, setsExt }));
-      sortie.equipes[eq.id] = { url, classement, matchs: mesMatchs, matchsPoule, erreur: null };
+      const nouveau = { url, classement, matchs: mesMatchs, matchsPoule, erreur: null };
+      const suspect = controleCoherence(ancien.equipes?.[eq.id], nouveau);
+      if (suspect && process.env.FORCER !== "1" && process.env.FORCER !== "true")
+        throw new Error(`données suspectes, anciennes données conservées : ${suspect}. Si c'est normal, relancer le workflow en cochant « forcer ».`);
+      if (suspect) console.warn(`⚠ ${eq.nom} : ${suspect} — accepté (mode forcé).`);
+      sortie.equipes[eq.id] = nouveau;
       console.log(`✔ ${eq.nom} : ${classement.length} équipes au classement, ${mesMatchs.length} matchs`);
     } catch (e) {
       erreurs++;
