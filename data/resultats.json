@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-09T07:07:37.576Z",
+  "majLe": "2026-12-09T23:38:22.784Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -7,37 +7,29 @@
         {
           "rang": 1,
           "equipe": "MITRY 2",
-          "points": 9,
-          "joues": 3,
-          "gagnes": 3,
+          "points": 12,
+          "joues": 4,
+          "gagnes": 4,
           "perdus": 1
         },
         {
           "rang": 2,
           "equipe": "NOISIEL LUZARDINS",
-          "points": 6,
-          "joues": 2,
-          "gagnes": 2,
-          "perdus": 1
+          "points": 9,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 2
         },
         {
           "rang": 3,
           "equipe": "COULOMMIERS 2",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
           "perdus": 1
         },
         {
           "rang": 4,
-          "equipe": "VAL D'EUROPE 3",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
-        },
-        {
-          "rang": 5,
           "equipe": "VAL D'EUROPE 4",
           "points": 6,
           "joues": 3,
@@ -45,7 +37,7 @@
           "perdus": 1
         },
         {
-          "rang": 6,
+          "rang": 5,
           "equipe": "AN77 6 - QUINCY",
           "points": 6,
           "joues": 3,
@@ -53,12 +45,20 @@
           "perdus": 1
         },
         {
+          "rang": 6,
+          "equipe": "VAL D'EUROPE 3",
+          "points": 6,
+          "joues": 4,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
           "rang": 7,
           "equipe": "LA FERTE 3",
           "points": 3,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 1,
-          "perdus": 2
+          "perdus": 3
         },
         {
           "rang": 8,
@@ -80,9 +80,9 @@
           "rang": 10,
           "equipe": "MITRY 3",
           "points": 0,
-          "joues": 3,
-          "gagnes": 3,
-          "perdus": 3
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 4
         }
       ],
       "matchs": [
@@ -324,6 +324,30 @@
           "exterieur": "COULOMMIERS 5",
           "setsDom": 3,
           "setsExt": 2
+        },
+        {
+          "code": "L43017",
+          "date": "2026-12-09",
+          "domicile": "COULOMMIERS 2",
+          "exterieur": "MITRY 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43018",
+          "date": "2026-12-09",
+          "domicile": "NOISIEL LUZARDINS",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43020",
+          "date": "2026-12-09",
+          "domicile": "MITRY 2",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 3,
+          "setsExt": 1
         }
       ],
       "erreur": null
@@ -334,37 +358,29 @@
         {
           "rang": 1,
           "equipe": "MITRY 2",
-          "points": 9,
-          "joues": 3,
-          "gagnes": 3,
+          "points": 12,
+          "joues": 4,
+          "gagnes": 4,
           "perdus": 1
         },
         {
           "rang": 2,
           "equipe": "NOISIEL LUZARDINS",
-          "points": 6,
-          "joues": 2,
-          "gagnes": 2,
-          "perdus": 1
+          "points": 9,
+          "joues": 3,
+          "gagnes": 3,
+          "perdus": 2
         },
         {
           "rang": 3,
           "equipe": "COULOMMIERS 2",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
           "perdus": 1
         },
         {
           "rang": 4,
-          "equipe": "VAL D'EUROPE 3",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
-        },
-        {
-          "rang": 5,
           "equipe": "VAL D'EUROPE 4",
           "points": 6,
           "joues": 3,
@@ -372,7 +388,7 @@
           "perdus": 1
         },
         {
-          "rang": 6,
+          "rang": 5,
           "equipe": "AN77 6 - QUINCY",
           "points": 6,
           "joues": 3,
@@ -380,12 +396,20 @@
           "perdus": 1
         },
         {
+          "rang": 6,
+          "equipe": "VAL D'EUROPE 3",
+          "points": 6,
+          "joues": 4,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
           "rang": 7,
           "equipe": "LA FERTE 3",
           "points": 3,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 1,
-          "perdus": 2
+          "perdus": 3
         },
         {
           "rang": 8,
@@ -407,9 +431,9 @@
           "rang": 10,
           "equipe": "MITRY 3",
           "points": 0,
-          "joues": 3,
-          "gagnes": 3,
-          "perdus": 3
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 4
         }
       ],
       "matchs": [
@@ -459,11 +483,11 @@
           "heure": "20:30",
           "domicile": "NOISIEL LUZARDINS",
           "exterieur": "VAL D'EUROPE 3",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": "GYMNASE DU COSEC",
-          "joue": false
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:18, 25:21, 25:22",
+          "gymnase": null,
+          "joue": true
         },
         {
           "code": "L43024",
@@ -651,6 +675,30 @@
           "exterieur": "COULOMMIERS 5",
           "setsDom": 3,
           "setsExt": 2
+        },
+        {
+          "code": "L43017",
+          "date": "2026-12-09",
+          "domicile": "COULOMMIERS 2",
+          "exterieur": "MITRY 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43018",
+          "date": "2026-12-09",
+          "domicile": "NOISIEL LUZARDINS",
+          "exterieur": "VAL D'EUROPE 3",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L43020",
+          "date": "2026-12-09",
+          "domicile": "MITRY 2",
+          "exterieur": "LA FERTE 3",
+          "setsDom": 3,
+          "setsExt": 1
         }
       ],
       "erreur": null
@@ -678,25 +726,25 @@
           "rang": 3,
           "equipe": "VAL D'EUROPE 1",
           "points": 7,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 2,
-          "perdus": 1
+          "perdus": 2
         },
         {
           "rang": 4,
+          "equipe": "AN77 1 - QUINCY",
+          "points": 7,
+          "joues": 4,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
+          "rang": 5,
           "equipe": "LA FERTE 1",
           "points": 6,
           "joues": 3,
           "gagnes": 2,
           "perdus": 1
-        },
-        {
-          "rang": 5,
-          "equipe": "AN77 1 - QUINCY",
-          "points": 4,
-          "joues": 3,
-          "gagnes": 1,
-          "perdus": 2
         },
         {
           "rang": 6,
@@ -770,11 +818,11 @@
           "heure": "21:00",
           "domicile": "VAL D'EUROPE 1",
           "exterieur": "AN77 1 - QUINCY",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": "HALLE DES SPORTS",
-          "joue": false
+          "setsDom": 1,
+          "setsExt": 3,
+          "detail": "20:25, 25:22, 21:25, 12:25",
+          "gymnase": null,
+          "joue": true
         },
         {
           "code": "L41A019",
@@ -1005,6 +1053,14 @@
           "setsExt": 2
         },
         {
+          "code": "L41A014",
+          "date": "2026-12-09",
+          "domicile": "VAL D'EUROPE 1",
+          "exterieur": "AN77 1 - QUINCY",
+          "setsDom": 1,
+          "setsExt": 3
+        },
+        {
           "code": "L41A015",
           "date": "2026-12-08",
           "domicile": "AN77 4 - QUINCY",
@@ -1028,22 +1084,30 @@
       "classement": [
         {
           "rang": 1,
-          "equipe": "COULOMMIERS 3",
-          "points": 7,
+          "equipe": "AN77 5 - DAMMARTIN",
+          "points": 9,
           "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
+          "gagnes": 3,
+          "perdus": 3
         },
         {
           "rang": 2,
-          "equipe": "AN77 5 - DAMMARTIN",
-          "points": 6,
-          "joues": 2,
+          "equipe": "MITRY 1",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
+          "perdus": 1
+        },
+        {
+          "rang": 3,
+          "equipe": "COULOMMIERS 3",
+          "points": 7,
+          "joues": 4,
           "gagnes": 2,
           "perdus": 2
         },
         {
-          "rang": 3,
+          "rang": 4,
           "equipe": "OZOIR",
           "points": 6,
           "joues": 3,
@@ -1051,7 +1115,7 @@
           "perdus": 1
         },
         {
-          "rang": 4,
+          "rang": 5,
           "equipe": "VAL D'EUROPE 2",
           "points": 6,
           "joues": 3,
@@ -1059,20 +1123,12 @@
           "perdus": 1
         },
         {
-          "rang": 5,
+          "rang": 6,
           "equipe": "LA FERTE 4",
           "points": 6,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 2,
-          "perdus": 1
-        },
-        {
-          "rang": 6,
-          "equipe": "MITRY 1",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
+          "perdus": 2
         },
         {
           "rang": 7,
@@ -1086,21 +1142,21 @@
           "rang": 8,
           "equipe": "MEAUX 1",
           "points": 3,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 1,
-          "perdus": 2
+          "perdus": 3
         },
         {
           "rang": 9,
-          "equipe": "VAL D'EUROPE 5",
-          "points": 0,
-          "joues": 3,
-          "gagnes": 3,
+          "equipe": "COULOMMIERS 4",
+          "points": 3,
+          "joues": 4,
+          "gagnes": 1,
           "perdus": 3
         },
         {
           "rang": 10,
-          "equipe": "COULOMMIERS 4",
+          "equipe": "VAL D'EUROPE 5",
           "points": 0,
           "joues": 3,
           "gagnes": 3,
@@ -1338,6 +1394,30 @@
           "exterieur": "COULOMMIERS 3",
           "setsDom": 0,
           "setsExt": 3
+        },
+        {
+          "code": "L42016",
+          "date": "2026-12-09",
+          "domicile": "LA FERTE 4",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42017",
+          "date": "2026-12-09",
+          "domicile": "COULOMMIERS 3",
+          "exterieur": "AN77 5 - DAMMARTIN",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42020",
+          "date": "2026-12-09",
+          "domicile": "MITRY 1",
+          "exterieur": "MEAUX 1",
+          "setsDom": 3,
+          "setsExt": 1
         }
       ],
       "erreur": null
@@ -1347,22 +1427,30 @@
       "classement": [
         {
           "rang": 1,
-          "equipe": "COULOMMIERS 3",
-          "points": 7,
+          "equipe": "AN77 5 - DAMMARTIN",
+          "points": 9,
           "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
+          "gagnes": 3,
+          "perdus": 3
         },
         {
           "rang": 2,
-          "equipe": "AN77 5 - DAMMARTIN",
-          "points": 6,
-          "joues": 2,
+          "equipe": "MITRY 1",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
+          "perdus": 1
+        },
+        {
+          "rang": 3,
+          "equipe": "COULOMMIERS 3",
+          "points": 7,
+          "joues": 4,
           "gagnes": 2,
           "perdus": 2
         },
         {
-          "rang": 3,
+          "rang": 4,
           "equipe": "OZOIR",
           "points": 6,
           "joues": 3,
@@ -1370,7 +1458,7 @@
           "perdus": 1
         },
         {
-          "rang": 4,
+          "rang": 5,
           "equipe": "VAL D'EUROPE 2",
           "points": 6,
           "joues": 3,
@@ -1378,20 +1466,12 @@
           "perdus": 1
         },
         {
-          "rang": 5,
+          "rang": 6,
           "equipe": "LA FERTE 4",
           "points": 6,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 2,
-          "perdus": 1
-        },
-        {
-          "rang": 6,
-          "equipe": "MITRY 1",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
+          "perdus": 2
         },
         {
           "rang": 7,
@@ -1405,21 +1485,21 @@
           "rang": 8,
           "equipe": "MEAUX 1",
           "points": 3,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 1,
-          "perdus": 2
+          "perdus": 3
         },
         {
           "rang": 9,
-          "equipe": "VAL D'EUROPE 5",
-          "points": 0,
-          "joues": 3,
-          "gagnes": 3,
+          "equipe": "COULOMMIERS 4",
+          "points": 3,
+          "joues": 4,
+          "gagnes": 1,
           "perdus": 3
         },
         {
           "rang": 10,
-          "equipe": "COULOMMIERS 4",
+          "equipe": "VAL D'EUROPE 5",
           "points": 0,
           "joues": 3,
           "gagnes": 3,
@@ -1657,6 +1737,30 @@
           "exterieur": "COULOMMIERS 3",
           "setsDom": 0,
           "setsExt": 3
+        },
+        {
+          "code": "L42016",
+          "date": "2026-12-09",
+          "domicile": "LA FERTE 4",
+          "exterieur": "COULOMMIERS 4",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42017",
+          "date": "2026-12-09",
+          "domicile": "COULOMMIERS 3",
+          "exterieur": "AN77 5 - DAMMARTIN",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L42020",
+          "date": "2026-12-09",
+          "domicile": "MITRY 1",
+          "exterieur": "MEAUX 1",
+          "setsDom": 3,
+          "setsExt": 1
         }
       ],
       "erreur": null
