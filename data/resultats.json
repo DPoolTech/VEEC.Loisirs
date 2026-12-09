@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-06T21:23:25.620Z",
+  "majLe": "2026-12-09T07:07:37.576Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -62,19 +62,19 @@
         },
         {
           "rang": 8,
-          "equipe": "COULOMMIERS 5",
-          "points": 0,
+          "equipe": "MEAUX 2",
+          "points": 3,
           "joues": 3,
-          "gagnes": 3,
-          "perdus": 1
+          "gagnes": 1,
+          "perdus": 2
         },
         {
           "rang": 9,
-          "equipe": "MEAUX 2",
-          "points": 0,
-          "joues": 2,
-          "gagnes": 2,
-          "perdus": 2
+          "equipe": "COULOMMIERS 5",
+          "points": 1,
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 1
         },
         {
           "rang": 10,
@@ -316,6 +316,14 @@
           "exterieur": "COULOMMIERS 2",
           "setsDom": 0,
           "setsExt": 3
+        },
+        {
+          "code": "L43016",
+          "date": "2026-12-08",
+          "domicile": "MEAUX 2",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": 3,
+          "setsExt": 2
         }
       ],
       "erreur": null
@@ -381,19 +389,19 @@
         },
         {
           "rang": 8,
-          "equipe": "COULOMMIERS 5",
-          "points": 0,
+          "equipe": "MEAUX 2",
+          "points": 3,
           "joues": 3,
-          "gagnes": 3,
-          "perdus": 1
+          "gagnes": 1,
+          "perdus": 2
         },
         {
           "rang": 9,
-          "equipe": "MEAUX 2",
-          "points": 0,
-          "joues": 2,
-          "gagnes": 2,
-          "perdus": 2
+          "equipe": "COULOMMIERS 5",
+          "points": 1,
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 1
         },
         {
           "rang": 10,
@@ -635,6 +643,14 @@
           "exterieur": "COULOMMIERS 2",
           "setsDom": 0,
           "setsExt": 3
+        },
+        {
+          "code": "L43016",
+          "date": "2026-12-08",
+          "domicile": "MEAUX 2",
+          "exterieur": "COULOMMIERS 5",
+          "setsDom": 3,
+          "setsExt": 2
         }
       ],
       "erreur": null
@@ -645,23 +661,23 @@
         {
           "rang": 1,
           "equipe": "COULOMMIERS 1",
-          "points": 9,
-          "joues": 3,
-          "gagnes": 3,
-          "perdus": 2
+          "points": 12,
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 3
         },
         {
           "rang": 2,
-          "equipe": "VAL D'EUROPE 1",
-          "points": 7,
-          "joues": 3,
-          "gagnes": 2,
+          "equipe": "LA FERTE 2",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
           "perdus": 1
         },
         {
           "rang": 3,
-          "equipe": "LA FERTE 2",
-          "points": 6,
+          "equipe": "VAL D'EUROPE 1",
+          "points": 7,
           "joues": 3,
           "gagnes": 2,
           "perdus": 1
@@ -686,17 +702,17 @@
           "rang": 6,
           "equipe": "AN77 3 - QUINCY",
           "points": 3,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 1,
-          "perdus": 2
+          "perdus": 3
         },
         {
           "rang": 7,
           "equipe": "AN77 4 - QUINCY",
           "points": 3,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 1,
-          "perdus": 2
+          "perdus": 3
         },
         {
           "rang": 8,
@@ -987,6 +1003,22 @@
           "exterieur": "VAL D'EUROPE 1",
           "setsDom": 3,
           "setsExt": 2
+        },
+        {
+          "code": "L41A015",
+          "date": "2026-12-08",
+          "domicile": "AN77 4 - QUINCY",
+          "exterieur": "COULOMMIERS 1",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L41A016",
+          "date": "2026-12-08",
+          "domicile": "LA FERTE 2",
+          "exterieur": "AN77 3 - QUINCY",
+          "setsDom": 3,
+          "setsExt": 0
         }
       ],
       "erreur": null
@@ -1642,19 +1674,19 @@
         },
         {
           "rang": 2,
+          "equipe": "LAGNY 2",
+          "points": 8,
+          "joues": 4,
+          "gagnes": 2,
+          "perdus": 2
+        },
+        {
+          "rang": 3,
           "equipe": "CHAMPS SUR MARNE 1",
           "points": 6,
           "joues": 2,
           "gagnes": 2,
           "perdus": 1
-        },
-        {
-          "rang": 3,
-          "equipe": "LAGNY 2",
-          "points": 5,
-          "joues": 3,
-          "gagnes": 1,
-          "perdus": 2
         },
         {
           "rang": 4,
@@ -1666,15 +1698,15 @@
         },
         {
           "rang": 5,
-          "equipe": "LOGNES 3",
+          "equipe": "LA FERTE",
           "points": 3,
-          "joues": 2,
+          "joues": 3,
           "gagnes": 1,
-          "perdus": 1
+          "perdus": 2
         },
         {
           "rang": 6,
-          "equipe": "LA FERTE",
+          "equipe": "LOGNES 3",
           "points": 3,
           "joues": 3,
           "gagnes": 1,
@@ -1841,6 +1873,14 @@
           "exterieur": "CHAMPS SUR MARNE 1",
           "setsDom": 0,
           "setsExt": 3
+        },
+        {
+          "code": "L63016",
+          "date": "2026-12-08",
+          "domicile": "LAGNY 2",
+          "exterieur": "LOGNES 3",
+          "setsDom": 3,
+          "setsExt": 1
         }
       ],
       "erreur": null
