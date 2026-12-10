@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-09T23:38:22.784Z",
+  "majLe": "2026-12-10T22:35:11.419Z",
   "equipes": {
     "veec-4": {
       "url": "https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026/2027&codent=PTIDF77&poule=L43",
@@ -30,23 +30,23 @@
         },
         {
           "rang": 4,
-          "equipe": "VAL D'EUROPE 4",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
+          "equipe": "AN77 6 - QUINCY",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
           "perdus": 1
         },
         {
           "rang": 5,
-          "equipe": "AN77 6 - QUINCY",
+          "equipe": "VAL D'EUROPE 3",
           "points": 6,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 2,
-          "perdus": 1
+          "perdus": 2
         },
         {
           "rang": 6,
-          "equipe": "VAL D'EUROPE 3",
+          "equipe": "VAL D'EUROPE 4",
           "points": 6,
           "joues": 4,
           "gagnes": 2,
@@ -132,11 +132,11 @@
           "heure": "21:00",
           "domicile": "VAL D'EUROPE 4",
           "exterieur": "AN77 6 - QUINCY",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": "DAVID DOUILLET",
-          "joue": false
+          "setsDom": 0,
+          "setsExt": 3,
+          "detail": "14:25, 21:25, 23:25",
+          "gymnase": null,
+          "joue": true
         },
         {
           "code": "L43022",
@@ -342,6 +342,14 @@
           "setsExt": 0
         },
         {
+          "code": "L43019",
+          "date": "2026-12-10",
+          "domicile": "VAL D'EUROPE 4",
+          "exterieur": "AN77 6 - QUINCY",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
           "code": "L43020",
           "date": "2026-12-09",
           "domicile": "MITRY 2",
@@ -381,23 +389,23 @@
         },
         {
           "rang": 4,
-          "equipe": "VAL D'EUROPE 4",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
+          "equipe": "AN77 6 - QUINCY",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
           "perdus": 1
         },
         {
           "rang": 5,
-          "equipe": "AN77 6 - QUINCY",
+          "equipe": "VAL D'EUROPE 3",
           "points": 6,
-          "joues": 3,
+          "joues": 4,
           "gagnes": 2,
-          "perdus": 1
+          "perdus": 2
         },
         {
           "rang": 6,
-          "equipe": "VAL D'EUROPE 3",
+          "equipe": "VAL D'EUROPE 4",
           "points": 6,
           "joues": 4,
           "gagnes": 2,
@@ -691,6 +699,14 @@
           "exterieur": "VAL D'EUROPE 3",
           "setsDom": 3,
           "setsExt": 0
+        },
+        {
+          "code": "L43019",
+          "date": "2026-12-10",
+          "domicile": "VAL D'EUROPE 4",
+          "exterieur": "AN77 6 - QUINCY",
+          "setsDom": 0,
+          "setsExt": 3
         },
         {
           "code": "L43020",
@@ -1092,7 +1108,7 @@
         },
         {
           "rang": 2,
-          "equipe": "MITRY 1",
+          "equipe": "OZOIR",
           "points": 9,
           "joues": 4,
           "gagnes": 3,
@@ -1100,6 +1116,14 @@
         },
         {
           "rang": 3,
+          "equipe": "MITRY 1",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
+          "perdus": 1
+        },
+        {
+          "rang": 4,
           "equipe": "COULOMMIERS 3",
           "points": 7,
           "joues": 4,
@@ -1107,16 +1131,8 @@
           "perdus": 2
         },
         {
-          "rang": 4,
-          "equipe": "OZOIR",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
-        },
-        {
           "rang": 5,
-          "equipe": "VAL D'EUROPE 2",
+          "equipe": "TORCY",
           "points": 6,
           "joues": 3,
           "gagnes": 2,
@@ -1124,7 +1140,7 @@
         },
         {
           "rang": 6,
-          "equipe": "LA FERTE 4",
+          "equipe": "VAL D'EUROPE 2",
           "points": 6,
           "joues": 4,
           "gagnes": 2,
@@ -1132,11 +1148,11 @@
         },
         {
           "rang": 7,
-          "equipe": "TORCY",
-          "points": 3,
-          "joues": 2,
-          "gagnes": 1,
-          "perdus": 1
+          "equipe": "LA FERTE 4",
+          "points": 6,
+          "joues": 4,
+          "gagnes": 2,
+          "perdus": 2
         },
         {
           "rang": 8,
@@ -1158,9 +1174,9 @@
           "rang": 10,
           "equipe": "VAL D'EUROPE 5",
           "points": 0,
-          "joues": 3,
-          "gagnes": 3,
-          "perdus": 3
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 4
         }
       ],
       "matchs": [
@@ -1210,11 +1226,11 @@
           "heure": "21:00",
           "domicile": "TORCY",
           "exterieur": "VAL D'EUROPE 2",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": "JEAN MONNET",
-          "joue": false
+          "setsDom": 3,
+          "setsExt": 0,
+          "detail": "25:21, 25:22, 25:19",
+          "gymnase": null,
+          "joue": true
         },
         {
           "code": "L42024",
@@ -1412,6 +1428,22 @@
           "setsExt": 3
         },
         {
+          "code": "L42018",
+          "date": "2026-12-10",
+          "domicile": "TORCY",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42019",
+          "date": "2026-12-10",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "OZOIR",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
           "code": "L42020",
           "date": "2026-12-09",
           "domicile": "MITRY 1",
@@ -1435,7 +1467,7 @@
         },
         {
           "rang": 2,
-          "equipe": "MITRY 1",
+          "equipe": "OZOIR",
           "points": 9,
           "joues": 4,
           "gagnes": 3,
@@ -1443,6 +1475,14 @@
         },
         {
           "rang": 3,
+          "equipe": "MITRY 1",
+          "points": 9,
+          "joues": 4,
+          "gagnes": 3,
+          "perdus": 1
+        },
+        {
+          "rang": 4,
           "equipe": "COULOMMIERS 3",
           "points": 7,
           "joues": 4,
@@ -1450,16 +1490,8 @@
           "perdus": 2
         },
         {
-          "rang": 4,
-          "equipe": "OZOIR",
-          "points": 6,
-          "joues": 3,
-          "gagnes": 2,
-          "perdus": 1
-        },
-        {
           "rang": 5,
-          "equipe": "VAL D'EUROPE 2",
+          "equipe": "TORCY",
           "points": 6,
           "joues": 3,
           "gagnes": 2,
@@ -1467,7 +1499,7 @@
         },
         {
           "rang": 6,
-          "equipe": "LA FERTE 4",
+          "equipe": "VAL D'EUROPE 2",
           "points": 6,
           "joues": 4,
           "gagnes": 2,
@@ -1475,11 +1507,11 @@
         },
         {
           "rang": 7,
-          "equipe": "TORCY",
-          "points": 3,
-          "joues": 2,
-          "gagnes": 1,
-          "perdus": 1
+          "equipe": "LA FERTE 4",
+          "points": 6,
+          "joues": 4,
+          "gagnes": 2,
+          "perdus": 2
         },
         {
           "rang": 8,
@@ -1501,9 +1533,9 @@
           "rang": 10,
           "equipe": "VAL D'EUROPE 5",
           "points": 0,
-          "joues": 3,
-          "gagnes": 3,
-          "perdus": 3
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 4
         }
       ],
       "matchs": [
@@ -1553,11 +1585,11 @@
           "heure": "21:00",
           "domicile": "VAL D'EUROPE 5",
           "exterieur": "OZOIR",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": "DAVID DOUILLET",
-          "joue": false
+          "setsDom": 0,
+          "setsExt": 3,
+          "detail": "19:25, 9:25, 16:25",
+          "gymnase": null,
+          "joue": true
         },
         {
           "code": "L42022",
@@ -1755,6 +1787,22 @@
           "setsExt": 3
         },
         {
+          "code": "L42018",
+          "date": "2026-12-10",
+          "domicile": "TORCY",
+          "exterieur": "VAL D'EUROPE 2",
+          "setsDom": 3,
+          "setsExt": 0
+        },
+        {
+          "code": "L42019",
+          "date": "2026-12-10",
+          "domicile": "VAL D'EUROPE 5",
+          "exterieur": "OZOIR",
+          "setsDom": 0,
+          "setsExt": 3
+        },
+        {
           "code": "L42020",
           "date": "2026-12-09",
           "domicile": "MITRY 1",
@@ -1786,18 +1834,18 @@
         },
         {
           "rang": 3,
-          "equipe": "CHAMPS SUR MARNE 1",
-          "points": 6,
-          "joues": 2,
+          "equipe": "ALLIANCE NORD 77 - DAMMARTIN",
+          "points": 7,
+          "joues": 3,
           "gagnes": 2,
           "perdus": 1
         },
         {
           "rang": 4,
-          "equipe": "ALLIANCE NORD 77 - DAMMARTIN",
-          "points": 4,
+          "equipe": "CHAMPS SUR MARNE 1",
+          "points": 6,
           "joues": 2,
-          "gagnes": 1,
+          "gagnes": 2,
           "perdus": 1
         },
         {
@@ -1819,10 +1867,10 @@
         {
           "rang": 7,
           "equipe": "VAL D'EUROPE ESBLY COUPVRAY",
-          "points": 0,
-          "joues": 3,
-          "gagnes": 3,
-          "perdus": 2
+          "points": 1,
+          "joues": 4,
+          "gagnes": 4,
+          "perdus": 1
         }
       ],
       "matchs": [
@@ -1872,11 +1920,11 @@
           "heure": "21:00",
           "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
           "exterieur": "ALLIANCE NORD 77 - DAMMARTIN",
-          "setsDom": null,
-          "setsExt": null,
-          "detail": null,
-          "gymnase": "DAVID DOUILLET",
-          "joue": false
+          "setsDom": 2,
+          "setsExt": 3,
+          "detail": "14:25, 25:21, 19:25, 25:21, 8:15",
+          "gymnase": "COLAS MARIUS",
+          "joue": true
         },
         {
           "code": "L63018",
@@ -1976,6 +2024,14 @@
           "domicile": "LA FERTE",
           "exterieur": "CHAMPS SUR MARNE 1",
           "setsDom": 0,
+          "setsExt": 3
+        },
+        {
+          "code": "L63015",
+          "date": "2026-12-10",
+          "domicile": "VAL D'EUROPE ESBLY COUPVRAY",
+          "exterieur": "ALLIANCE NORD 77 - DAMMARTIN",
+          "setsDom": 2,
           "setsExt": 3
         },
         {
