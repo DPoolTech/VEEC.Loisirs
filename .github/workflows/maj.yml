@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+      url: ${{ steps.deploiement.outputs.page_url || steps.deploiement2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
 
@@ -78,7 +78,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+      # La publication échoue parfois chez GitHub (« No artifacts named github-pages ») : on réessaie une fois.
       - id: deploiement
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Petite pause avant un deuxième essai
+        if: steps.deploiement.outcome == 'failure'
+        run: sleep 60
+      - id: deploiement2
+        if: steps.deploiement.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # Échoue volontairement si une équipe n'a pas pu être mise à jour (ou si le garde-fou s'est déclenché) :
