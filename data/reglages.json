@@ -8,11 +8,6 @@
     "sansNom": true,
     "fermetures": [
       {
-        "du": "2026-12-17",
-        "au": "",
-        "motif": "🎄🏐 *LE GRAND MIX DE NOËL* 🏐🎄"
-      },
-      {
         "du": "2026-12-24",
         "au": "",
         "motif": ""
@@ -21,6 +16,13 @@
         "du": "2026-12-31",
         "au": "",
         "motif": ""
+      }
+    ],
+    "reservations": [
+      {
+        "date": "2026-12-17",
+        "terrains": 0,
+        "motif": "🎄🏐 *LE GRAND MIX DE NOËL* 🏐🎄"
       }
     ]
   },
