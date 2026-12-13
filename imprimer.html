@@ -103,7 +103,7 @@
       <h1><span class="pastille" style="background:${esc(eq.couleur || "#2f6bff")}"></span>${esc(eq.nom)}${eq.surnom ? ` <em>${esc(eq.surnom)}</em>` : ""}</h1>
       <div class="sous">${[eq.competition, eq.capitaine ? `Capitaine : ${eq.capitaine}` : "", c ? `Classement : ${c.rang}${c.rang === 1 ? "er" : "e"}, ${c.points} pts` : ""].filter(Boolean).map(esc).join(" · ")}</div>
       <table><thead><tr><th>Date</th><th>Heure</th><th></th><th>Adversaire</th><th>Gymnase</th><th>Score</th></tr></thead><tbody>${corps}</tbody></table>
-      <div class="pied"><span>Saison ${esc(eq.saison || "")} · mis à jour le ${esc(new Date(D.resultats.majLe || Date.now()).toLocaleDateString("fr-FR"))}</span><span>${esc(location.host + location.pathname.replace(/[^/]*$/, ""))}</span></div>
+      <div class="pied"><span>Saison ${esc(eq.saison || "")} · mis à jour le ${esc(new Date(D.resultats.majLe || Date.now()).toLocaleDateString("fr-FR"))}</span><span>tiny.cc/veecloisirs</span></div>
     </section>`;
   }
   function rendre() {

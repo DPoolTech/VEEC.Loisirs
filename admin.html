@@ -955,10 +955,9 @@ async function dessinerVisuel(resultats, type) {
   if (!lignes.length) { y += 110; c.fillStyle = "#9aa1b5"; c.font = `500 30px ${POLICE}`; c.fillText(estRes ? "Aucun match joué sur cette période." : "Aucun match ni événement sur cette période.", P, y); }
 
   // pied
-  const url = location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
   const yb = cv.height - 70;
   c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.textAlign = "center"; c.fillText("Résultats, agenda et classements", W / 2, yb - 34);
-  c.fillStyle = "#f5c400"; c.font = `800 28px ${POLICE}`; c.fillText(url.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, yb + 2); c.textAlign = "left";
+  c.fillStyle = "#f5c400"; c.font = `800 28px ${POLICE}`; c.fillText(LIEN_COURT_AFFICHE, W / 2, yb + 2); c.textAlign = "left";
   c.fillStyle = "#1a3fb0"; c.fillRect(0, cv.height - 10, W, 10); c.fillStyle = "#f5c400"; c.fillRect(W * .3, cv.height - 10, W * .4, 10);
   return cv;
 }
@@ -1079,6 +1078,9 @@ $("enregistrer-evenements").onclick = async () => {
 };
 
 // ---------- Partager une actu sur WhatsApp ----------
+// Lien court à afficher dans les messages et les visuels partagés
+const LIEN_COURT = "https://tiny.cc/veecloisirs";
+const LIEN_COURT_AFFICHE = LIEN_COURT.replace(/^https?:\/\//, "");
 const urlSite = () => location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
 // Message WhatsApp propre : mise en forme WhatsApp (*gras*, _italique_, ~barré~), sans balises du site,
 // emojis intacts (texte normalisé, aucun caractère cassé)
@@ -1089,7 +1091,7 @@ function texteWhatsAppActu(n) {
     .replace(/\*\*([^*\n]+?)\*\*/g, "*$1*")                 // **gras** du site -> *gras* WhatsApp
     .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, "$1")
     .replace(/[ \t]+$/gm, "").trim();
-  const lien = `${urlSite()}actu/${String(n.id).replace(/[^\w-]/g, "")}.html`;
+  const lien = LIEN_COURT;
   return [`📣 *${titre}*`, corps, `👉 ${lien}`].filter(Boolean).join("\n\n").replace(/\n{3,}/g, "\n\n");
 }
 async function copierActu(n) {
@@ -1362,7 +1364,7 @@ async function dessinerTerrains(res) {
   }
   const yb = cv.height - 70;
   c.fillStyle = "#9aa1b5"; c.font = `500 24px ${POLICE}`; c.textAlign = "center"; c.fillText("Résultats, agenda et classements", W / 2, yb - 34);
-  c.fillStyle = "#f5c400"; c.font = `800 28px ${POLICE}`; c.fillText(urlSite().replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, yb + 2); c.textAlign = "left";
+  c.fillStyle = "#f5c400"; c.font = `800 28px ${POLICE}`; c.fillText(LIEN_COURT_AFFICHE, W / 2, yb + 2); c.textAlign = "left";
   c.fillStyle = "#1a3fb0"; c.fillRect(0, cv.height - 10, W, 10); c.fillStyle = "#f5c400"; c.fillRect(W * .3, cv.height - 10, W * .4, 10);
   return cv;
 }
