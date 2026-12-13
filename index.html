@@ -485,7 +485,6 @@ async function init() {
   afficher();
   allerActu(location.hash.slice(1));
   toucheDeSaison();
-  chargerStats();
   setTimeout(astucePremiereVisite, 1500);
 }
 
@@ -769,7 +768,7 @@ function telechargerIcs(idEq, code) {
 // ---------- événements ----------
 document.addEventListener("click", e => {
   const onglet = e.target.closest("nav button");
-  if (onglet) { vue = onglet.dataset.vue; history.replaceState(null, "", "#" + vue); afficher(); window.scrollTo({ top: 0 }); compterVue(); return; }
+  if (onglet) { vue = onglet.dataset.vue; history.replaceState(null, "", "#" + vue); afficher(); window.scrollTo({ top: 0 }); return; }
   const t = e.target.closest(".tuile");
   if (t) { filtre = t.dataset.equipe; vue = "agenda"; history.replaceState(null, "", "#agenda"); afficher(); window.scrollTo({ top: 0 }); return; }
   const puce = e.target.closest(".puce");
@@ -965,16 +964,6 @@ document.addEventListener("click", async e => {
   if (a === "installer" && invitationInstall) { invitationInstall.prompt(); invitationInstall = null; fermerFiche(); }
 });
 
-// ---------- Statistiques de visite (GoatCounter, sans cookie) ----------
-function chargerStats() {
-  const code = String(D.reglages?.goatcounter || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
-  if (!code) return;
-  window.goatcounter = { path: p => location.pathname + (location.hash || "#actus") };
-  const sc = document.createElement("script"); sc.async = true; sc.src = "https://gc.zgo.at/count.js";
-  sc.dataset.goatcounter = `https://${code}.goatcounter.com/count`;
-  document.head.appendChild(sc);
-}
-function compterVue() { try { window.goatcounter?.count?.({ path: location.pathname + "#" + vue, title: vue }); } catch {} }
 
 // ---------- Mon équipe ----------
 function ouvrirChoixEquipe() {

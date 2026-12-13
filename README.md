@@ -111,10 +111,9 @@ Dans l'agenda, « Adversaire » ouvre sa place au classement, sa forme sur 5 mat
 - **Touche de saison** (Réglages) : neige en décembre, confettis en juin, ou au choix.
 - **État du site** (Réglages) : dernière mise à jour, équipes en erreur, expiration du jeton GitHub avec alerte un mois avant.
 
-## Aide, statistiques et impression
+## Aide et impression
 
 - **Mode d'emploi** : bouton « ? » en bas du site (et astuce à la première visite) : choisir son équipe, s'abonner au calendrier, ajouter le site à l'écran d'accueil.
-- **Statistiques de visite** : crée un compte gratuit sur goatcounter.com et indique ton code dans Réglages. Sans cookie, l'admin n'est jamais comptée.
 - **Calendrier à imprimer** : `imprimer.html` (lien « Imprimer » dans l'Agenda et dans l'onglet Partage de l'admin) ; une équipe par page A4, ou PDF via « Imprimer ».
 
 ## Rappels de publication

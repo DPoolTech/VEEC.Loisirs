@@ -47,6 +47,18 @@
   .off { opacity: .5; }
   .pastille { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
   .nu { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--trait); padding: 0; cursor: pointer; }
+  .reglages { background: transparent; border: 0; padding: 0; }
+  .sommaire { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .sommaire a { text-decoration: none; color: #1b1e2b; background: #fff; border: 1.5px solid var(--trait); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+  .sommaire a:hover { border-color: var(--bleu); color: var(--bleu); }
+  .bloc-reglage { background: #fff; border: 1px solid var(--trait); border-top: 5px solid var(--accent, var(--bleu)); border-radius: 14px; padding: 16px; margin-top: 14px; scroll-margin-top: 70px; }
+  .titre-bloc { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 19px; color: #1b1e2b; margin: 0 0 6px; }
+  .titre-bloc .ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--accent, var(--bleu)) 16%, #fff); font-size: 18px; }
+  .bloc-reglage .intro { margin-top: 0; }
+  .sous-bloc { background: #f7f8fc; border: 1px solid var(--trait); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+  .sous-bloc.resa { background: #fffbea; border-color: #f3e3a0; }
+  .sous-bloc h3 { font-size: 15px; margin: 0 0 6px; color: #1b1e2b; }
+  .sous-bloc > .aide:first-of-type { margin-top: 0 !important; }
   #statut { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #1b1e2b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; max-width: 92%; z-index: 9; }
   #statut.ok { background: var(--vert); } #statut.err { background: var(--rouge); }
   .modif { color: var(--rouge); font-size: 13px; font-weight: 600; margin-left: 8px; display: none; }
@@ -275,32 +287,26 @@
   <div class="actions"><a href="imprimer.html" target="_blank" rel="noopener" class="lien-btn"><button type="button" class="second">🖨️ Calendrier à imprimer (une équipe par page)</button></a></div>
 </section>
 
-<section data-onglet="reglages">
-  <h2>État du site</h2>
+<section data-onglet="reglages" class="reglages">
+  <nav class="sommaire" aria-label="Sections des réglages">
+    <a href="#r-etat">🩺 État</a><a href="#r-gymnase">🏟️ Gymnase</a><a href="#r-apparence">🎨 Apparence</a><a href="#r-historique">↩️ Historique</a><a href="#r-connexion">🔐 Connexion</a>
+  </nav>
+
+  <div class="bloc-reglage" id="r-etat" style="--accent:#1e8e4e">
+    <h2 class="titre-bloc"><span class="ic">🩺</span>État du site et résultats</h2>
   <div id="etat-site" class="etat-site"><p class="intro">Chargement…</p></div>
   <label for="jeton-exp" style="margin-top:12px">Date d'expiration de ton jeton GitHub</label>
   <input id="jeton-exp" type="date" style="max-width:220px">
   <div class="aide">Elle s'affiche sur GitHub dans la liste de tes jetons (Settings → Developer settings → Fine-grained tokens). L'admin te prévient un mois avant.</div>
-
-  <h2 style="margin-top:22px">Touche de saison</h2>
-  <p class="intro">Une petite animation discrète sur le site public (désactivée automatiquement pour les visiteurs qui limitent les animations).</p>
-  <select id="saison" style="width:100%;max-width:360px;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
-    <option value="auto">Automatique : neige en décembre, confettis en juin</option>
-    <option value="neige">Neige ❄️ (toujours)</option>
-    <option value="confettis">Confettis 🎉 (à l'ouverture du site)</option>
-    <option value="aucune">Aucune</option>
-  </select>
-  <div class="actions"><button id="enregistrer-saison">💾 Enregistrer</button></div>
-
-  <h2 style="margin-top:22px">Statistiques de visite</h2>
-  <p class="intro">Avec <a href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">GoatCounter</a> (gratuit, sans cookie, pas de bandeau RGPD) : crée un compte, choisis un code (par exemple <i>veec-loisirs</i>) et indique-le ici. Les pages de l'admin ne sont jamais comptées.</p>
-  <div class="grille" style="align-items:end">
-    <div><label for="gc-code">Code GoatCounter</label><input id="gc-code" type="text" placeholder="veec-loisirs" autocapitalize="off"></div>
-    <div><a id="gc-lien" href="#" target="_blank" rel="noopener" style="display:none;font-size:14px;margin-bottom:10px">📊 Voir les statistiques</a></div>
+    <div class="sous-bloc">
+      <h3>🔄 Résultats FFVolley</h3>
+  <p class="intro">Les résultats se mettent à jour tout seuls vers 23h45 et 7h15. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
+  <div class="actions"><button id="maj">🔄 Mettre à jour les résultats maintenant</button></div>
+    </div>
   </div>
-  <div class="actions"><button id="enregistrer-gc">💾 Enregistrer</button></div>
 
-  <h2 style="margin-top:22px">Occupation d'un gymnase <span class="modif" id="modif-reglages">● non enregistré</span></h2>
+  <div class="bloc-reglage" id="r-gymnase" style="--accent:#f5c400">
+    <h2 class="titre-bloc"><span class="ic">🏟️</span>Occupation du gymnase <span class="modif" id="modif-reglages">● non enregistré</span></h2>
   <p class="intro">Affiche sur le site le nombre de terrains libres selon nos matchs, par exemple au gymnase de Coupvray le jeudi.</p>
   <label class="case"><input id="o-actif" type="checkbox"> Activer le suivi des terrains</label>
   <div id="o-champs">
@@ -314,7 +320,8 @@
       <div><label for="o-terrains">Nombre de terrains</label><input id="o-terrains" type="number" min="1" max="10" value="3" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px"></div>
     </div>
     <label class="case"><input id="o-sansnom" type="checkbox"> Compter aussi nos matchs à domicile ce jour-là quand la FFVolley ne précise pas le gymnase</label>
-    <label style="margin-top:14px">Fermetures du gymnase</label>
+    <div class="sous-bloc">
+      <h3>🚫 Fermetures du gymnase</h3>
     <div class="aide" style="margin:-2px 0 6px">Vacances scolaires, événement de la mairie… Les jours concernés s'afficheront « Fermé » sur le site et sur l'image.</div>
     <div id="liste-fermetures"></div>
     <div class="grille" style="align-items:end">
@@ -323,7 +330,9 @@
     </div>
     <label for="f-motif">Motif (facultatif)</label><input id="f-motif" type="text" placeholder="ex. Vacances de Noël">
     <div class="actions" style="margin-top:8px"><button type="button" class="second" id="ajouter-fermeture">➕ Ajouter la fermeture</button></div>
-    <label style="margin-top:14px">Créneaux réservés pour un événement du club</label>
+    </div>
+    <div class="sous-bloc resa">
+      <h3>⭐ Créneaux réservés pour un événement du club</h3>
     <div class="aide" style="margin:-2px 0 6px">Entraînement mix, tournoi interne… Les terrains réservés s'affichent en jaune sur le site et sur l'image, avec le motif bien visible.</div>
     <div id="liste-resas"></div>
     <div class="grille" style="align-items:end">
@@ -332,25 +341,43 @@
     </div>
     <label for="r2-motif">Motif</label><input id="r2-motif" type="text" placeholder="ex. Le grand mix de Noël">
     <div class="actions" style="margin-top:8px"><button type="button" class="second" id="ajouter-resa">⭐ Réserver le créneau</button></div>
+    </div>
     <div id="o-apercu" class="aide" style="margin-top:8px"></div>
   </div>
   <div class="actions"><button id="enregistrer-reglages">💾 Enregistrer</button></div>
+  </div>
 
-  <h2 style="margin-top:22px">Résultats</h2>
-  <p class="intro">Les résultats se mettent à jour tout seuls vers 23h45 et 7h15. Tu peux aussi lancer une mise à jour tout de suite (le site est à jour 1 à 2 minutes après).</p>
-  <div class="actions"><button id="maj">🔄 Mettre à jour les résultats maintenant</button></div>
-  <h2 style="margin-top:22px">Historique et restauration</h2>
+  <div class="bloc-reglage" id="r-apparence" style="--accent:#7b4fd6">
+    <h2 class="titre-bloc"><span class="ic">🎨</span>Apparence</h2>
+    <div class="sous-bloc">
+      <h3>❄️ Touche de saison</h3>
+  <p class="intro">Une petite animation discrète sur le site public (désactivée automatiquement pour les visiteurs qui limitent les animations).</p>
+  <select id="saison" style="width:100%;max-width:360px;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
+    <option value="auto">Automatique : neige en décembre, confettis en juin</option>
+    <option value="neige">Neige ❄️ (toujours)</option>
+    <option value="confettis">Confettis 🎉 (à l'ouverture du site)</option>
+    <option value="aucune">Aucune</option>
+  </select>
+  <div class="actions"><button id="enregistrer-saison">💾 Enregistrer</button></div>
+    </div>
+  </div>
+
+  <div class="bloc-reglage" id="r-historique" style="--accent:#1f3f99">
+    <h2 class="titre-bloc"><span class="ic">↩️</span>Historique et restauration</h2>
   <p class="intro">Une fausse manip ? Choisis ce que tu veux récupérer, puis restaure une version précédente. Rien n'est jamais perdu : restaurer crée simplement une nouvelle version (que tu peux elle-même annuler).</p>
   <div class="grille" style="align-items:end">
     <div><label for="h-fichier">Données</label><select id="h-fichier" style="width:100%;padding:10px 11px;border:1.5px solid var(--trait);border-radius:9px;font:inherit;font-size:15px;background:#fff">
-      <option value="data/news.json">📰 Actus</option><option value="data/equipes.json">👥 Équipes</option><option value="data/evenements.json">📅 Événements</option><option value="data/reglages.json">⚙️ Réglages (gymnase, saison, stats)</option></select></div>
+      <option value="data/news.json">📰 Actus</option><option value="data/equipes.json">👥 Équipes</option><option value="data/evenements.json">📅 Événements</option><option value="data/reglages.json">⚙️ Réglages (gymnase, saison)</option></select></div>
     <div><button class="second" id="h-voir" style="margin-bottom:2px">🕘 Voir les dernières modifications</button></div>
   </div>
   <div id="h-liste" class="hist"></div>
+  </div>
 
-  <h2 style="margin-top:22px">Connexion</h2>
+  <div class="bloc-reglage" id="r-connexion" style="--accent:#c4204a">
+    <h2 class="titre-bloc"><span class="ic">🔐</span>Connexion et sécurité</h2>
   <p class="intro" id="info-connexion"></p>
   <div class="actions"><a href="./" class="lien-btn"><button type="button" class="second">← Voir le site</button></a><button class="second" id="verrouiller">🔒 Verrouiller</button><button class="danger" id="deconnecter">Se déconnecter et oublier le jeton</button></div>
+  </div>
 </section>
 </div>
 </main>
@@ -605,6 +632,7 @@ function afficherNews() {
       <div class="btns">
         <button class="second" data-n-epingle="${i}" title="Épingler / désépingler">${n.epingle ? "Désépingler" : "📌"}</button>
         <button class="second" data-n-wa="${i}" title="Partager sur WhatsApp" style="background:#25d366;color:#04260f">WhatsApp</button>
+        <button class="second" data-n-copie="${i}" title="Copier le message prêt pour WhatsApp">📋 Copier</button>
         <button class="second" data-n-edit="${i}">Modifier</button>
         <button class="danger" data-n-suppr="${i}">✕</button>
       </div>
@@ -659,6 +687,7 @@ $("annuler-news").onclick = () => { resetFormNews(); $("form-news").open = false
 $("liste-news").onclick = e => {
   const d = e.target.dataset;
   if (d.nWa !== undefined) { partagerActu(news[d.nWa]); return; }
+  if (d.nCopie !== undefined) { copierActu(news[d.nCopie]); return; }
   if (d.nEpingle !== undefined) { news[d.nEpingle].epingle = !news[d.nEpingle].epingle; afficherNews(); modifie("news"); }
   if (d.nSuppr !== undefined && confirm("Supprimer cette actu ?")) { delete imagesEnAttente[news[d.nSuppr].id]; news.splice(d.nSuppr, 1); afficherNews(); modifie("news"); }
   if (d.nEdit !== undefined) {
@@ -1051,25 +1080,48 @@ $("enregistrer-evenements").onclick = async () => {
 
 // ---------- Partager une actu sur WhatsApp ----------
 const urlSite = () => location.protocol.startsWith("http") ? location.origin + location.pathname.replace(/[^/]*$/, "") : `https://${cfg.owner.toLowerCase()}.github.io/${cfg.repo}/`;
+// Message WhatsApp propre : mise en forme WhatsApp (*gras*, _italique_, ~barré~), sans balises du site,
+// emojis intacts (texte normalisé, aucun caractère cassé)
+const propre = t => { t = String(t || "").replace(/\r\n?/g, "\n").normalize("NFC"); return t.toWellFormed ? t.toWellFormed() : t; };
 function texteWhatsAppActu(n) {
-  const corps = (n.texte || "")
+  const titre = propre(n.titre).replace(/[*_~]/g, "").trim();
+  const corps = propre(n.texte)
     .replace(/\*\*([^*\n]+?)\*\*/g, "*$1*")                 // **gras** du site -> *gras* WhatsApp
-    .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, "$1");
-  return [`📣 *${n.titre}*`, "", corps, "", `👉 À lire sur le site : ${urlSite()}actu/${String(n.id).replace(/[^\w-]/g, "")}.html`].join("\n").replace(/\n{3,}/g, "\n\n");
+    .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, "$1")
+    .replace(/[ \t]+$/gm, "").trim();
+  const lien = `${urlSite()}actu/${String(n.id).replace(/[^\w-]/g, "")}.html`;
+  return [`📣 *${titre}*`, corps, `👉 ${lien}`].filter(Boolean).join("\n\n").replace(/\n{3,}/g, "\n\n");
+}
+async function copierActu(n) {
+  const texte = texteWhatsAppActu(n);
+  try { await navigator.clipboard.writeText(texte); statut("Message copié ✔ Colle-le dans WhatsApp.", "ok", 4000); }
+  catch { prompt("Copie ce message :", texte); }
 }
 async function partagerActu(n) {
   if (imagesEnAttente[n.id]) return statut("Enregistre d'abord les actus (la photo n'est pas encore en ligne).", "err", 5000);
   const texte = texteWhatsAppActu(n);
-  // Sur téléphone : partage avec la photo si possible
-  if (n.image && navigator.canShare) {
+  // Sur téléphone : partage natif (avec la photo si possible) — les emojis passent sans problème
+  if (navigator.share) {
     try {
-      const blob = await (await fetch(n.image, { cache: "no-store" })).blob();
-      const f = new File([blob], n.image.split("/").pop() || "actu.jpg", { type: blob.type || "image/jpeg" });
-      if (navigator.canShare({ files: [f], text: texte })) { await navigator.share({ files: [f], text: texte }); return; }
+      if (n.image && navigator.canShare) {
+        const blob = await (await fetch(n.image, { cache: "no-store" })).blob();
+        const f = new File([blob], n.image.split("/").pop() || "actu.jpg", { type: blob.type || "image/jpeg" });
+        if (navigator.canShare({ files: [f], text: texte })) { await navigator.share({ files: [f], text: texte }); return; }
+      }
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ text: texte }); return; }
     } catch (e) { if (e.name === "AbortError") return; }
   }
-  window.open("https://wa.me/?text=" + encodeURIComponent(texte), "_blank");
+  // Sur ordinateur : api.whatsapp.com garde les emojis (le lien court wa.me les transforme en « ? »).
+  // Le message est aussi copié, au cas où.
+  try { await navigator.clipboard.writeText(texte); } catch {}
+  window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(texte), "_blank");
+  statut("Message aussi copié : en cas de souci, colle-le directement dans WhatsApp.", "ok", 5000);
 }
+
+document.querySelector(".sommaire")?.addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#r-']"); if (!a) return;
+  e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 // ---------- Réglages : occupation d'un gymnase ----------
 let reglages = {};
@@ -1436,21 +1488,10 @@ async function initEtatSite() {
   $("jeton-exp").value = expirationJeton || "";
   afficherAlerteJeton(); afficherEtatSite();
   $("saison").value = reglages.saison || "auto";
-  $("gc-code").value = reglages.goatcounter || ""; majLienGC();
 }
 $("enregistrer-saison").onclick = async () => {
   try { statut("Enregistrement…", "", 0); reglages = { ...reglages, saison: $("saison").value };
         await ecrireJson("data/reglages.json", reglages, "Touche de saison"); statut("Enregistré ✔ En ligne dans 1 à 2 minutes.", "ok", 6000); }
-  catch (e) { statut("Échec : " + e.message, "err", 6000); }
-};
-
-// ---------- Statistiques de visite ----------
-const codeGC = () => $("gc-code").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "");
-function majLienGC() { const c = codeGC(); $("gc-lien").style.display = c ? "inline" : "none"; $("gc-lien").href = c ? `https://${c}.goatcounter.com` : "#"; }
-$("gc-code").addEventListener("input", majLienGC);
-$("enregistrer-gc").onclick = async () => {
-  try { statut("Enregistrement…", "", 0); reglages = { ...reglages, goatcounter: codeGC() };
-        await ecrireJson("data/reglages.json", reglages, "Statistiques de visite"); majLienGC(); statut("Enregistré ✔ Le comptage démarre dans 1 à 2 minutes.", "ok", 6000); }
   catch (e) { statut("Échec : " + e.message, "err", 6000); }
 };
 
@@ -1459,7 +1500,7 @@ const DONNEES = {
   "data/news.json": { nom: "actus", quoi: "news", recharger: d => { news = d; afficherNews(); } },
   "data/equipes.json": { nom: "équipes", quoi: "equipes", recharger: d => { equipes = d; afficherEquipes(); resetFormEq(); } },
   "data/evenements.json": { nom: "événements", quoi: "evenements", recharger: d => { evenements = d; afficherEvenements(); resetFormEvt(); } },
-  "data/reglages.json": { nom: "réglages", quoi: "reglages", recharger: d => { reglages = d; afficherOccupation(); $("saison").value = reglages.saison || "auto"; $("gc-code").value = reglages.goatcounter || ""; majLienGC(); } },
+  "data/reglages.json": { nom: "réglages", quoi: "reglages", recharger: d => { reglages = d; afficherOccupation(); $("saison").value = reglages.saison || "auto"; } },
 };
 const quandFr = iso => { const d = new Date(iso); return `${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`; };
 $("h-voir").onclick = async () => {
