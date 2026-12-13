@@ -21,6 +21,7 @@ export const idFichier = (id) => String(id || "").replace(/[^\w-]/g, "");
 export function resume(texte, max = 180) {
   const t = String(texte || "")
     .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
+    .replace(/(^|[\s(])[*_~]([^*_~\n]+?)[*_~](?=[\s).,!?:;…]|$)/gm, "$1$2")
     .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, "$1")
     .replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;

@@ -68,6 +68,8 @@
   .news .photo img { display: block; width: 100%; height: 100%; max-height: 220px; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .3s; }
   .news .photo:hover img { transform: scale(1.03); }
   .news .photo .loupe { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 9px; backdrop-filter: blur(4px); }
+  .news .photo { margin-bottom: 4px; }
+  .photo-aide { font-size: 11.5px; color: var(--doux); opacity: .75; margin: 0 0 10px; }
   .visionneuse { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
   .visionneuse[hidden] { display: none; }
   .visionneuse img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 50px rgba(0,0,0,.6); }
@@ -260,6 +262,12 @@
   .carte.evt .ligne .nous { font-family: var(--sport); font-size: 20px; }
   .carte.evt .evt-texte { margin: 6px 0 0; font-size: 14px; color: #d3d6e0; white-space: pre-line; }
   .carte.evt .evt-texte b { color: #fff; } .carte.evt .evt-texte a { color: var(--jaune); }
+  .carte.evt .evt-corps { display: flex; gap: 12px; align-items: flex-start; }
+  .carte.evt .evt-corps > div { flex: 1; min-width: 0; }
+  .evt-photo { flex: none; width: 60px; height: 60px; padding: 0; border: 1px solid rgba(245,196,0,.4); border-radius: 10px; overflow: hidden; cursor: zoom-in; background: var(--carte2); position: relative; }
+  .evt-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .evt-photo .loupe { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; }
+  .evt-photo .loupe svg { width: 11px; height: 11px; }
   @media (max-width: 520px) { .carte.evt { grid-template-columns: 50px 1fr; } }
   /* occupation du gymnase */
   .occupation { background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 12px 14px; margin-bottom: 14px; }
@@ -284,6 +292,11 @@
   .terrain.ferme { background: repeating-linear-gradient(45deg, rgba(224,35,78,.35) 0 3px, transparent 3px 6px); border: 1.5px solid rgba(224,35,78,.6); }
   .terrain.ferme::after { display: none; }
   .occ-libre.ferme { color: #ff5c80; }
+  .terrain.reserve { background: repeating-linear-gradient(45deg, rgba(245,196,0,.55) 0 3px, rgba(245,196,0,.2) 3px 6px); border: 1.5px solid rgba(245,196,0,.85); }
+  .terrain.reserve::after { background: rgba(0,0,0,.35); }
+  .occ-libre.resa { color: var(--jaune); }
+  .occ-resa { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #f3dc84; margin: -3px 0 6px; padding-left: 2px; }
+  .occ-resa .ico-svg { width: 13px; height: 13px; color: var(--jaune); flex: none; }
   .occ-ferme { font-size: 13px; color: #ffb3c2; background: rgba(224,35,78,.1); border-left: 3px solid #e0234e; border-radius: 6px; padding: 7px 10px; margin: 0 0 8px; }
   .occ-ferme b { color: #ffd1a3; font-weight: 700; }
   .occ-detail { list-style: none; margin: 0 0 8px; padding: 0 0 0 4px; display: grid; gap: 4px; }
@@ -499,12 +512,16 @@ const nomEqTexte = eq => (eq.coupe ? "🏆 " : "") + eq.nom + (eq.surnom ? ` (${
 // Sets vus de notre équipe (notre score en premier) : [[25, 13], [22, 25], …]
 const setsNous = m => !m.detail ? [] : m.detail.split(",").map(x => x.trim().split(":").map(Number))
   .filter(p => p.length === 2 && !p.some(isNaN)).map(([a, b]) => m.dom ? [a, b] : [b, a]);
-// Texte des actus : liens cliquables, **gras**, _italique_, et [Agenda] / [Résultats] / [Classement] vers les onglets
+// Texte des actus : liens cliquables, **gras** ou *gras* (façon WhatsApp), _italique_, ~barré~,
+// et [Agenda] / [Résultats] / [Classement] vers les onglets
+const FIN_MEF = "(?=[\\s).,!?:;…&»<]|$)";
 function lienner(txt) {
   return esc(txt)
     .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
     .replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>")
-    .replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,!?]|$)/gm, "$1<i>$2</i>")
+    .replace(new RegExp("(^|[\\s(«>])\\*([^*\\s][^*\\n]*?)\\*" + FIN_MEF, "gm"), "$1<b>$2</b>")
+    .replace(new RegExp("(^|[\\s(«>])_([^_\\s][^_\\n]*?)_" + FIN_MEF, "gm"), "$1<i>$2</i>")
+    .replace(new RegExp("(^|[\\s(«>])~([^~\\s][^~\\n]*?)~" + FIN_MEF, "gm"), "$1<s>$2</s>")
     .replace(/\[(Agenda|Résultats|Classement|Actus)\]/g, (_, o) => `<a class="vers-onglet" href="#${o === "Résultats" ? "resultats" : o.toLowerCase()}">${o}</a>`);
 }
 
@@ -573,7 +590,7 @@ function vueActus() {
     <article class="carte news ${n.epingle ? "epinglee" : ""}" id="actu-${esc(n.id)}">
       <div class="meta">${n.epingle ? `<span class="epingle">${ICO.pin} Épinglé</span>` : ""}${estNouvelle(n) ? `<span class="nouveau">Nouveau</span>` : ""}<span title="${esc(n.date ? new Date(n.date + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "")}">${esc(dateRelative(n.publication || n.date))}</span></div>
       <h3>${esc(n.titre)}</h3>
-      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="${esc(n.alt || "")}" loading="lazy" onerror="this.closest('.photo').remove()"><span class="loupe">${ICO.loupe} Agrandir</span></button>` : ""}
+      ${n.image ? `<button type="button" class="photo" data-photo="${esc(n.image)}" aria-label="Agrandir la photo"><img src="${esc(n.image)}" alt="${esc(n.alt || "")}" loading="lazy" onerror="this.closest('.photo').remove()"><span class="loupe">${ICO.loupe}</span></button><div class="photo-aide">Toucher la photo pour l'agrandir</div>` : ""}
       ${n.texte ? `<p>${lienner(n.texte)}</p>` : ""}
     </article>`;
   // l'accueil montre toujours toutes les équipes, quel que soit le filtre (« Mon équipe »)
@@ -669,8 +686,9 @@ function carteEvenement(v, i = 0) {
   const d = v.quand;
   return `<div class="carte match evt" style="--i:${i}">
     <div class="jour"><small>${JOURS[d.getDay()]}</small><b>${d.getDate()}</b><small>${MOIS[d.getMonth()]}</small></div>
-    <div class="equipes"><div class="etiquette">${ICO.etoile} Événement loisirs</div><div class="ligne"><span class="nous">${esc(v.titre)}</span></div>
-      <div class="infos">${[v.heure ? v.heure.replace(":", "h") : null, v.lieu, nomsEquipes(v)].filter(Boolean).map(esc).join(" · ")}</div>
+    <div class="equipes"><div class="evt-corps"><div><div class="etiquette">${ICO.etoile} Événement loisirs</div><div class="ligne"><span class="nous">${esc(v.titre)}</span></div>
+      <div class="infos">${[v.heure ? v.heure.replace(":", "h") : null, v.lieu, nomsEquipes(v)].filter(Boolean).map(esc).join(" · ")}</div></div>
+      ${v.image ? `<button type="button" class="evt-photo" data-photo="${esc(v.image)}" aria-label="Agrandir l'image de l'événement"><img src="${esc(v.image)}" alt="${esc(v.titre)}" loading="lazy" onerror="this.closest('.evt-photo').remove()"><span class="loupe">${ICO.loupe}</span></button>` : ""}</div>
       ${v.texte ? `<p class="evt-texte">${lienner(v.texte)}</p>` : ""}</div></div>`;
 }
 function vueAgenda() {
@@ -789,35 +807,43 @@ function occupationGymnase(nbJours = 4) {
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const ms = [...(parDate[iso]?.values() || [])].sort((a, b) => (a.heure || "").localeCompare(b.heure || ""));
     const ferme = (o.fermetures || []).find(f => f.du && iso >= f.du && iso <= (f.au || f.du));
-    jours.push({ date: new Date(d), iso, matchs: ms, libres: ferme ? 0 : Math.max(0, o.terrains - ms.length), ferme });
+    const resa = ferme ? null : (o.reservations || []).find(r => r.date === iso) || null;
+    const reserves = resa ? Math.max(0, Math.min(+resa.terrains || o.terrains, o.terrains) - (+resa.terrains ? 0 : ms.length)) : 0;
+    jours.push({ date: new Date(d), iso, matchs: ms, reserves, resa, libres: ferme ? 0 : Math.max(0, o.terrains - ms.length - reserves), ferme });
     d.setDate(d.getDate() + 7);
   }
   return { o, jours };
 }
 function terrains(j, total) {
   if (j.ferme) return Array.from({ length: total }, () => `<span class="terrain ferme" title="Gymnase fermé"></span>`).join("");
-  return Array.from({ length: Math.max(total, j.matchs.length) }, (_, i) => {
+  return Array.from({ length: Math.max(total, j.matchs.length + (j.reserves || 0)) }, (_, i) => {
     const m = j.matchs[i];
+    if (!m && i < j.matchs.length + (j.reserves || 0)) return `<span class="terrain reserve" title="Réservé${j.resa?.motif ? " : " + esc(j.resa.motif) : ""}"></span>`;
     return m ? `<span class="terrain pris" style="--eq:${esc(m.eq?.couleur || "#9aa1b5")}" title="${esc((m.eq?.nom || joli(m.domicile)) + " – " + joli(m.exterieur) + (m.heure ? " · " + m.heure : ""))}"></span>`
              : `<span class="terrain libre" title="Terrain libre"></span>`;
   }).join("");
 }
 const etatLibres = (n) => n === 0 ? "plein" : n === 1 ? "juste" : "ok";
+// créneau réservé pour un événement du club : motif toujours visible, en jaune
+const ligneResa = j => !j.resa ? "" : `<div class="occ-resa">${ICO.etoile}<span>${esc(j.resa.motif || "Créneau réservé")} · ${j.reserves} terrain${j.reserves > 1 ? "s" : ""} réservé${j.reserves > 1 ? "s" : ""}</span></div>`;
+const etatJour = j => j.ferme ? `<span class="occ-libre ferme">Fermé</span>`
+  : j.libres === 0 && j.resa ? `<span class="occ-libre resa">Réservé</span>`
+  : `<span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span>`;
 function blocOccupation() {
   const r = occupationGymnase(); if (!r) return "";
   const { o, jours } = r;
   return `<div class="occupation"><div class="occ-titre">${ICO.terrain} ${esc(o.libelle || "Gymnase")} · terrains libres le ${["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][+o.jour]}</div>
     ${jours.map(j => {
-      const etat = j.ferme ? `<span class="occ-libre ferme">Fermé</span>` : `<span class="occ-libre ${etatLibres(j.libres)}">${j.libres === 0 ? "Complet" : `${j.libres} libre${j.libres > 1 ? "s" : ""}`}</span>`;
+      const etat = etatJour(j);
       const ligne = `<span class="occ-date">${esc(dateCourte(j.date))}</span><span class="occ-terrains">${terrains(j, o.terrains)}</span>${etat}`;
       if (j.ferme) return `<details class="occ-jour"><summary class="occ-ligne">${ligne}<span class="occ-chev" aria-hidden="true"></span></summary>
         <div class="occ-ferme">🚫 Gymnase fermé${j.ferme.motif ? ` : ${esc(j.ferme.motif)}` : ""}${j.matchs.length ? `<br><b>⚠ ${j.matchs.length} match${j.matchs.length > 1 ? "s" : ""} prévu${j.matchs.length > 1 ? "s" : ""} ce jour-là : vérifiez le lieu.</b>` : ""}</div></details>`;
-      if (!j.matchs.length) return `<div class="occ-ligne">${ligne}<span class="occ-chev cache"></span></div>`;
+      if (!j.matchs.length) return `<div class="occ-ligne">${ligne}<span class="occ-chev cache"></span></div>${ligneResa(j)}`;
       // détail replié par défaut : un appui sur la ligne montre qui joue sur quel terrain
       return `<details class="occ-jour"><summary class="occ-ligne">${ligne}<span class="occ-chev" aria-hidden="true"></span></summary>
         <ul class="occ-detail">${j.matchs.map((m, i) => `<li style="--eq:${esc(m.eq?.couleur || "#9aa1b5")}">
           <span class="occ-t">T${i + 1}</span><span class="occ-h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>
-          <span class="occ-eq"><b>${esc(m.eq?.nom || joli(m.domicile))}</b> <em>vs ${esc(joli(norm(m.domicile) === norm(m.eq?.nomFFVB) ? m.exterieur : m.domicile))}</em></span></li>`).join("")}</ul></details>`;
+          <span class="occ-eq"><b>${esc(m.eq?.nom || joli(m.domicile))}</b> <em>vs ${esc(joli(norm(m.domicile) === norm(m.eq?.nomFFVB) ? m.exterieur : m.domicile))}</em></span></li>`).join("")}</ul></details>${ligneResa(j)}`;
     }).join("")}
     <div class="occ-aide">Touchez un jour pour voir le détail.</div></div>`;
 }
@@ -836,7 +862,7 @@ function bandeauJourMatch() {
   const occ = occupationGymnase(1), occJ = occ && occ.jours[0].date.getTime() === auj.getTime() && occ.jours[0];
   const ligneOcc = !occJ ? "" : occJ.ferme
     ? `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <b class="occ-libre ferme">fermé</b>${occJ.ferme.motif ? ` <span style="color:var(--doux)">(${esc(occJ.ferme.motif)})</span>` : ""}</div>`
-    : `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <span class="occ-terrains">${terrains(occJ, occ.o.terrains)}</span> <b class="occ-libre ${etatLibres(occJ.libres)}">${occJ.libres === 0 ? "complet" : `${occJ.libres} terrain${occJ.libres > 1 ? "s" : ""} libre${occJ.libres > 1 ? "s" : ""}`}</b></div>`;
+    : `<div class="occ-bandeau">${ICO.terrain} ${esc(occ.o.libelle)} : <span class="occ-terrains">${terrains(occJ, occ.o.terrains)}</span> <b class="occ-libre ${occJ.libres === 0 && occJ.resa ? "resa" : etatLibres(occJ.libres)}">${occJ.libres === 0 ? (occJ.resa ? "réservé" : "complet") : `${occJ.libres} terrain${occJ.libres > 1 ? "s" : ""} libre${occJ.libres > 1 ? "s" : ""}`}</b>${occJ.resa ? ` <span style="color:#f3dc84">· ${esc(occJ.resa.motif || "créneau réservé")}</span>` : ""}</div>`;
   return `<div class="jour-match"><div class="titre"><i></i>${titre}</div><ul>${evts.map(v => `
     <li style="--eq:var(--jaune)"><span class="pt"></span><span class="h">${esc(v.heure ? v.heure.replace(":", "h") : "")}</span><span><b>${esc(v.titre)}</b></span>${v.lieu ? `<span style="color:var(--doux);font-size:13px">${esc(v.lieu)}</span>` : ""}</li>`).join("")}${l.map(m => `
     <li style="${varEq(m.eq)}"><span class="pt"></span><span class="h">${esc(m.heure ? m.heure.replace(":", "h") : "")}</span>

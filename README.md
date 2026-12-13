@@ -60,6 +60,8 @@ Enregistre : le site se met à jour tout seul dans les 2 minutes. Pour la saison
 
 ## Photos dans les actus
 
+Mise en forme du texte des actus et des événements : `*gras*` ou `**gras**` (comme dans WhatsApp), `_italique_`, `~barré~`.
+
 Dans `admin.html`, le formulaire d'actu a un champ « Photo » : elle est réduite automatiquement puis enregistrée dans `img/news/` au moment où tu cliques « Enregistrer les actus ».
 
 ## Images WhatsApp
@@ -72,6 +74,9 @@ Onglet « Partage » de `admin.html` : deux images à générer puis partager (t
 ## Occupation d'un gymnase
 
 Onglet « Réglages » de `admin.html` : choisis le gymnase (nom FFVolley), le jour et le nombre de terrains. Le site affiche alors dans l'Agenda les terrains libres pour les 4 prochains jours concernés (et dans le bandeau du jour J). Tu peux aussi y indiquer des **fermetures** (une date ou une période, avec un motif) : les jours concernés s'affichent « Fermé » sur le site, dans le bandeau et sur l'image « Terrains disponibles ». Enregistré dans `data/reglages.json`.
+
+
+**Créneaux réservés** : dans Réglages, « Réserver le créneau » bloque tout ou partie des terrains un jour donné pour un événement du club. Ils s'affichent en jaune, avec le motif visible sans cliquer, sur le site et sur l'image « Terrains ».
 
 ## Partager une actu
 
@@ -86,6 +91,9 @@ Admin → Réglages → « Historique et restauration » : choisis Actus, Équip
 ## Événements loisirs
 
 Onglet « Événements » de `admin.html` : soirées, tournois internes, entraînements communs… pour toutes les équipes ou certaines seulement. Enregistrés dans `data/evenements.json`, ils apparaissent dans l'agenda, sur l'accueil (30 jours à venir), dans le bandeau du jour J, sur l'image « Semaine à venir » et dans les calendriers abonnés.
+
+
+Une image peut accompagner l'événement (affiche, plan…) : elle s'affiche en petite vignette dans l'agenda et s'agrandit d'un appui.
 
 ## Fiche adversaire
 
