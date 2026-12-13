@@ -463,8 +463,8 @@ let monEquipe = null; try { monEquipe = localStorage.getItem("veec-mon-equipe");
 
 async function charger(nom) {
   const r = await fetch(`data/${nom}.json?v=${Date.now()}`);
-  if (!r.ok) throw new Error(nom);
-  return r.json();
+  if (!r.ok) throw new Error(`${nom}.json introuvable (erreur ${r.status})`);
+  try { return await r.json(); } catch { throw new Error(`${nom}.json illisible (fichier abîmé)`); }
 }
 
 // Les anciennes données pouvaient prendre le total des points (ex. « 075-043 ») pour un gymnase : on l'ignore
@@ -475,7 +475,11 @@ async function init() {
     D = { equipes, news, resultats: nettoyerGymnases(resultats), evenements: await charger("evenements").catch(() => []), reglages: await charger("reglages").catch(() => ({})), etat: await charger("etat").catch(() => null) };
   } catch (e) {
     if (window.DONNEES_APERCU) D = window.DONNEES_APERCU;
-    else { document.getElementById("contenu").innerHTML = '<p class="vide">Impossible de charger les données.</p>'; return; }
+    else {
+      const raison = location.protocol === "file:" ? "la page a été ouverte depuis un fichier de l'ordinateur : ouvre plutôt le site par son adresse en ligne." : esc(e.message || "réseau indisponible");
+      document.getElementById("contenu").innerHTML = `<p class="vide">Impossible de charger les données.<br><small style="opacity:.75">Détail : ${raison}</small><br><button type="button" onclick="location.reload()" style="margin-top:12px;font:inherit;font-weight:700;background:var(--jaune);color:#111;border:0;border-radius:10px;padding:9px 16px;cursor:pointer">Réessayer</button></p>`;
+      return;
+    }
   }
   D.equipes = D.equipes.filter(e => e.actif !== false)
     .map((e, i) => ({ ...e, couleur: /^#[0-9a-f]{6}$/i.test(e.couleur || "") ? e.couleur : PALETTE[i % PALETTE.length] }))
